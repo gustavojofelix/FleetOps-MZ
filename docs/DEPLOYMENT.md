@@ -1,0 +1,50 @@
+# Deployment and operations
+
+## Environments
+
+The Supabase project the app talks to is chosen at build time (`src/environments`):
+
+| Build | File | Supabase project |
+|---|---|---|
+| `ng build` / `ng serve` | `environment.ts` | production (`wvyibznxvicorywiapgu`) |
+| `ng build --configuration staging` | `environment.staging.ts` | staging (not created yet) |
+
+Only the project URL and the anon (publishable) key go in these files. The `service_role` key
+never leaves the Supabase dashboard / CLI.
+
+### Creating the staging environment
+
+Do this before the first paying customer: until then production doubles as the demo.
+
+1. Create a second Supabase project (same region as production).
+2. `supabase link --project-ref <staging-ref>` then `supabase db push` to apply every migration.
+3. Put the project URL and anon key in `src/environments/environment.staging.ts`.
+4. In Authentication → URL configuration set the site URL of the staging site.
+5. Create a second Netlify site from the same repository with the build command
+   `npx ng build --configuration staging`.
+6. Link the CLI back to production (`supabase link --project-ref wvyibznxvicorywiapgu`).
+
+From then on a migration is pushed to staging, checked there, and only then pushed to production.
+
+## Database changes
+
+1. Add a new file to `supabase/migrations` (never edit one that has been applied).
+2. `npm run test:db` — applies every migration to an in-process Postgres (PGlite) and runs the
+   access-control tests in `tools/db-tests`. Add tests for every new table, policy and function.
+3. `supabase db push` to the linked project.
+
+`tools/db-tests/harness.ts` stubs only what the migrations use from Supabase (`auth.users`,
+`auth.uid()`, the storage tables and the API roles). Tests act as a user with `db.as(userId, …)`,
+which goes through the `authenticated` role exactly like a request through the API.
+
+## Backups
+
+The free plan keeps no restorable backups. Before real customer data exists:
+
+- Move the production project to a paid plan (daily backups, 7 days) and consider point-in-time
+  recovery once the data is business-critical for customers.
+- Restore a backup into a scratch project once, to know the procedure works and how long it takes.
+- Files (bucket `files`) are not part of database backups: copy the bucket periodically if the
+  documents are the customer's only copy.
+
+A free project is paused after a week without activity; a paid plan also removes that.

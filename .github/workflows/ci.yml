@@ -25,5 +25,7 @@ jobs:
         continue-on-error: true
       - name: Unit tests
         run: npm run test:ci
+      - name: Database tests (migrations, RLS)
+        run: npm run test:db
       - name: Production build
         run: npm run build
