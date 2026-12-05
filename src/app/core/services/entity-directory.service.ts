@@ -2,14 +2,9 @@ import { Injectable, Signal, computed, inject } from '@angular/core';
 import { createQuery } from '../data-access/query';
 import {
   CustomerRepository,
-  DocumentRepository,
   DriverRepository,
-  ExpenseRepository,
-  FuelRepository,
-  MaintenanceRepository,
   RouteRepository,
   TrailerRepository,
-  TripRepository,
   UserRepository,
   VehicleRepository,
 } from '../data-access/repositories';
@@ -17,36 +12,30 @@ import {
   AppUser,
   Customer,
   Driver,
-  Expense,
-  FleetDocument,
-  FuelRecord,
-  MaintenanceRecord,
   RouteDefinition,
   Trailer,
   Trip,
   Vehicle,
 } from '../models';
+import { TripLookup } from './trip-lookup.service';
 
 function indexById<T extends { id: string }>(items: readonly T[] | undefined): Map<string, T> {
   return new Map((items ?? []).map((item) => [item.id, item]));
 }
 
 /**
- * Reactive read model holding every collection of the active organization, refreshed when a
- * repository reports changes. Used for lookups (names, plates), cross-entity views, dashboards,
- * reports and global search. Paged lists still query repositories directly.
+ * Reactive read model of the master data of the active organization (vehicles, drivers,
+ * trailers, customers, users, routes), refreshed when a repository reports changes. Used for
+ * lookups (names, plates) and pickers. Transactions (trips, fuel, expenses, maintenance,
+ * documents) are never held whole: screens ask the repositories for the rows they show.
  */
 @Injectable({ providedIn: 'root' })
 export class EntityDirectory {
+  private readonly tripLookup = inject(TripLookup);
   private readonly vehicleRepo = inject(VehicleRepository);
   private readonly driverRepo = inject(DriverRepository);
   private readonly trailerRepo = inject(TrailerRepository);
   private readonly customerRepo = inject(CustomerRepository);
-  private readonly tripRepo = inject(TripRepository);
-  private readonly fuelRepo = inject(FuelRepository);
-  private readonly expenseRepo = inject(ExpenseRepository);
-  private readonly maintenanceRepo = inject(MaintenanceRepository);
-  private readonly documentRepo = inject(DocumentRepository);
   private readonly userRepo = inject(UserRepository);
   private readonly routeRepo = inject(RouteRepository);
 
@@ -54,11 +43,6 @@ export class EntityDirectory {
   private readonly driversQuery = createQuery(() => this.driverRepo.changes(), () => this.driverRepo.all());
   private readonly trailersQuery = createQuery(() => this.trailerRepo.changes(), () => this.trailerRepo.all());
   private readonly customersQuery = createQuery(() => this.customerRepo.changes(), () => this.customerRepo.all());
-  private readonly tripsQuery = createQuery(() => this.tripRepo.changes(), () => this.tripRepo.all());
-  private readonly fuelQuery = createQuery(() => this.fuelRepo.changes(), () => this.fuelRepo.all());
-  private readonly expensesQuery = createQuery(() => this.expenseRepo.changes(), () => this.expenseRepo.all());
-  private readonly maintenanceQuery = createQuery(() => this.maintenanceRepo.changes(), () => this.maintenanceRepo.all());
-  private readonly documentsQuery = createQuery(() => this.documentRepo.changes(), () => this.documentRepo.all());
   private readonly usersQuery = createQuery(() => this.userRepo.changes(), () => this.userRepo.all());
   private readonly routesQuery = createQuery(() => 0, () => this.routeRepo.all());
 
@@ -66,11 +50,6 @@ export class EntityDirectory {
   readonly drivers: Signal<Driver[]> = computed(() => this.driversQuery.value() ?? []);
   readonly trailers: Signal<Trailer[]> = computed(() => this.trailersQuery.value() ?? []);
   readonly customers: Signal<Customer[]> = computed(() => this.customersQuery.value() ?? []);
-  readonly trips: Signal<Trip[]> = computed(() => this.tripsQuery.value() ?? []);
-  readonly fuel: Signal<FuelRecord[]> = computed(() => this.fuelQuery.value() ?? []);
-  readonly expenses: Signal<Expense[]> = computed(() => this.expensesQuery.value() ?? []);
-  readonly maintenance: Signal<MaintenanceRecord[]> = computed(() => this.maintenanceQuery.value() ?? []);
-  readonly documents: Signal<FleetDocument[]> = computed(() => this.documentsQuery.value() ?? []);
   readonly users: Signal<AppUser[]> = computed(() => this.usersQuery.value() ?? []);
   readonly routes: Signal<RouteDefinition[]> = computed(() => this.routesQuery.value() ?? []);
 
@@ -81,11 +60,6 @@ export class EntityDirectory {
       this.driversQuery,
       this.trailersQuery,
       this.customersQuery,
-      this.tripsQuery,
-      this.fuelQuery,
-      this.expensesQuery,
-      this.maintenanceQuery,
-      this.documentsQuery,
       this.usersQuery,
       this.routesQuery,
     ].some((query) => query.initialLoading()),
@@ -95,7 +69,6 @@ export class EntityDirectory {
   readonly driverById = computed(() => indexById(this.drivers()));
   readonly trailerById = computed(() => indexById(this.trailers()));
   readonly customerById = computed(() => indexById(this.customers()));
-  readonly tripById = computed(() => indexById(this.trips()));
   readonly userById = computed(() => indexById(this.users()));
   readonly routeById = computed(() => indexById(this.routes()));
 
@@ -115,8 +88,9 @@ export class EntityDirectory {
     return id ? this.customerById().get(id) : undefined;
   }
 
+  /** The trip, once loaded: read in batches on demand (see TripLookup). */
   trip(id: string | null | undefined): Trip | undefined {
-    return id ? this.tripById().get(id) : undefined;
+    return this.tripLookup.get(id);
   }
 
   user(id: string | null | undefined): AppUser | undefined {

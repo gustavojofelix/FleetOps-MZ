@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { createQuery } from '../../../core/data-access/query';
 import {
   CustomerRepository,
   DocumentRepository,
@@ -43,13 +44,15 @@ export class DemoDataPanel {
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(TranslationService);
   /** Every repository refetches after the seed (the database wrote to all of them). */
+  private readonly trips = inject(TripRepository);
+  private readonly tripCount = createQuery(() => this.trips.changes(), () => this.trips.count());
   private readonly repositories = [
     inject(VehicleRepository),
     inject(DriverRepository),
     inject(TrailerRepository),
     inject(CustomerRepository),
     inject(RouteRepository),
-    inject(TripRepository),
+    this.trips,
     inject(FuelRepository),
     inject(ExpenseRepository),
     inject(MaintenanceRepository),
@@ -60,14 +63,14 @@ export class DemoDataPanel {
 
   protected readonly loading = signal(false);
   protected readonly canLoad = computed(() => this.permissions.can('settings.manage'));
-  protected readonly checking = computed(() => this.directory.loading());
+  protected readonly checking = computed(() => this.directory.loading() || this.tripCount.initialLoading());
   /** Same check as seed_demo_data(): vehicles, drivers, customers or trips already exist. */
   protected readonly hasData = computed(
     () =>
       this.directory.vehicles().length > 0 ||
       this.directory.drivers().length > 0 ||
       this.directory.customers().length > 0 ||
-      this.directory.trips().length > 0,
+      (this.tripCount.value() ?? 0) > 0,
   );
 
   protected async load(): Promise<void> {

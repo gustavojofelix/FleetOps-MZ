@@ -3,7 +3,6 @@ import { Router, RouterLink } from '@angular/router';
 import { createQuery } from '../../../core/data-access/query';
 import { ExpenseQuery, ExpenseRepository } from '../../../core/data-access/repositories';
 import { CurrencyService } from '../../../core/formatting/currency.service';
-import { isWithinRange } from '../../../core/formatting/date-utils';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
 import { FormatService } from '../../../core/formatting/format.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
@@ -18,6 +17,7 @@ import {
   ExpenseCategory,
 } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
+import { TripLookup } from '../../../core/services/trip-lookup.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
 import { DonutChart } from '../../../shared/ui/charts/donut-chart/donut-chart';
 import { DonutSlice } from '../../../shared/ui/charts/chart.model';
@@ -93,6 +93,7 @@ export class ExpensesPage {
   private readonly clock = inject(ClockService);
   protected readonly currency = inject(CurrencyService);
   protected readonly directory = inject(EntityDirectory);
+  private readonly tripLookup = inject(TripLookup);
 
   /** Query params bound by the router (deep links from dashboard, trips, notifications). */
   readonly category = input<string | undefined>();
@@ -139,23 +140,19 @@ export class ExpensesPage {
   protected readonly contextTrip = computed(() => this.directory.trip(this.tripFilter()));
 
   /** Expenses behind the summary and tab counts: everything except approval state and search. */
-  private readonly scoped = computed(() => {
-    const { from, to } = this.period();
-    const category = this.categoryFilter();
-    const currency = this.currencyFilter();
-    const vehicleId = this.vehicleFilter();
-    const tripId = this.tripFilter();
-    return this.directory
-      .expenses()
-      .filter(
-        (expense) =>
-          (!category || expense.category === category) &&
-          (!currency || expense.amount.currency === currency) &&
-          (!vehicleId || expense.vehicleId === vehicleId) &&
-          (!tripId || expense.tripId === tripId) &&
-          isWithinRange(expense.date, from, to),
-      );
-  });
+  private readonly scope = createQuery(
+    () => ({
+      category: this.categoryFilter(),
+      currency: this.currencyFilter(),
+      vehicleId: this.vehicleFilter(),
+      tripId: this.tripFilter(),
+      from: this.period().from,
+      to: this.period().to,
+      version: this.repository.changes(),
+    }),
+    (filters) => this.repository.list(filters),
+  );
+  private readonly scoped = computed(() => this.scope.value()?.items ?? []);
 
   protected readonly summary = computed(() => summariseExpenses(this.scoped(), this.currency.reporting()));
   protected readonly counts = computed(() => approvalCounts(this.scoped()));
@@ -352,6 +349,7 @@ export class ExpensesPage {
 
   protected async exportCsv(): Promise<void> {
     const result = await this.repository.list(this.filters());
+    const tripReferences = await this.tripLookup.references(result.items.map((expense) => expense.tripId));
     const t = (key: string) => this.i18n.t(key);
     downloadCsv(
       `${t('expenses.csv.fileName')}-${this.clock.today()}`,
@@ -378,7 +376,7 @@ export class ExpensesPage {
         e.description,
         e.vendor,
         e.vehicleId ? this.directory.plate(e.vehicleId) : '',
-        e.tripId ? this.directory.tripReference(e.tripId) : '',
+        (e.tripId && tripReferences.get(e.tripId)) || '',
         e.driverId ? this.directory.driverName(e.driverId) : '',
         e.amount.amount,
         e.amount.currency,

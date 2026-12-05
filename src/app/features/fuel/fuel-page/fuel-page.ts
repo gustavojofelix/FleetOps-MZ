@@ -3,18 +3,17 @@ import { Router, RouterLink } from '@angular/router';
 import { createQuery } from '../../../core/data-access/query';
 import { paginate } from '../../../core/data-access/query-utils';
 import { PagedResult, SortSpec } from '../../../core/data-access/query.model';
-import { FuelRepository } from '../../../core/data-access/repositories';
+import { AnalyticsRepository, FuelRepository } from '../../../core/data-access/repositories';
 import { FuelAnalysis } from '../../../core/domain/fuel-analysis';
 import { CurrencyService } from '../../../core/formatting/currency.service';
-import { isWithinRange } from '../../../core/formatting/date-utils';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
 import { FormatService } from '../../../core/formatting/format.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../core/i18n/translation.service';
-import { FuelRecord } from '../../../core/models';
+import { FuelRecord, Trip } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
-import { FleetAnalytics } from '../../../core/services/fleet-analytics.service';
+import { TripLookup } from '../../../core/services/trip-lookup.service';
 import { BarChart } from '../../../shared/ui/charts/bar-chart/bar-chart';
 import { ChartSeries } from '../../../shared/ui/charts/chart.model';
 import { ConfirmService } from '../../../shared/ui/confirm-dialog/confirm.service';
@@ -86,7 +85,8 @@ interface FuelListParams {
 export class FuelPage {
   private readonly repository = inject(FuelRepository);
   private readonly facade = inject(FuelFacade);
-  private readonly analytics = inject(FleetAnalytics);
+  private readonly analytics = inject(AnalyticsRepository);
+  private readonly tripLookup = inject(TripLookup);
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
   private readonly toast = inject(ToastService);
@@ -118,7 +118,26 @@ export class FuelPage {
   protected readonly editing = signal<FuelRecord | null>(null);
   protected readonly formDefaults = signal<FuelFormDefaults | null>(null);
 
-  protected readonly analysis = this.analytics.fuelAnalysis;
+  /**
+   * Records behind the summary, chart and ranking, with their consistency checks: period +
+   * vehicle / driver / trip (not the search or the review toggle).
+   */
+  private readonly scope = createQuery(
+    () => ({
+      vehicleId: this.vehicleFilter(),
+      driverId: this.driverFilter(),
+      tripId: this.tripFilter(),
+      from: this.period().from,
+      to: this.period().to,
+      version: this.repository.changes(),
+    }),
+    async (filters) => {
+      const [records, analysis] = await Promise.all([this.repository.list(filters), this.analytics.fuelAnalysis(filters)]);
+      return { records: records.items, analysis: new Map(analysis.map((entry) => [entry.recordId, entry])) };
+    },
+  );
+  private readonly noAnalysis: ReadonlyMap<string, FuelAnalysis> = new Map();
+  protected readonly analysis = computed(() => this.scope.value()?.analysis ?? this.noAnalysis);
 
   protected readonly query = createQuery(
     (): FuelListParams => ({
@@ -156,22 +175,7 @@ export class FuelPage {
 
   protected readonly contextTrip = computed(() => this.directory.trip(this.tripFilter()));
 
-  /** Records behind the summary: period + vehicle / driver / trip (not search or the review toggle). */
-  private readonly scoped = computed(() => {
-    const { from, to } = this.period();
-    const vehicleId = this.vehicleFilter();
-    const driverId = this.driverFilter();
-    const tripId = this.tripFilter();
-    return this.directory
-      .fuel()
-      .filter(
-        (record) =>
-          (!vehicleId || record.vehicleId === vehicleId) &&
-          (!driverId || record.driverId === driverId) &&
-          (!tripId || record.tripId === tripId) &&
-          isWithinRange(record.timestamp, from, to),
-      );
-  });
+  private readonly scoped = computed(() => this.scope.value()?.records ?? []);
 
   protected readonly summary = computed(() => summariseFuel(this.scoped(), this.analysis(), this.currency.reporting()));
 
@@ -228,13 +232,14 @@ export class FuelPage {
       .sort((a, b) => a.label.localeCompare(b.label)),
   );
 
-  /** Trips that have fuel records (of the selected vehicle, when one is chosen), most recent first. */
+  /** Trips with fuel records in the period (of the selected vehicle, when one is chosen), most recent first. */
   protected readonly tripOptions = computed(() => {
-    const withFuel = new Set(this.directory.fuel().map((record) => record.tripId));
+    const ids = new Set<string | null>(this.scoped().map((record) => record.tripId));
+    ids.add(this.tripFilter());
     const vehicleId = this.vehicleFilter();
-    return this.directory
-      .trips()
-      .filter((trip) => (withFuel.has(trip.id) || trip.id === this.tripFilter()) && (!vehicleId || trip.vehicleId === vehicleId))
+    return [...ids]
+      .map((id) => this.directory.trip(id))
+      .filter((trip): trip is Trip => !!trip && (!vehicleId || trip.vehicleId === vehicleId))
       .sort((a, b) => b.plannedDeparture.localeCompare(a.plannedDeparture));
   });
 
@@ -332,6 +337,7 @@ export class FuelPage {
     const result = await this.load({ ...this.currentParams(), page: 1, pageSize: 0 });
     const t = (key: string) => this.i18n.t(key);
     const analysis = this.analysis();
+    const tripReferences = await this.tripLookup.references(result.items.map((record) => record.tripId));
     downloadCsv(
       `${t('fuel.csv.fileName')}-${this.clock.today()}`,
       [
@@ -359,7 +365,7 @@ export class FuelPage {
           this.format.date(record.timestamp, 'datetime'),
           this.directory.plate(record.vehicleId),
           record.driverId ? this.directory.driverName(record.driverId) : '',
-          record.tripId ? this.directory.tripReference(record.tripId) : '',
+          (record.tripId && tripReferences.get(record.tripId)) || '',
           record.station,
           record.location,
           record.odometerKm,

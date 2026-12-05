@@ -3,7 +3,8 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
-import { UserRepository } from '../../../core/data-access/repositories';
+import { createQuery } from '../../../core/data-access/query';
+import { TripRepository, UserRepository } from '../../../core/data-access/repositories';
 import { AssignmentIssue, COMPATIBLE_TRAILERS, checkTripAssignment } from '../../../core/domain/trip-rules';
 import { ACTIVE_CURRENCIES } from '../../../core/formatting/currency';
 import { fromDateTimeLocalValue, hoursBetween } from '../../../core/formatting/date-utils';
@@ -11,7 +12,7 @@ import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
 import { FormatService } from '../../../core/formatting/format.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../core/i18n/translation.service';
-import { CARGO_TYPES, CargoType, CurrencyCode, Trip } from '../../../core/models';
+import { ACTIVE_TRIP_STATUSES, CARGO_TYPES, CargoType, CurrencyCode, Trip } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
 import { TripWorkflowService } from '../../../core/services/trip-workflow.service';
@@ -75,6 +76,7 @@ export class TripFormPage {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly workflow = inject(TripWorkflowService);
   private readonly users = inject(UserRepository);
+  private readonly tripRepo = inject(TripRepository);
   private readonly settings = inject(CompanySettingsService);
   private readonly clock = inject(ClockService);
   private readonly router = inject(Router);
@@ -131,9 +133,20 @@ export class TripFormPage {
   });
 
   protected readonly isEdit = computed(() => !!this.id());
-  protected readonly editing = computed(() => this.directory.trip(this.id()));
-  protected readonly duplicateSource = computed(() => (this.isEdit() ? undefined : this.directory.trip(this.duplicate())));
-  protected readonly notFound = computed(() => this.isEdit() && !this.directory.loading() && !this.editing());
+  /** The trip being edited, or the one being duplicated. Read once: the form owns the values from then on. */
+  private readonly source = createQuery(
+    () => this.id() ?? this.duplicate() ?? null,
+    async (id) => (id ? ((await this.tripRepo.getById(id)) ?? null) : null),
+  );
+  /** Planned and running trips, to detect a vehicle, driver or trailer that is already taken. */
+  private readonly busyTrips = createQuery(
+    () => this.tripRepo.changes(),
+    () => this.tripRepo.list({ statuses: [...ACTIVE_TRIP_STATUSES, 'planned'], withTimeline: false }),
+  );
+  private readonly loading = computed(() => this.directory.loading() || this.source.initialLoading());
+  protected readonly editing = computed(() => (this.isEdit() ? (this.source.value() ?? undefined) : undefined));
+  protected readonly duplicateSource = computed(() => (this.isEdit() ? undefined : (this.source.value() ?? undefined)));
+  protected readonly notFound = computed(() => this.isEdit() && !this.loading() && !this.editing());
   protected readonly readOnly = computed(() => {
     const trip = this.editing();
     return !!trip && !isTripEditable(trip.status);
@@ -259,7 +272,7 @@ export class TripFormPage {
         crossBorder: this.crossBorder(),
         plannedDeparture: this.departureIso(),
         plannedArrival: this.arrivalIso(),
-        trips: this.directory.trips(),
+        trips: this.busyTrips.value()?.items ?? [],
         today: this.clock.today(),
       }),
     ).filter((issue) => issue.code !== 'arrival_before_departure'), // shown by the schedule field instead
@@ -302,7 +315,7 @@ export class TripFormPage {
 
   constructor() {
     effect(() => {
-      if (this.initialised() || this.directory.loading()) return;
+      if (this.initialised() || this.loading()) return;
       untracked(() => this.initialise());
     });
 

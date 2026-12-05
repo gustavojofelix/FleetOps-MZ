@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { customerMetrics } from '../../src/app/core/domain/customer-metrics';
 import { analyseFuelRecords } from '../../src/app/core/domain/fuel-analysis';
 import { calculateTripProfitability, maintenanceCostPerKm } from '../../src/app/core/domain/profitability';
 import { rateTimelines, setRateTimelines } from '../../src/app/core/formatting/currency';
@@ -238,5 +239,34 @@ describe('database figures match the app rules', () => {
       const metrics = await db.as(other.ownerId, (s) => s.value(`select public.dashboard_metrics($1, null, null)`, [org]));
       expect(metrics).toBeNull();
     });
+  });
+
+  it('customer_metrics() = customerMetrics()', async () => {
+    const perKm = maintenanceCostPerKm(maintenance, trips, 'MZN');
+    const profitability = new Map(
+      trips.map((trip) => [trip.id, calculateTripProfitability(trip, { fuel, expenses, maintenanceCostPerKm: perKm }, 'MZN')]),
+    );
+    const from = addDays(today, -90);
+    const result = await db.as(owner, (s) => s.query('select * from public.customer_metrics($1, $2, $3)', [org, from, today]));
+    const customers = new Set(trips.filter((trip) => trip.status !== 'cancelled').map((trip) => trip.customerId));
+    expect(result).toHaveLength(customers.size);
+
+    for (const row of result) {
+      const id = row['customer_id'] as string;
+      const expected = customerMetrics(
+        trips.filter((trip) => trip.customerId === id),
+        profitability,
+        from,
+        today,
+      );
+      expect(row['trips_total'], `${id} trips`).toBe(expected.tripsTotal);
+      expect(row['trips_active'], `${id} active`).toBe(expected.tripsActive);
+      expect(row['trips_in_period'], `${id} in period`).toBe(expected.tripsInPeriod);
+      expect(row['finished_trips'], `${id} finished`).toBe(expected.finishedTrips);
+      expect(Number(row['revenue_total']), `${id} revenue`).toBeCloseTo(expected.revenueTotal, 1);
+      expect(Number(row['revenue_in_period']), `${id} revenue in period`).toBeCloseTo(expected.revenueInPeriod, 1);
+      if (expected.averageMarginRatio === null) expect(row['margin_ratio'], `${id} margin`).toBeNull();
+      else expect(Number(row['margin_ratio']), `${id} margin`).toBeCloseTo(expected.averageMarginRatio, 4);
+    }
   });
 });

@@ -21,7 +21,7 @@ export class SupabaseDocumentRepository extends SupabaseCollection<FleetDocument
     request = eqIf(eqIf(eqIf(request, 'type', query.type), 'entity_type', query.entityType), 'entity_id', query.entityId);
     // Status is derived from the expiry date, like expiryStatus() in document-status.ts.
     const today = this.clock.today();
-    const warningLimit = addDays(today, DEFAULT_EXPIRY_WARNING_DAYS);
+    const warningLimit = addDays(today, query.warningDays ?? DEFAULT_EXPIRY_WARNING_DAYS);
     switch (query.status) {
       case 'no_expiry':
         return request.is('expiry_date', null);

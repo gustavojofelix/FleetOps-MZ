@@ -29,9 +29,12 @@ export interface SearchSources {
   customerName: (id: string) => string;
 }
 
-const MAX_PER_GROUP = 5;
+export const MAX_PER_GROUP = 5;
 
-/** Local, accent-insensitive search across the main entities. Pure for testability. */
+/**
+ * Accent-insensitive search across the main entities. Pure for testability. Trips and documents
+ * arrive already searched by the database; matching them again here keeps the two rules aligned.
+ */
 export function searchEverything(term: string, sources: SearchSources): SearchGroup[] {
   if (normalizeSearch(term).length < 2) return [];
   const take = <T>(items: readonly T[], fields: (item: T) => (string | null | undefined)[], map: (item: T) => SearchResult) =>

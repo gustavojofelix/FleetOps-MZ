@@ -8,7 +8,7 @@ import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
 import { FormatService } from '../../../core/formatting/format.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../core/i18n/translation.service';
-import { Trip, TripStatus, VEHICLE_TYPES, VehicleType } from '../../../core/models';
+import { ACTIVE_TRIP_STATUSES, FINISHED_TRIP_STATUSES, Trip, TripStatus, VEHICLE_TYPES, VehicleType } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
 import { PermissionService } from '../../../core/services/permission.service';
@@ -35,6 +35,10 @@ import {
   dispatchSummary,
   dropTargets,
 } from '../dispatch-board';
+import { addDays } from '../../../core/formatting/date-utils';
+
+/** Closed trips are read only when they left in the last days: older ones are no longer on the board. */
+const RECENT_DEPARTURE_DAYS = 60;
 
 interface DragState {
   trip: Trip;
@@ -82,12 +86,19 @@ export class DispatchPage {
   protected readonly delaySaving = signal(false);
   protected readonly announcement = signal('');
 
+  protected readonly today = this.clock.today();
+
+  /** What the board shows: trips not yet delivered, plus the ones that left recently and are already closed. */
   protected readonly query = createQuery(
     () => this.repository.changes(),
-    () => this.repository.all(),
+    async () => {
+      const [open, closed] = await Promise.all([
+        this.repository.list({ statuses: ['planned', ...ACTIVE_TRIP_STATUSES], withTimeline: false }),
+        this.repository.list({ statuses: [...FINISHED_TRIP_STATUSES], from: addDays(this.today, -RECENT_DEPARTURE_DAYS), withTimeline: false }),
+      ]);
+      return [...open.items, ...closed.items];
+    },
   );
-
-  protected readonly today = this.clock.today();
 
   protected readonly subtitle = computed(() => this.i18n.t('dispatch.subtitle', { date: this.format.date(this.today, 'long') }));
 

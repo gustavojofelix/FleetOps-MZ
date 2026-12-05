@@ -11,7 +11,7 @@ import { ACTIVE_TRIP_STATUSES, FINISHED_TRIP_STATUSES, IsoDate, Trip, TripStatus
 
 /*
  * View-level aggregation for the profitability page and the financial reports.
- * Every figure is derived from the domain results (FleetAnalytics.tripProfitability()), so no
+ * Every figure is derived from the margins of each trip (AnalyticsRepository.tripProfitability()), so no
  * margin formula is repeated here: totals and groups go through aggregateProfitability().
  */
 

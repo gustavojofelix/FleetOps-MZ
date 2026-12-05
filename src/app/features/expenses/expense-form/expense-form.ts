@@ -3,7 +3,9 @@ import { PermissionService } from '../../../core/services/permission.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { map } from 'rxjs';
-import { UserRepository } from '../../../core/data-access/repositories';
+import { createQuery } from '../../../core/data-access/query';
+import { TRIP_OPTIONS_LIMIT } from '../../../core/data-access/query.model';
+import { TripRepository, UserRepository } from '../../../core/data-access/repositories';
 import { ACTIVE_CURRENCIES } from '../../../core/formatting/currency';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
@@ -18,6 +20,7 @@ import {
   ExpenseCategory,
   PAYMENT_METHODS,
   PaymentMethod,
+  Trip,
 } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
@@ -65,6 +68,7 @@ export class ExpenseForm {
   /** Receipt chosen in this session; uploaded after the record is saved. */
   private receiptFile: File | null = null;
   protected readonly directory = inject(EntityDirectory);
+  private readonly tripRepo = inject(TripRepository);
 
   protected readonly categories = EXPENSE_CATEGORIES;
   protected readonly currencies = ACTIVE_CURRENCIES;
@@ -119,20 +123,33 @@ export class ExpenseForm {
       .sort((a, b) => a.label.localeCompare(b.label));
   });
 
-  /** Trips (of the chosen vehicle, when one is set), most recent first. */
-  protected readonly tripOptions = computed(() => {
+  /** The most recent trips (of the chosen vehicle, when one is set). */
+  private readonly recentTrips = createQuery(
+    () => ({ vehicleId: this.value().vehicleId || null, version: this.tripRepo.changes() }),
+    async ({ vehicleId }) => (await this.tripRepo.list({ vehicleId, page: 1, pageSize: TRIP_OPTIONS_LIMIT, withTimeline: false })).items,
+  );
+
+  /** Those trips plus the one already chosen, most recent first. */
+  private readonly trips = computed<Trip[]>(() => {
     const vehicleId = this.value().vehicleId;
-    const currentTripId = this.value().tripId;
-    return this.directory
-      .trips()
-      .filter((trip) => !vehicleId || trip.vehicleId === vehicleId || trip.id === currentTripId)
-      .sort((a, b) => b.plannedDeparture.localeCompare(a.plannedDeparture))
-      .map((trip) => ({
-        id: trip.id,
-        label: `${trip.reference} · ${this.directory.routeLabel(trip)} · ${this.directory.plate(trip.vehicleId)}`,
-        departure: trip.plannedDeparture,
-      }));
+    const trips = (this.recentTrips.value() ?? []).filter((trip) => !vehicleId || trip.vehicleId === vehicleId);
+    const current = this.directory.trip(this.value().tripId);
+    if (current && !trips.some((trip) => trip.id === current.id)) trips.push(current);
+    return trips.sort((a, b) => b.plannedDeparture.localeCompare(a.plannedDeparture));
   });
+
+  protected readonly tripOptions = computed(() =>
+    this.trips().map((trip) => ({
+      id: trip.id,
+      label: `${trip.reference} · ${this.directory.routeLabel(trip)} · ${this.directory.plate(trip.vehicleId)}`,
+      departure: trip.plannedDeparture,
+    })),
+  );
+
+  private chosenTrip(): Trip | undefined {
+    const tripId = this.form.controls.tripId.value;
+    return this.trips().find((trip) => trip.id === tripId) ?? this.directory.trip(tripId);
+  }
 
   protected readonly submittedBy = computed(() => {
     const userId = this.expense()?.submittedByUserId ?? this.users.currentUserId();
@@ -149,7 +166,7 @@ export class ExpenseForm {
 
   /** Choosing a trip sets its vehicle and driver. */
   protected onTripChange(): void {
-    const trip = this.directory.trip(this.form.controls.tripId.value);
+    const trip = this.chosenTrip();
     if (!trip) return;
     this.form.patchValue({ vehicleId: trip.vehicleId, driverId: trip.driverId ?? '' });
   }
@@ -157,7 +174,7 @@ export class ExpenseForm {
   /** A trip of another vehicle no longer fits; default the driver when none is chosen. */
   protected onVehicleChange(): void {
     const vehicleId = this.form.controls.vehicleId.value;
-    const trip = this.directory.trip(this.form.controls.tripId.value);
+    const trip = this.chosenTrip();
     if (trip && trip.vehicleId !== vehicleId) this.form.controls.tripId.setValue('');
     if (!this.form.controls.driverId.value) {
       this.form.controls.driverId.setValue(this.directory.vehicle(vehicleId)?.assignedDriverId ?? '');

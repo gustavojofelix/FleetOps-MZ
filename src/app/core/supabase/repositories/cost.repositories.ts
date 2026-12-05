@@ -78,6 +78,9 @@ export class SupabaseMaintenanceRepository extends SupabaseCollection<Maintenanc
       default:
         request = request.eq('status', query.displayStatus);
     }
+    if (query.open) request = request.in('status', ['scheduled', 'in_progress']);
+    if (query.withNextService) request = request.eq('status', 'completed').or('next_service_date.not.is.null,next_service_km.not.is.null');
+    request = dateRange(request, 'completed_date', query.completedFrom, query.completedTo);
     return dateRange(request, 'planned_date', query.from, query.to);
   }
 }

@@ -171,7 +171,7 @@ export function fractionOfPlace(path: GeoPath, place: string): number | null {
   return index < 0 || path.lengthKm === 0 ? null : path.cumulativeKm[index] / path.lengthKm;
 }
 
-const TRACKED_TRIP_STATUSES: readonly TripStatus[] = ['preparing', 'in_transit', 'delayed'];
+export const TRACKED_TRIP_STATUSES: readonly TripStatus[] = ['preparing', 'in_transit', 'delayed'];
 
 /**
  * Simulated position of a trip at instant `nowMs`. Trips move at a constant pace between their

@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { createQuery } from '../../../core/data-access/query';
-import { TripQuery, TripRepository } from '../../../core/data-access/repositories';
+import { AnalyticsRepository, ExpenseRepository, FuelRepository, TripQuery, TripRepository } from '../../../core/data-access/repositories';
+import { TripProfitability } from '../../../core/domain/profitability';
 import { allowedTransitions, delayHours } from '../../../core/domain/trip-rules';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
 import { FormatService } from '../../../core/formatting/format.service';
@@ -10,7 +11,6 @@ import { TranslationService } from '../../../core/i18n/translation.service';
 import { ACTIVE_TRIP_STATUSES, Trip, TripStatus } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
-import { FleetAnalytics } from '../../../core/services/fleet-analytics.service';
 import { CompanySettingsService } from '../../../core/state/company-settings.service';
 import { Dropdown, DropdownTrigger } from '../../../shared/ui/dropdown/dropdown';
 import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
@@ -72,7 +72,9 @@ interface SelectOption {
 })
 export class TripsPage {
   private readonly repository = inject(TripRepository);
-  private readonly analytics = inject(FleetAnalytics);
+  private readonly analytics = inject(AnalyticsRepository);
+  private readonly fuelRepo = inject(FuelRepository);
+  private readonly expenseRepo = inject(ExpenseRepository);
   private readonly actions = inject(TripActions);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
@@ -108,6 +110,7 @@ export class TripsPage {
     from: this.period().from,
     to: this.period().to,
     sort: this.list.sort(),
+    withTimeline: false,
   }));
 
   protected readonly query = createQuery(
@@ -115,15 +118,29 @@ export class TripsPage {
     (params) => this.repository.list(params),
   );
 
-  protected readonly quickCounts = computed(() => {
-    const trips = this.directory.trips();
-    const counts = new Map<TripQuickFilter, number>();
-    for (const filter of TRIP_QUICK_FILTERS) {
-      const statuses = QUICK_FILTER_STATUSES[filter];
-      counts.set(filter, statuses.length ? trips.filter((trip) => statuses.includes(trip.status)).length : trips.length);
-    }
-    return counts;
-  });
+  /** Margins of the trips on the page; recalculated when a trip or one of its costs changes. */
+  private readonly margins = createQuery(
+    () => ({
+      ids: (this.query.value()?.items ?? []).map((trip) => trip.id),
+      versions: [this.fuelRepo.changes(), this.expenseRepo.changes()],
+    }),
+    async ({ ids }) => this.byTrip(ids.length ? await this.analytics.tripProfitability({ tripIds: ids }) : []),
+  );
+
+  /** Trips per quick filter, plus the totals shown in the subtitle. */
+  private readonly countsQuery = createQuery(
+    () => this.repository.changes(),
+    async () => {
+      const [active, delayed, ...quick] = await Promise.all([
+        this.repository.count({ statuses: [...ACTIVE_TRIP_STATUSES] }),
+        this.repository.count({ statuses: ['delayed'] }),
+        ...TRIP_QUICK_FILTERS.map((filter) => this.repository.count({ statuses: [...QUICK_FILTER_STATUSES[filter]] })),
+      ]);
+      const counts = new Map(TRIP_QUICK_FILTERS.map((filter, index) => [filter, quick[index]]));
+      return { active, delayed, total: counts.get('all') ?? 0, quick: counts };
+    },
+  );
+  protected readonly quickCounts = computed(() => this.countsQuery.value()?.quick ?? new Map<TripQuickFilter, number>());
 
   protected readonly customerOptions = computed<SelectOption[]>(() =>
     this.directory
@@ -157,20 +174,24 @@ export class TripsPage {
   /** Hours behind schedule for running or late-delivered trips (0 when on time). */
   protected readonly delays = computed(() => {
     const now = this.clock.now();
-    return new Map(this.directory.trips().map((trip) => [trip.id, delayHours(trip, now)]));
+    return new Map((this.query.value()?.items ?? []).map((trip) => [trip.id, delayHours(trip, now)]));
   });
 
   protected readonly subtitle = computed(() => {
-    const trips = this.directory.trips();
+    const counts = this.countsQuery.value();
     return this.i18n.t('trips.subtitle', {
-      total: this.format.number(trips.length),
-      active: trips.filter((trip) => ACTIVE_TRIP_STATUSES.includes(trip.status)).length,
-      delayed: trips.filter((trip) => trip.status === 'delayed').length,
+      total: this.format.number(counts?.total ?? 0),
+      active: counts?.active ?? 0,
+      delayed: counts?.delayed ?? 0,
     });
   });
 
-  protected profitability(trip: Trip) {
-    return this.analytics.profitabilityOf(trip.id);
+  protected profitability(trip: Trip): TripProfitability | undefined {
+    return this.margins.value()?.get(trip.id);
+  }
+
+  private byTrip(rows: readonly TripProfitability[]): Map<string, TripProfitability> {
+    return new Map(rows.map((row) => [row.tripId, row]));
   }
 
   protected delayOf(trip: Trip): number {
@@ -240,7 +261,12 @@ export class TripsPage {
   }
 
   protected async exportCsv(): Promise<void> {
-    const result = await this.repository.list(this.filters());
+    const filters = this.filters();
+    const result = await this.repository.list(filters);
+    // A text search cannot be repeated on the margins, so those are read by trip id.
+    const margins = this.byTrip(
+      await this.analytics.tripProfitability(filters.search?.trim() ? { tripIds: result.items.map((trip) => trip.id) } : filters),
+    );
     const t = (key: string) => this.i18n.t(key);
     const reporting = this.settings.reportingCurrency();
     downloadCsv(
@@ -266,7 +292,7 @@ export class TripsPage {
         t('trips.csv.marginRatio'),
       ],
       result.items.map((trip) => {
-        const profit = this.analytics.profitabilityOf(trip.id);
+        const profit = margins.get(trip.id);
         return [
           trip.reference,
           trip.customerReference,

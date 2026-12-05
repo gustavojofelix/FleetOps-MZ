@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { createQuery } from '../../../core/data-access/query';
+import { DocumentRepository, TripRepository } from '../../../core/data-access/repositories';
 import { daysUntilExpiry } from '../../../core/domain/document-status';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
@@ -52,6 +54,8 @@ export class TrailerDetailPage {
 
   protected readonly directory = inject(EntityDirectory);
   private readonly clock = inject(ClockService);
+  private readonly tripRepo = inject(TripRepository);
+  private readonly documentRepo = inject(DocumentRepository);
   private readonly router = inject(Router);
   private readonly i18n = inject(TranslationService);
   private readonly toast = inject(ToastService);
@@ -69,19 +73,20 @@ export class TrailerDetailPage {
     { label: this.trailer()?.plateNumber ?? '…' },
   ]);
 
-  protected readonly trips = computed(() =>
-    this.directory
-      .trips()
-      .filter((trip) => trip.trailerId === this.id())
-      .sort((a, b) => b.plannedDeparture.localeCompare(a.plannedDeparture)),
+  /** Trips of this record, newest first. */
+  private readonly tripsQuery = createQuery(
+    () => ({ trailerId: this.id(), version: this.tripRepo.changes() }),
+    ({ trailerId }) => this.tripRepo.list({ trailerId, withTimeline: false }),
   );
+  protected readonly trips = computed(() => this.tripsQuery.value()?.items ?? []);
   protected readonly currentTrip = computed(() => this.trips().find((trip) => ACTIVE_TRIP_STATUSES.includes(trip.status)) ?? null);
 
+  private readonly documentsQuery = createQuery(
+    () => ({ entityId: this.id(), version: this.documentRepo.changes() }),
+    ({ entityId }) => this.documentRepo.list({ entityType: 'trailer', entityId }),
+  );
   protected readonly documents = computed(() =>
-    this.directory
-      .documents()
-      .filter((document) => document.entityType === 'trailer' && document.entityId === this.id())
-      .sort((a, b) => (a.expiryDate ?? '9999').localeCompare(b.expiryDate ?? '9999')),
+    [...(this.documentsQuery.value()?.items ?? [])].sort((a, b) => (a.expiryDate ?? '9999').localeCompare(b.expiryDate ?? '9999')),
   );
 
   protected readonly kpis = computed(() => {

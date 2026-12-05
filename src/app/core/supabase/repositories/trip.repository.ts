@@ -31,6 +31,11 @@ export class SupabaseTripRepository extends SupabaseCollection<Trip, TripQuery> 
   protected override readonly emptyAsNull = ['trailerId', 'routeId'];
   protected override readonly embeddedOrder = [{ table: 'trip_events', column: 'occurred_at' }];
 
+  /** Lists that do not show the timeline skip the events of every trip. */
+  protected override selectFor(query: TripQuery): string {
+    return query.withTimeline === false ? '*' : this.select;
+  }
+
   protected applyFilters(request: FilterBuilder, query: TripQuery): FilterBuilder {
     if (query.statuses?.length) request = request.in('status', query.statuses);
     for (const [column, value] of [

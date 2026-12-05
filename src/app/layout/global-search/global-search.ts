@@ -4,19 +4,29 @@ import {
   ElementRef,
   afterRenderEffect,
   computed,
+  effect,
   inject,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { createQuery } from '../../core/data-access/query';
+import { normalizeSearch } from '../../core/data-access/query-utils';
+import { DocumentRepository, TripRepository } from '../../core/data-access/repositories';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { EntityDirectory } from '../../core/services/entity-directory.service';
 import { Icon } from '../../shared/ui/icon/icon';
 import { LayoutService } from '../layout.service';
-import { SearchResult, searchEverything } from './search-index';
+import { MAX_PER_GROUP, SearchResult, searchEverything } from './search-index';
 
-/** Command-palette style search over local mock records (Ctrl/⌘ K or "/"). */
+/** Pause after the last keystroke before trips and documents are searched in the database. */
+const REMOTE_SEARCH_DELAY_MS = 250;
+
+/**
+ * Command-palette style search (Ctrl/⌘ K or "/"). Master data is matched in memory; trips and
+ * documents are searched in the database, a few results at a time.
+ */
 @Component({
   selector: 'app-global-search',
   imports: [TranslatePipe, Icon],
@@ -28,6 +38,8 @@ import { SearchResult, searchEverything } from './search-index';
 export class GlobalSearch {
   protected readonly layout = inject(LayoutService);
   private readonly directory = inject(EntityDirectory);
+  private readonly trips = inject(TripRepository);
+  private readonly documents = inject(DocumentRepository);
   private readonly router = inject(Router);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly input = viewChild<ElementRef<HTMLInputElement>>('input');
@@ -35,14 +47,26 @@ export class GlobalSearch {
   protected readonly term = signal('');
   protected readonly activeIndex = signal(0);
 
+  /** The term, once typing has paused. */
+  private readonly remoteTerm = signal('');
+  private readonly remote = createQuery(
+    () => this.remoteTerm(),
+    async (term) => {
+      if (normalizeSearch(term).length < 2) return { term, trips: [], documents: [] };
+      const page = { search: term, page: 1, pageSize: MAX_PER_GROUP };
+      const [trips, documents] = await Promise.all([this.trips.list({ ...page, withTimeline: false }), this.documents.list(page)]);
+      return { term, trips: trips.items, documents: documents.items };
+    },
+  );
+
   protected readonly groups = computed(() =>
     searchEverything(this.term(), {
       vehicles: this.directory.vehicles(),
       drivers: this.directory.drivers(),
       trailers: this.directory.trailers(),
-      trips: this.directory.trips(),
+      trips: this.remote.value()?.trips ?? [],
       customers: this.directory.customers(),
-      documents: this.directory.documents(),
+      documents: this.remote.value()?.documents ?? [],
       customerName: (id) => this.directory.customerName(id),
     }),
   );
@@ -50,6 +74,11 @@ export class GlobalSearch {
   protected readonly loading = this.directory.loading;
 
   constructor() {
+    effect((onCleanup) => {
+      const term = this.term();
+      const timer = setTimeout(() => this.remoteTerm.set(term), REMOTE_SEARCH_DELAY_MS);
+      onCleanup(() => clearTimeout(timer));
+    });
     afterRenderEffect(() => {
       const open = this.layout.searchOpen();
       const element = untracked(() => this.dialog().nativeElement);

@@ -1,15 +1,16 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { createQuery } from '../../core/data-access/query';
+import { ExpenseRepository, FuelRepository, MaintenanceRepository } from '../../core/data-access/repositories';
 import { COST_BUCKETS, CostBucket, costBucketOf } from '../../core/domain/profitability';
-import { maintenanceDisplayStatus } from '../../core/domain/maintenance-rules';
 import { CurrencyService } from '../../core/formatting/currency.service';
 import { FormatService } from '../../core/formatting/format.service';
 import { TranslationParams } from '../../core/i18n/translation.types';
 import { TranslationService } from '../../core/i18n/translation.service';
-import { CurrencyCode, FINISHED_TRIP_STATUSES, MAINTENANCE_TYPES, Money } from '../../core/models';
+import { CurrencyCode, Expense, FINISHED_TRIP_STATUSES, FuelRecord, MAINTENANCE_TYPES, MaintenanceRecord, Money } from '../../core/models';
 import { ClockService } from '../../core/services/clock.service';
 import { EntityDirectory } from '../../core/services/entity-directory.service';
-import { FleetAnalytics } from '../../core/services/fleet-analytics.service';
-import { isWithinRange } from '../../core/formatting/date-utils';
+import { TripMarginData, TripMargins } from '../../core/services/trip-margins.service';
+import { PeriodSelection, resolvePeriod } from '../../shared/utils/period';
 import { RankingItem } from '../profitability/margin-ranking/margin-ranking';
 import {
   BUCKET_COLORS,
@@ -60,21 +61,54 @@ export interface ReportContext {
   compactMoney: (value: number) => string;
 }
 
+/** What the reports of one period are built from. */
+interface ReportData extends TripMarginData {
+  fuel: FuelRecord[];
+  expenses: Expense[];
+  /** Completed in the period. */
+  maintenance: MaintenanceRecord[];
+  /** Not finished and planned in the period. */
+  openMaintenance: MaintenanceRecord[];
+}
+
+const NO_DATA: ReportData = { trips: [], results: new Map(), fuel: [], expenses: [], maintenance: [], openMaintenance: [] };
+
 /**
- * Builds every financial report from the same read model as the rest of the app
- * (EntityDirectory + FleetAnalytics + domain rules), so totals match the dashboard and the
- * profitability page. Provided by the reports page.
+ * Builds every financial report from the records of the chosen period and the margins computed
+ * by the database, with the same domain rules as the rest of the app, so totals match the
+ * dashboard and the profitability page. Provided by the reports page.
  */
 @Injectable()
 export class ReportsFacade {
   private readonly directory = inject(EntityDirectory);
-  private readonly analytics = inject(FleetAnalytics);
+  private readonly margins = inject(TripMargins);
+  private readonly fuelRepo = inject(FuelRepository);
+  private readonly expenseRepo = inject(ExpenseRepository);
+  private readonly maintenanceRepo = inject(MaintenanceRepository);
   private readonly currency = inject(CurrencyService);
   private readonly format = inject(FormatService);
   private readonly i18n = inject(TranslationService);
   private readonly clock = inject(ClockService);
 
-  readonly loading = this.directory.loading;
+  /** Period of every report; the records are read again whenever it changes. */
+  readonly period = signal<PeriodSelection>(resolvePeriod('last6Months', this.clock.today()));
+
+  private readonly source = createQuery(
+    () => ({ from: this.period().from, to: this.period().to, version: this.margins.version() }),
+    async ({ from, to }): Promise<ReportData> => {
+      const [margins, fuel, expenses, maintenance, openMaintenance] = await Promise.all([
+        this.margins.load({ from, to }, FINISHED_TRIP_STATUSES),
+        this.fuelRepo.list({ from, to }),
+        this.expenseRepo.list({ from, to }),
+        this.maintenanceRepo.list({ displayStatus: 'completed', completedFrom: from, completedTo: to }),
+        this.maintenanceRepo.list({ open: true, from, to }),
+      ]);
+      return { ...margins, fuel: fuel.items, expenses: expenses.items, maintenance: maintenance.items, openMaintenance: openMaintenance.items };
+    },
+  );
+  private readonly data = computed(() => this.source.value() ?? NO_DATA);
+
+  readonly loading = computed(() => this.directory.loading() || this.source.loading());
 
   build(id: ReportId, context: ReportContext): ReportView {
     switch (id) {
@@ -185,7 +219,7 @@ export class ReportsFacade {
 
   private expenses({ period }: ReportContext): ReportView {
     const t = this.t;
-    const expenses = expensesInPeriod(this.directory.expenses(), period);
+    const expenses = expensesInPeriod(this.data().expenses, period);
     const months = periodMonths(
       expenses.map((e) => e.date),
       period,
@@ -406,13 +440,13 @@ export class ReportsFacade {
 
   private fuel({ period }: ReportContext): ReportView {
     const t = this.t;
-    const records = fuelInPeriod(this.directory.fuel(), period);
+    const records = fuelInPeriod(this.data().fuel, period);
     const months = periodMonths(
       records.map((r) => r.timestamp),
       period,
     );
     const vehicles = fuelByVehicle(records, this.reporting);
-    const markets = fuelByMarket(records, cityCountries(this.directory.routes(), this.directory.trips()), this.reporting);
+    const markets = fuelByMarket(records, cityCountries(this.directory.routes(), this.data().trips), this.reporting);
     const litres = round2(records.reduce((sum, r) => sum + r.litres, 0));
     const cost = round2(vehicles.reduce((sum, row) => sum + row.cost, 0));
     const toReporting = (money: Money) => this.currency.toReporting(money).converted.amount;
@@ -512,16 +546,13 @@ export class ReportsFacade {
 
   private maintenance({ period }: ReportContext): ReportView {
     const t = this.t;
-    const records = maintenanceInPeriod(this.directory.maintenance(), period);
+    const records = maintenanceInPeriod(this.data().maintenance, period);
     const months = periodMonths(records.map(maintenanceDate), period);
     const byVehicle = maintenanceByVehicle(records, this.reporting);
     const byType = maintenanceByType(records, this.reporting);
     const cost = round2(byType.reduce((sum, row) => sum + row.cost, 0));
     const downtime = round2(byType.reduce((sum, row) => sum + row.downtimeHours, 0));
-    const today = this.clock.today();
-    const open = this.directory
-      .maintenance()
-      .filter((record) => ['scheduled', 'in_progress', 'overdue'].includes(maintenanceDisplayStatus(record, today)) && isWithinRange(record.plannedDate, period.from, period.to));
+    const open = this.data().openMaintenance;
     const typeCost = new Map(byType.map((row) => [row.key, row.cost]));
 
     return {
@@ -620,15 +651,13 @@ export class ReportsFacade {
 
   private vehicleCosts({ period }: ReportContext): ReportView {
     const t = this.t;
-    const trips = this.directory
-      .trips()
-      .filter((trip) => FINISHED_TRIP_STATUSES.includes(trip.status) && isWithinRange(trip.plannedDeparture, period.from, period.to));
+    const { trips } = this.data();
     const rows = vehicleOperatingCosts(
       {
         vehicleIds: this.directory.vehicles().map((v) => v.id),
-        fuel: fuelInPeriod(this.directory.fuel(), period),
-        expenses: expensesInPeriod(this.directory.expenses(), period),
-        maintenance: maintenanceInPeriod(this.directory.maintenance(), period),
+        fuel: fuelInPeriod(this.data().fuel, period),
+        expenses: expensesInPeriod(this.data().expenses, period),
+        maintenance: maintenanceInPeriod(this.data().maintenance, period),
         trips,
       },
       this.reporting,
@@ -854,7 +883,7 @@ export class ReportsFacade {
 
   /** Finished trips with a planned departure in the period, as on the profitability page. */
   private tripRows(period: Period): TripRow[] {
-    return selectTripRows(this.directory.trips(), this.analytics.tripProfitability(), { from: period.from, to: period.to, scope: 'finished' });
+    return selectTripRows(this.data().trips, this.data().results, { from: period.from, to: period.to, scope: 'finished' });
   }
 
   private monthLabels(months: readonly string[]): string[] {

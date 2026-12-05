@@ -4,6 +4,7 @@ import { Driver, Expense, FleetDocument, FuelRecord, MaintenanceRecord, Trip, Ve
 import {
   DashboardSource,
   activeTrips,
+  alertCounts,
   buildAlerts,
   expiringDocuments,
   fleetSnapshot,
@@ -319,7 +320,7 @@ describe('dashboard metrics', () => {
       documents: [documentOf('soon', '2026-11-01')],
       drivers: [driver('d1', '2026-10-30'), driver('d2', '2028-01-01')],
     });
-    const alerts = buildAlerts(data, { fuelWarnings: 2, routeLabel: (t) => `${t.origin.city} → ${t.destination.city}`, driverName: (d) => d.firstName });
+    const alerts = buildAlerts({ ...data, counts: alertCounts(data) }, { fuelWarnings: 2, routeLabel: (t) => `${t.origin.city} → ${t.destination.city}`, driverName: (d) => d.firstName });
     expect(alerts.map((a) => a.kind)).toEqual([
       'trip_delayed',
       'maintenance_overdue',

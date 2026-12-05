@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { createQuery } from '../../../core/data-access/query';
-import { paginate } from '../../../core/data-access/query-utils';
 import { DocumentRepository } from '../../../core/data-access/repositories';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
 import { FormatService } from '../../../core/formatting/format.service';
@@ -123,11 +122,18 @@ export class DocumentsPage {
       warningDays: this.warningDays(),
       version: this.repository.changes(),
     }),
-    async (params) => {
-      // Status is derived with the company warning window, so it is filtered here.
-      const result = await this.repository.list({ search: params.search, type: params.type, entityType: params.entityType, sort: params.sort });
-      const items = params.status ? result.items.filter((d) => this.facade.statusOf(d) === params.status) : result.items;
-      return paginate(items, { page: params.page, pageSize: params.pageSize });
+    (params) => this.repository.list(params),
+  );
+
+  /** Documents per status for the type / entity filters, and the size of the whole register. */
+  private readonly countsQuery = createQuery(
+    () => ({ type: this.typeFilter(), entityType: this.entityTypeFilter(), warningDays: this.warningDays(), version: this.repository.changes() }),
+    async ({ type, entityType, warningDays }) => {
+      const [total, ...byStatus] = await Promise.all([
+        this.repository.count(),
+        ...SUMMARY_ORDER.map(({ status }) => this.repository.count({ type, entityType, status, warningDays })),
+      ]);
+      return { total, byStatus: new Map(SUMMARY_ORDER.map(({ status }, index) => [status, byStatus[index]])) };
     },
   );
 
@@ -138,15 +144,7 @@ export class DocumentsPage {
   /** Summary counts follow the type / entity filters (not the status itself). */
   protected readonly summary = computed<SummaryItem[]>(() => {
     this.i18n.revision();
-    const type = this.typeFilter();
-    const entityType = this.entityTypeFilter();
-    const counts = new Map<DocumentStatus, number>();
-    for (const document of this.directory.documents()) {
-      if (type && document.type !== type) continue;
-      if (entityType && document.entityType !== entityType) continue;
-      const status = this.facade.statusOf(document);
-      counts.set(status, (counts.get(status) ?? 0) + 1);
-    }
+    const counts = this.countsQuery.value()?.byStatus ?? new Map<DocumentStatus, number>();
     const hints: Record<DocumentStatus, string> = {
       expired: this.i18n.t('documents.summary.expiredHint'),
       expiring: this.i18n.t('documents.summary.expiringHint', { days: this.warningDays() }),
@@ -323,7 +321,7 @@ export class DocumentsPage {
   protected subtitle(): string {
     const counts = new Map(this.summary().map((item) => [item.status, item.count]));
     return this.i18n.t('documents.subtitle', {
-      total: this.format.number(this.directory.documents().length),
+      total: this.format.number(this.countsQuery.value()?.total ?? 0),
       expired: counts.get('expired') ?? 0,
       expiring: counts.get('expiring') ?? 0,
       days: this.warningDays(),

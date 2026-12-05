@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { createQuery } from '../../../core/data-access/query';
 import { maintenanceTotalCost } from '../../../core/domain/maintenance-rules';
 import { ACTIVE_CURRENCIES } from '../../../core/formatting/currency';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
@@ -92,12 +93,18 @@ export class MaintenanceForm {
   );
 
   /** Warns before saving that the vehicle cannot enter the workshop. */
+  private readonly blockingTripQuery = createQuery(
+    () => {
+      const value = this.value();
+      if (value.status !== 'in_progress' || !value.vehicleId) return null;
+      const existing = this.record();
+      return existing?.status === 'in_progress' && existing.vehicleId === value.vehicleId ? null : value.vehicleId;
+    },
+    async (vehicleId) => (vehicleId ? this.facade.activeTripFor(vehicleId) : null),
+  );
   protected readonly blockingTrip = computed(() => {
-    const value = this.value();
-    if (value.status !== 'in_progress' || !value.vehicleId) return null;
-    const existing = this.record();
-    if (existing?.status === 'in_progress' && existing.vehicleId === value.vehicleId) return null;
-    return this.facade.activeTripFor(value.vehicleId);
+    const trip = this.blockingTripQuery.value();
+    return trip && trip.vehicleId === this.value().vehicleId && this.value().status === 'in_progress' ? trip : null;
   });
 
   constructor() {

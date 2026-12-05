@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject, input, linkedSignal, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject, input, linkedSignal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CURRENCIES, convertMoney, exchangeRate, exchangeRatesInUse } from '../../../core/formatting/currency';
 import { CurrencyService } from '../../../core/formatting/currency.service';
@@ -81,7 +81,7 @@ export class ReportsPage {
   protected readonly ratesDate = exchangeRatesInUse().effectiveDate;
 
   protected readonly active = linkedSignal<ReportId>(() => (REPORT_IDS.includes(this.report() as ReportId) ? (this.report() as ReportId) : 'revenue'));
-  protected readonly period = signal<PeriodSelection>(resolvePeriod('last6Months', this.clock.today()));
+  protected readonly period = this.facade.period;
   /** Report currency: the user's display currency unless overridden for this report session. */
   protected readonly reportCurrency = linkedSignal<CurrencyCode>(() => this.currency.display());
   protected readonly sorts = linkedSignal<Record<string, SortState>>(() => {

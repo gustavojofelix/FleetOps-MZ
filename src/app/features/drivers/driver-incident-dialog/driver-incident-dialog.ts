@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output, signal } from '@angular/core';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { createQuery } from '../../../core/data-access/query';
+import { TRIP_OPTIONS_LIMIT } from '../../../core/data-access/query.model';
+import { TripRepository } from '../../../core/data-access/repositories';
 import { FormatService } from '../../../core/formatting/format.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../core/i18n/translation.service';
@@ -30,6 +33,7 @@ export class DriverIncidentDialog {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly facade = inject(DriversFacade);
   private readonly directory = inject(EntityDirectory);
+  private readonly trips = inject(TripRepository);
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(TranslationService);
   private readonly format = inject(FormatService);
@@ -51,15 +55,15 @@ export class DriverIncidentDialog {
   });
 
   /** The driver's trips, most recent first, to link the incident to. */
+  private readonly driverTrips = createQuery(
+    () => this.driver().id,
+    (driverId) => this.trips.list({ driverId, page: 1, pageSize: TRIP_OPTIONS_LIMIT, withTimeline: false }),
+  );
   protected readonly tripOptions = computed(() =>
-    this.directory
-      .trips()
-      .filter((trip) => trip.driverId === this.driver().id)
-      .sort((a, b) => b.plannedDeparture.localeCompare(a.plannedDeparture))
-      .map((trip) => ({
-        id: trip.id,
-        label: `${trip.reference} · ${this.directory.routeLabel(trip)} · ${this.format.date(trip.plannedDeparture, 'short')}`,
-      })),
+    (this.driverTrips.value()?.items ?? []).map((trip) => ({
+      id: trip.id,
+      label: `${trip.reference} · ${this.directory.routeLabel(trip)} · ${this.format.date(trip.plannedDeparture, 'short')}`,
+    })),
   );
 
   protected async submit(): Promise<void> {

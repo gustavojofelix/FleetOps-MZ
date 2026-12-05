@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSign
 import { Router, RouterLink } from '@angular/router';
 import { createQuery } from '../../../core/data-access/query';
 import { paginate, sortItems } from '../../../core/data-access/query-utils';
-import { CustomerRepository } from '../../../core/data-access/repositories';
+import { AnalyticsRepository, CustomerRepository, TripRepository } from '../../../core/data-access/repositories';
+import { CustomerMetrics, EMPTY_CUSTOMER_METRICS } from '../../../core/domain/customer-metrics';
 import { CurrencyService } from '../../../core/formatting/currency.service';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
 import { FormatService } from '../../../core/formatting/format.service';
@@ -28,7 +29,7 @@ import { downloadCsv } from '../../../shared/utils/csv';
 import { createListState } from '../../../shared/utils/list-state';
 import { PeriodSelection, resolvePeriod } from '../../../shared/utils/period';
 import { CustomerForm } from '../customer-form/customer-form';
-import { CustomerMetrics, CustomersFacade } from '../customers.facade';
+import { CustomersFacade } from '../customers.facade';
 import { CUSTOMER_COUNTRIES } from '../customer-countries';
 import { CanDirective } from '../../../shared/ui/can/can.directive';
 
@@ -36,16 +37,6 @@ interface CustomerRow {
   customer: Customer;
   metrics: CustomerMetrics;
 }
-
-const EMPTY_METRICS: CustomerMetrics = {
-  tripsTotal: 0,
-  tripsActive: 0,
-  tripsInPeriod: 0,
-  revenueTotal: 0,
-  revenueInPeriod: 0,
-  finishedTrips: 0,
-  averageMarginRatio: null,
-};
 
 /** Sort fields computed from trips rather than stored on the customer. */
 const METRIC_FIELDS = new Set(['tripsInPeriod', 'tripsTotal', 'revenueInPeriod', 'revenueTotal']);
@@ -77,6 +68,8 @@ const METRIC_FIELDS = new Set(['tripsInPeriod', 'tripsTotal', 'revenueInPeriod',
 })
 export class CustomersPage {
   private readonly repository = inject(CustomerRepository);
+  private readonly analytics = inject(AnalyticsRepository);
+  private readonly trips = inject(TripRepository);
   private readonly facade = inject(CustomersFacade);
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
@@ -116,13 +109,17 @@ export class CustomersPage {
     (params) => this.repository.list(params),
   );
 
-  private readonly metrics = computed(() => this.facade.metricsFor(this.period().from, this.period().to));
+  /** Figures per customer, computed by the database for the chosen period. */
+  private readonly metricsQuery = createQuery(
+    () => ({ from: this.period().from, to: this.period().to, version: this.trips.changes() }),
+    ({ from, to }) => this.analytics.customerMetrics({ from, to }),
+  );
 
   protected readonly rows = computed<CustomerRow[]>(() => {
     const result = this.query.value();
+    const metrics = this.metricsQuery.value();
     if (!result) return [];
-    const metrics = this.metrics();
-    return result.items.map((customer) => ({ customer, metrics: metrics.get(customer.id) ?? EMPTY_METRICS }));
+    return result.items.map((customer) => ({ customer, metrics: metrics?.get(customer.id) ?? EMPTY_CUSTOMER_METRICS }));
   });
 
   protected readonly page = computed(() => {

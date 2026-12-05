@@ -1,5 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { createQuery } from '../../../core/data-access/query';
+import {
+  AnalyticsRepository,
+  DocumentRepository,
+  ExpenseRepository,
+  FuelRepository,
+  TripRepository,
+} from '../../../core/data-access/repositories';
 import { COST_BUCKETS } from '../../../core/domain/profitability';
 import { allowedTransitions, delayHours } from '../../../core/domain/trip-rules';
 import { CurrencyService } from '../../../core/formatting/currency.service';
@@ -9,7 +17,6 @@ import { TranslationService } from '../../../core/i18n/translation.service';
 import { Trip, TripEvent } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
-import { FleetAnalytics } from '../../../core/services/fleet-analytics.service';
 import { Dropdown, DropdownTrigger } from '../../../shared/ui/dropdown/dropdown';
 import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
 import { ExpiryBadge } from '../../../shared/ui/expiry-badge/expiry-badge';
@@ -74,7 +81,11 @@ export class TripDetailPage {
   readonly id = input.required<string>();
 
   protected readonly directory = inject(EntityDirectory);
-  private readonly analytics = inject(FleetAnalytics);
+  private readonly analytics = inject(AnalyticsRepository);
+  private readonly tripRepo = inject(TripRepository);
+  private readonly fuelRepo = inject(FuelRepository);
+  private readonly expenseRepo = inject(ExpenseRepository);
+  private readonly documentRepo = inject(DocumentRepository);
   private readonly currency = inject(CurrencyService);
   private readonly clock = inject(ClockService);
   private readonly actions = inject(TripActions);
@@ -86,13 +97,23 @@ export class TripDetailPage {
   protected readonly statusTarget = signal<Trip | null>(null);
   protected readonly noteTarget = signal<Trip | null>(null);
 
-  protected readonly trip = computed(() => this.directory.trip(this.id()));
+  private readonly tripQuery = createQuery(
+    () => ({ id: this.id(), version: this.tripRepo.changes() }),
+    async ({ id }) => (await this.tripRepo.getById(id)) ?? null,
+  );
+  protected readonly trip = computed(() => this.tripQuery.value() ?? undefined);
+  protected readonly loading = computed(() => this.tripQuery.initialLoading() || this.directory.loading());
   protected readonly vehicle = computed(() => this.directory.vehicle(this.trip()?.vehicleId));
   protected readonly driver = computed(() => this.directory.driver(this.trip()?.driverId));
   protected readonly trailer = computed(() => this.directory.trailer(this.trip()?.trailerId));
   protected readonly customer = computed(() => this.directory.customer(this.trip()?.customerId));
   protected readonly route = computed(() => this.directory.routeById().get(this.trip()?.routeId ?? ''));
-  protected readonly profit = computed(() => this.analytics.profitabilityOf(this.id()));
+  /** Margin of the trip; recalculated when the trip or one of its costs changes. */
+  private readonly profitQuery = createQuery(
+    () => ({ id: this.id(), versions: [this.tripRepo.changes(), this.fuelRepo.changes(), this.expenseRepo.changes()] }),
+    async ({ id }) => (await this.analytics.tripProfitability({ tripIds: [id] }))[0] ?? null,
+  );
+  protected readonly profit = computed(() => this.profitQuery.value() ?? undefined);
 
   protected readonly canEdit = computed(() => {
     const trip = this.trip();
@@ -123,19 +144,17 @@ export class TripDetailPage {
       .map((event) => ({ event, icon: EVENT_ICONS[event.type], tone: this.toneOf(event), highlight: event.type === 'border_crossing' })),
   );
 
-  protected readonly fuelRecords = computed(() =>
-    this.directory
-      .fuel()
-      .filter((record) => record.tripId === this.id())
-      .sort((a, b) => a.timestamp.localeCompare(b.timestamp)),
+  private readonly fuelQuery = createQuery(
+    () => ({ tripId: this.id(), version: this.fuelRepo.changes() }),
+    ({ tripId }) => this.fuelRepo.list({ tripId, sort: { field: 'timestamp', direction: 'asc' } }),
   );
+  protected readonly fuelRecords = computed(() => this.fuelQuery.value()?.items ?? []);
 
-  protected readonly expenses = computed(() =>
-    this.directory
-      .expenses()
-      .filter((expense) => expense.tripId === this.id())
-      .sort((a, b) => a.date.localeCompare(b.date)),
+  private readonly expensesQuery = createQuery(
+    () => ({ tripId: this.id(), version: this.expenseRepo.changes() }),
+    ({ tripId }) => this.expenseRepo.list({ tripId, sort: { field: 'date', direction: 'asc' } }),
   );
+  protected readonly expenses = computed(() => this.expensesQuery.value()?.items ?? []);
 
   protected readonly costTotals = computed(() => {
     const reporting = this.currency.reporting();
@@ -153,12 +172,11 @@ export class TripDetailPage {
     };
   });
 
-  protected readonly documents = computed(() =>
-    this.directory
-      .documents()
-      .filter((document) => document.entityType === 'trip' && document.entityId === this.id())
-      .sort((a, b) => a.issueDate.localeCompare(b.issueDate)),
+  private readonly documentsQuery = createQuery(
+    () => ({ entityId: this.id(), version: this.documentRepo.changes() }),
+    ({ entityId }) => this.documentRepo.list({ entityType: 'trip', entityId, sort: { field: 'issueDate', direction: 'asc' } }),
   );
+  protected readonly documents = computed(() => this.documentsQuery.value()?.items ?? []);
 
   protected openEdit(trip: Trip): void {
     if (!isTripEditable(trip.status)) {

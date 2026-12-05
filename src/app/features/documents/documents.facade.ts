@@ -1,7 +1,8 @@
 import { FileStorage } from '../../core/backend/file-storage';
 import { Injectable, inject } from '@angular/core';
-import { EntityInput } from '../../core/data-access/query.model';
-import { DocumentRepository } from '../../core/data-access/repositories';
+import { createQuery } from '../../core/data-access/query';
+import { EntityInput, TRIP_OPTIONS_LIMIT } from '../../core/data-access/query.model';
+import { DocumentRepository, TripRepository } from '../../core/data-access/repositories';
 import { expiryStatus } from '../../core/domain/document-status';
 import { addDays, daysBetween } from '../../core/formatting/date-utils';
 import { TranslationService } from '../../core/i18n/translation.service';
@@ -25,6 +26,12 @@ export class DocumentsFacade {
   private readonly files = inject(FileStorage);
   private readonly repository = inject(DocumentRepository);
   private readonly directory = inject(EntityDirectory);
+  private readonly trips = inject(TripRepository);
+  /** The most recent trips, offered when a document is linked to a trip. */
+  private readonly recentTrips = createQuery(
+    () => this.trips.changes(),
+    () => this.trips.list({ page: 1, pageSize: TRIP_OPTIONS_LIMIT, withTimeline: false }),
+  );
   private readonly settings = inject(CompanySettingsService);
   private readonly clock = inject(ClockService);
   private readonly i18n = inject(TranslationService);
@@ -48,7 +55,6 @@ export class DocumentsFacade {
     return document.fileName ? this.files.openUrl('documents', document.id) : Promise.resolve(null);
   }
 
-
   /** Records a document can be linked to, by entity type. */
   entityOptions(entityType: EntityType): EntityOption[] {
     const byLabel = (a: EntityOption, b: EntityOption) => a.label.localeCompare(b.label);
@@ -69,8 +75,7 @@ export class DocumentsFacade {
           .map((t) => ({ id: t.id, label: t.plateNumber }))
           .sort(byLabel);
       case 'trip':
-        return this.directory
-          .trips()
+        return (this.recentTrips.value()?.items ?? [])
           .map((t) => ({ id: t.id, label: `${t.reference} · ${this.directory.routeLabel(t)}` }))
           .sort((a, b) => b.label.localeCompare(a.label));
       case 'customer':

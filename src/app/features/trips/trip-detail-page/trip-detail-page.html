@@ -514,7 +514,7 @@
 
     <app-trip-status-dialog [trip]="statusTarget()" (closed)="statusTarget.set(null)" />
     <app-trip-note-dialog [trip]="noteTarget()" (closed)="noteTarget.set(null)" />
-  } @else if (directory.loading()) {
+  } @else if (loading()) {
     <div class="stack" role="status" [attr.aria-label]="'common.states.loading' | t">
       <span class="skeleton skeleton--title"></span>
       <section class="card">

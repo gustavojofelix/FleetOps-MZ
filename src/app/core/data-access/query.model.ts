@@ -16,6 +16,12 @@ export interface ListQuery {
   pageSize?: number;
 }
 
+/** Ids per request when reading rows by id, to keep the request URL short. */
+export const IDS_PER_REQUEST = 100;
+
+/** Most recent trips offered in a trip picker; older ones are reached from the trip itself. */
+export const TRIP_OPTIONS_LIMIT = 200;
+
 export interface DateRangeFilter {
   from?: IsoDate | null;
   to?: IsoDate | null;

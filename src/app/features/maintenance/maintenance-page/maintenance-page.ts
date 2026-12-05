@@ -1,11 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { createQuery } from '../../../core/data-access/query';
-import { paginate } from '../../../core/data-access/query-utils';
-import { MaintenanceRepository } from '../../../core/data-access/repositories';
+import { MaintenanceQuery, MaintenanceRepository } from '../../../core/data-access/repositories';
 import { maintenanceDisplayStatus, maintenanceTotalCost } from '../../../core/domain/maintenance-rules';
 import { CurrencyService } from '../../../core/formatting/currency.service';
-import { addDays, isWithinRange, monthKey, monthsInRange } from '../../../core/formatting/date-utils';
+import { addDays, monthKey, monthsInRange } from '../../../core/formatting/date-utils';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
 import { FormatService } from '../../../core/formatting/format.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
@@ -133,20 +132,33 @@ export class MaintenancePage {
       pageSize: this.list.pageSize(),
       version: this.repository.changes(),
     }),
-    async (params) => {
-      const tab = params.tab;
-      const result = await this.repository.list({
-        search: params.search,
-        vehicleId: params.vehicleId,
-        type: params.type,
-        from: params.from,
-        to: params.to,
-        sort: params.sort,
-        displayStatus: tab === 'open' || tab === 'all' ? null : tab,
-      });
-      const today = this.clock.today();
-      const items = tab === 'open' ? result.items.filter((m) => OPEN_STATUSES.includes(maintenanceDisplayStatus(m, today))) : result.items;
-      return paginate(items, { page: params.page, pageSize: params.pageSize });
+    ({ tab, version: _version, ...params }) => this.repository.list({ ...params, ...this.tabFilter(tab) }),
+  );
+
+  /** Work orders per status for the vehicle / type filters. */
+  private readonly countsQuery = createQuery(
+    () => ({ vehicleId: this.vehicleFilter(), type: this.typeFilter(), version: this.repository.changes() }),
+    async ({ vehicleId, type }) =>
+      new Map(
+        await Promise.all(
+          MAINTENANCE_DISPLAY_STATUSES.map(
+            async (displayStatus) => [displayStatus, await this.repository.count({ vehicleId, type, displayStatus })] as const,
+          ),
+        ),
+      ),
+  );
+
+  /** Completed work behind the overview: the chosen period, and the last six months for the chart. */
+  private readonly overviewQuery = createQuery(
+    () => ({ from: this.period().from, to: this.period().to, version: this.repository.changes() }),
+    async ({ from, to }) => {
+      const chartFrom = resolvePeriod('last6Months', this.today).from;
+      const [period, chart, upcoming] = await Promise.all([
+        this.repository.list({ displayStatus: 'completed', completedFrom: from, completedTo: to }),
+        this.repository.list({ displayStatus: 'completed', completedFrom: chartFrom }),
+        this.repository.count({ displayStatus: 'scheduled', to: addDays(this.today, 30) }),
+      ]);
+      return { period: period.items, chart: chart.items, upcoming };
     },
   );
 
@@ -160,17 +172,8 @@ export class MaintenancePage {
 
   /** Tab counts follow the vehicle / type filters so deep links stay consistent. */
   protected readonly counts = computed(() => {
-    const vehicleId = this.vehicleFilter();
-    const type = this.typeFilter();
-    const byStatus = new Map<MaintenanceDisplayStatus, number>();
-    let total = 0;
-    for (const record of this.directory.maintenance()) {
-      if (vehicleId && record.vehicleId !== vehicleId) continue;
-      if (type && record.type !== type) continue;
-      const status = maintenanceDisplayStatus(record, this.today);
-      byStatus.set(status, (byStatus.get(status) ?? 0) + 1);
-      total += 1;
-    }
+    const byStatus = this.countsQuery.value() ?? new Map<MaintenanceDisplayStatus, number>();
+    const total = [...byStatus.values()].reduce((sum, count) => sum + count, 0);
     const open = OPEN_STATUSES.reduce((sum, status) => sum + (byStatus.get(status) ?? 0), 0);
     return { total, open, byStatus };
   });
@@ -181,22 +184,16 @@ export class MaintenancePage {
 
   // ---- Overview (fleet-wide) ----
 
-  private readonly completedInPeriod = computed(() => {
-    const { from, to } = this.period();
-    return this.directory
-      .maintenance()
-      .filter((m) => m.status === 'completed' && m.completedDate && isWithinRange(m.completedDate, from, to));
-  });
+  private readonly completedInPeriod = computed(() => (this.overviewQuery.value()?.period ?? []).filter((m) => !!m.completedDate));
 
   protected readonly kpis = computed(() => {
-    const records = this.directory.maintenance();
+    const open = this.facade.openRecords();
     const horizon = addDays(this.today, 30);
-    const statuses = records.map((m) => maintenanceDisplayStatus(m, this.today));
-    const inProgress = records.filter((m) => m.status === 'in_progress');
+    const inProgress = open.filter((m) => m.status === 'in_progress');
     const completed = this.completedInPeriod();
     return {
-      overdue: statuses.filter((s) => s === 'overdue').length,
-      upcoming: records.filter((m) => m.status === 'scheduled' && m.plannedDate >= this.today && m.plannedDate <= horizon).length,
+      overdue: open.filter((m) => maintenanceDisplayStatus(m, this.today) === 'overdue').length,
+      upcoming: this.overviewQuery.value()?.upcoming ?? 0,
       horizon,
       vehiclesInWorkshop: new Set(inProgress.map((m) => m.vehicleId)).size,
       inProgress: inProgress.length,
@@ -211,8 +208,8 @@ export class MaintenancePage {
     const range = resolvePeriod('last6Months', this.today);
     const months = monthsInRange(range.from ?? this.today, this.today);
     const totals = new Map<string, number>(months.map((month) => [month, 0]));
-    for (const m of this.directory.maintenance()) {
-      if (m.status !== 'completed' || !m.completedDate) continue;
+    for (const m of this.overviewQuery.value()?.chart ?? []) {
+      if (!m.completedDate) continue;
       const key = monthKey(m.completedDate);
       if (!totals.has(key)) continue;
       totals.set(key, (totals.get(key) ?? 0) + this.currency.toReporting({ amount: maintenanceTotalCost(m), currency: m.currency }).converted.amount);
@@ -241,6 +238,10 @@ export class MaintenancePage {
   protected readonly upcoming = computed(() => this.facade.upcoming().slice(0, UPCOMING_LIMIT));
   protected readonly upcomingTotal = computed(() => this.facade.upcoming().length);
   protected readonly forecasts = this.facade.forecasts;
+
+  private tabFilter(tab: MaintenanceTab): Pick<MaintenanceQuery, 'displayStatus' | 'open'> {
+    return tab === 'open' ? { open: true } : { displayStatus: tab === 'all' ? null : tab };
+  }
 
   protected readonly formatReporting = (value: number): string => this.format.reporting(value, { compact: true });
   protected readonly formatReportingFull = (value: number): string => this.format.reporting(value, { wholeUnits: true });
@@ -361,17 +362,15 @@ export class MaintenancePage {
   }
 
   protected async exportCsv(): Promise<void> {
-    const tab = this.tab();
-    const result = await this.repository.list({
+    const { items } = await this.repository.list({
       search: this.list.search(),
       vehicleId: this.vehicleFilter(),
       type: this.typeFilter(),
       from: this.listPeriod().from,
       to: this.listPeriod().to,
       sort: this.list.sort(),
-      displayStatus: tab === 'open' || tab === 'all' ? null : tab,
+      ...this.tabFilter(this.tab()),
     });
-    const items = tab === 'open' ? result.items.filter((m) => OPEN_STATUSES.includes(maintenanceDisplayStatus(m, this.today))) : result.items;
     const t = (key: string) => this.i18n.t(key);
     downloadCsv(
       `${t('maintenance.csv.fileName')}-${this.today}`,

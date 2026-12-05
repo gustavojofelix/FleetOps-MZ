@@ -12,8 +12,11 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type * as Leaflet from 'leaflet';
+import { createQuery } from '../../../core/data-access/query';
+import { TripRepository } from '../../../core/data-access/repositories';
 import {
   MAP_REGION,
+  TRACKED_TRIP_STATUSES,
   TrackingPhase,
   activeTrackableTrips,
   isInMapRegion,
@@ -73,13 +76,20 @@ interface UnitLayers {
 })
 export class FleetMap {
   private readonly directory = inject(EntityDirectory);
+  private readonly tripRepo = inject(TripRepository);
   private readonly clock = inject(ClockService);
   private readonly i18n = inject(TranslationService);
   private readonly canvas = viewChild.required<ElementRef<HTMLElement>>('canvas');
 
   protected readonly speeds = SPEEDS;
   protected readonly phases = PHASE_ORDER;
-  protected readonly loading = this.directory.loading;
+  /** Only the trips a driver is committed to right now. */
+  private readonly tripsQuery = createQuery(
+    () => this.tripRepo.changes(),
+    () => this.tripRepo.list({ statuses: [...TRACKED_TRIP_STATUSES], withTimeline: false }),
+  );
+  private readonly trips = computed(() => this.tripsQuery.value()?.items ?? []);
+  protected readonly loading = computed(() => this.directory.loading() || this.tripsQuery.initialLoading());
 
   private readonly startMs = Date.parse(this.clock.now());
   protected readonly simMs = signal(this.startMs);
@@ -95,7 +105,7 @@ export class FleetMap {
   protected readonly simTime = computed(() => new Date(this.simMs()).toISOString());
 
   protected readonly units = computed<UnitView[]>(() =>
-    trackFleet(this.directory.trips(), this.directory.drivers(), this.simMs())
+    trackFleet(this.trips(), this.directory.drivers(), this.simMs())
       .sort((a, b) => PHASE_ORDER.indexOf(a.phase) - PHASE_ORDER.indexOf(b.phase))
       .map((unit) => {
         const driver = this.directory.driver(unit.driverId);
@@ -115,7 +125,7 @@ export class FleetMap {
 
   /** Active trips on corridors outside the mapped region (Maputo, Joanesburgo). */
   protected readonly outsideRegion = computed(() =>
-    activeTrackableTrips(this.directory.trips()).filter((trip) => !isInMapRegion(tripPath(trip))),
+    activeTrackableTrips(this.trips()).filter((trip) => !isInMapRegion(tripPath(trip))),
   );
   protected readonly activeTripsQuery = { status: 'preparing,in_transit,delayed' };
 
