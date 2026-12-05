@@ -125,7 +125,7 @@ export const maintenance = {
     nextService: 'Próximo serviço',
   },
   hints: {
-    workOrderNumber: 'Gerado automaticamente.',
+    workOrderNumber: 'Atribuído automaticamente ao guardar.',
     workshop: 'Escolha uma oficina conhecida ou escreva uma nova.',
     odometer: 'Preenchido com o odómetro actual da viatura.',
     currency: 'Os custos ficam registados na moeda da factura da oficina.',

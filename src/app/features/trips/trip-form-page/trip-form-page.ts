@@ -31,7 +31,6 @@ import {
   duplicateFormValue,
   emptyTripForm,
   isCrossBorder,
-  nextTripReference,
   routePrefill,
   suggestArrival,
   toTripInput,
@@ -149,9 +148,8 @@ export class TripFormPage {
   protected readonly crossBorder = computed(() => isCrossBorder(this.value(), this.selectedRoute()));
   protected readonly isContainer = computed(() => this.value().cargoType === 'container');
 
-  protected readonly reference = computed(
-    () => this.editing()?.reference ?? nextTripReference(this.directory.trips().map((trip) => trip.reference), this.clock.today().slice(0, 4)),
-  );
+  /** Empty for a new trip: the database assigns the next VG-number when it is saved. */
+  protected readonly reference = computed(() => this.editing()?.reference ?? '');
 
   protected readonly title = computed(() => {
     const trip = this.editing();

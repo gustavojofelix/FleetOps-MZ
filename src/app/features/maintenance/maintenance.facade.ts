@@ -111,17 +111,6 @@ export class MaintenanceFacade {
     return result.sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999'));
   });
 
-  /** Next number above the highest existing one for the current year: OT-2026-0166. */
-  async nextWorkOrderNumber(): Promise<string> {
-    const year = this.clock.today().slice(0, 4);
-    const pattern = new RegExp(`^OT-${year}-(\\d+)$`);
-    const max = (await this.repository.all()).reduce((highest, record) => {
-      const match = pattern.exec(record.workOrderNumber);
-      return match ? Math.max(highest, Number(match[1])) : highest;
-    }, 0);
-    return `OT-${year}-${String(max + 1).padStart(4, '0')}`;
-  }
-
   activeTripFor(vehicleId: string): Trip | null {
     return this.directory.trips().find((trip) => trip.vehicleId === vehicleId && ACTIVE_TRIP_STATUSES.includes(trip.status)) ?? null;
   }

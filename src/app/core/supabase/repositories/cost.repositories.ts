@@ -8,17 +8,9 @@ import {
   MaintenanceQuery,
   MaintenanceRepository,
 } from '../../data-access/repositories';
-import { addDays } from '../../formatting/date-utils';
 import { ApprovalStatus, Expense, FuelRecord, MaintenanceRecord } from '../../models';
 import { ClockService } from '../../services/clock.service';
-import { FilterBuilder, SupabaseCollection, eqIf } from '../supabase-collection';
-
-/** Inclusive calendar-date range on a date or timestamp column. */
-function dateRange(request: FilterBuilder, column: string, from?: string | null, to?: string | null): FilterBuilder {
-  if (from) request = request.gte(column, from);
-  if (to) request = request.lt(column, addDays(to, 1));
-  return request;
-}
+import { FilterBuilder, SupabaseCollection, dateRange, eqIf, timestampRange } from '../supabase-collection';
 
 @Injectable()
 export class SupabaseFuelRepository extends SupabaseCollection<FuelRecord, FuelQuery> implements FuelRepository {
@@ -31,7 +23,7 @@ export class SupabaseFuelRepository extends SupabaseCollection<FuelRecord, FuelQ
 
   protected applyFilters(request: FilterBuilder, query: FuelQuery): FilterBuilder {
     request = eqIf(eqIf(eqIf(request, 'vehicle_id', query.vehicleId), 'driver_id', query.driverId), 'trip_id', query.tripId);
-    return dateRange(request, 'timestamp', query.from, query.to);
+    return timestampRange(request, 'timestamp', query.from, query.to);
   }
 }
 

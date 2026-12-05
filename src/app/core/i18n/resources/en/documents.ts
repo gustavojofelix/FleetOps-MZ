@@ -81,7 +81,7 @@ export const documents: TranslationOf<typeof source> = {
     file: 'File',
   },
   hints: {
-    reference: 'Generated automatically.',
+    reference: 'Assigned automatically on save.',
     title: 'Suggested from the type and record; you can change it.',
     selectEntity: 'Select a record',
     expiryDate: 'Leave empty for documents without an expiry.',

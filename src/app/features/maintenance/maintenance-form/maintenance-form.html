@@ -4,7 +4,7 @@
     <div class="form-grid">
       <div class="field">
         <label class="field__label" for="m-number">{{ 'maintenance.fields.workOrderNumber' | t }}</label>
-        <input id="m-number" class="input mono" [value]="workOrderNumber()" readonly aria-describedby="m-number-hint" />
+        <input id="m-number" class="input mono" [value]="workOrderNumber()" placeholder="—" readonly aria-describedby="m-number-hint" />
         <p class="field__hint" id="m-number-hint">{{ 'maintenance.hints.workOrderNumber' | t }}</p>
       </div>
       <div class="field">

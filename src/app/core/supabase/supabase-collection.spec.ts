@@ -11,7 +11,7 @@ import { SupabaseExpenseRepository, SupabaseMaintenanceRepository } from './repo
 import { storageName } from './supabase-file-storage';
 import { SupabaseTripRepository } from './repositories/trip.repository';
 import { SUPABASE } from './supabase-client';
-import { sanitizeSearch, toCamel, toSnake } from './supabase-collection';
+import { READ_BLOCK, sanitizeSearch, toCamel, toSnake } from './supabase-collection';
 
 type Call = [method: string, ...args: unknown[]];
 
@@ -123,6 +123,36 @@ describe('SupabaseCollection', () => {
     expect(result).toMatchObject({ total: 41, page: 3, pageSize: 20 });
   });
 
+  it('reads every match in blocks when no page size is given', async () => {
+    const block = Array.from({ length: READ_BLOCK }, (_, i) => ({ ...customerRow, id: `c${i}` }));
+    const responses = [block, block, [customerRow]];
+    const ranges: unknown[][] = [];
+    const chain: Record<string, unknown> = new Proxy(
+      {},
+      {
+        get(_, prop: string) {
+          if (prop === 'then') return (resolve: (v: unknown) => void) => resolve({ error: null, data: responses.shift() });
+          return (...args: unknown[]) => (prop === 'range' && ranges.push(args), chain);
+        },
+      },
+    );
+    TestBed.configureTestingModule({
+      providers: [
+        SupabaseCustomerRepository,
+        { provide: SUPABASE, useValue: { from: () => chain } },
+        { provide: CurrentOrganization, useValue: { organizationId: () => 'org-1', membership: () => null } },
+      ],
+    });
+    const result = await TestBed.inject(SupabaseCustomerRepository).list({ status: 'active' });
+    expect(ranges).toEqual([
+      [0, 999],
+      [1000, 1999],
+      [2000, 2999],
+    ]);
+    expect(result.items).toHaveLength(2 * READ_BLOCK + 1);
+    expect(result.total).toBe(2 * READ_BLOCK + 1);
+  });
+
   it('writes snake_case columns, splits Money and sets the organization on insert', async () => {
     const { repo, calls } = setup(SupabaseCustomerRepository, { data: customerRow });
     await repo.create({ name: 'Mina Norte', creditLimit: { amount: 10, currency: 'ZAR' }, paymentTermsDays: 15 } as unknown as Omit<Customer, 'id' | 'organizationId' | 'createdAt' | 'updatedAt'>);
@@ -166,8 +196,9 @@ describe('SupabaseCollection', () => {
     expect(trip.timeline).toEqual([{ id: 'e1', timestamp: '2026-11-11T08:00:00+00:00', type: 'created', status: 'planned', location: 'Beira', note: 'n' }]);
     expect(trip.revenue).toEqual({ amount: 900, currency: 'USD' });
     expect(calls).toContainEqual(['in', 'status', ['in_transit', 'delayed']]);
-    expect(calls).toContainEqual(['gte', 'planned_departure', '2026-11-01']);
-    expect(calls).toContainEqual(['lt', 'planned_departure', '2026-12-01']);
+    // Days are company days (UTC+2), not UTC days.
+    expect(calls).toContainEqual(['gte', 'planned_departure', '2026-11-01T00:00:00+02:00']);
+    expect(calls).toContainEqual(['lt', 'planned_departure', '2026-12-01T00:00:00+02:00']);
     expect(calls).toContainEqual(['order', 'revenue_amount', { ascending: false }]);
   });
 

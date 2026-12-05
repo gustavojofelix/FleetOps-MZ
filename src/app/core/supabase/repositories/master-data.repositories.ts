@@ -101,9 +101,10 @@ export class SupabaseRouteRepository extends SupabaseCollection<RouteDefinition>
   }
 
   override async all(): Promise<RouteDefinition[]> {
-    const { data, error } = await this.client.from('routes').select('id, origin, destination, distance_km, typical_duration_hours, cross_border, border_post');
-    if (error) throw toError(error);
-    return (data as Record<string, unknown>[]).map(
+    const data = await this.readAll(() =>
+      this.client.from('routes').select('id, origin, destination, distance_km, typical_duration_hours, cross_border, border_post').order('id'),
+    );
+    return data.map(
       (row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [toCamel(k), v])) as unknown as RouteDefinition,
     );
   }

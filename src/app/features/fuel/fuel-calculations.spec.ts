@@ -5,7 +5,6 @@ import {
   fuelChartMonths,
   fuelTotal,
   monthlyFuel,
-  nextReference,
   previousFuelRecord,
   summariseFuel,
 } from './fuel-calculations';
@@ -95,10 +94,5 @@ describe('fuel calculations', () => {
     expect(previousFuelRecord(records, 'v1', '2026-09-10T00:00:00+02:00')?.id).toBe('2');
     expect(previousFuelRecord(records, 'v1', '2026-09-05T08:00:00+02:00', '1')).toBeNull();
     expect(previousFuelRecord(records, 'v9', '2026-09-10T00:00:00+02:00')).toBeNull();
-  });
-
-  it('generates the next sequential reference', () => {
-    expect(nextReference(['ABS-02101', 'ABS-02154', 'X-1'], 'ABS')).toBe('ABS-02155');
-    expect(nextReference([], 'ABS')).toBe('ABS-00001');
   });
 });

@@ -199,7 +199,8 @@ export class MaintenanceForm {
         plannedDate: preset.plannedDate ?? this.clock.today(),
       });
     }
-    this.workOrderNumber.set(await this.facade.nextWorkOrderNumber());
+    // Left empty: the database assigns the next OT-number when the order is saved.
+    this.workOrderNumber.set('');
   }
 
   private onVehicleChange(id: string): void {

@@ -49,15 +49,6 @@ export class DocumentsFacade {
   }
 
 
-  /** Next reference above the highest existing one: DOC-00912. */
-  async nextReference(): Promise<string> {
-    const max = (await this.repository.all()).reduce((highest, document) => {
-      const match = /^DOC-(\d+)$/.exec(document.reference);
-      return match ? Math.max(highest, Number(match[1])) : highest;
-    }, 0);
-    return `DOC-${String(max + 1).padStart(5, '0')}`;
-  }
-
   /** Records a document can be linked to, by entity type. */
   entityOptions(entityType: EntityType): EntityOption[] {
     const byLabel = (a: EntityOption, b: EntityOption) => a.label.localeCompare(b.label);

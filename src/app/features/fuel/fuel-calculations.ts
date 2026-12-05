@@ -188,16 +188,3 @@ export function previousFuelRecord(
   return best;
 }
 
-/** Next sequential reference such as ABS-02155 (keeps the widest numeric width in use). */
-export function nextReference(existing: readonly string[], prefix: string, minDigits = 5): string {
-  let max = 0;
-  let width = minDigits;
-  const pattern = new RegExp(`^${prefix}-(\\d+)$`);
-  for (const reference of existing) {
-    const match = pattern.exec(reference);
-    if (!match) continue;
-    max = Math.max(max, Number(match[1]));
-    width = Math.max(width, match[1].length);
-  }
-  return `${prefix}-${String(max + 1).padStart(width, '0')}`;
-}

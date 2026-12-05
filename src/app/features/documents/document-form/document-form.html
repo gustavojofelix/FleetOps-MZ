@@ -4,7 +4,7 @@
     <div class="form-grid">
       <div class="field">
         <label class="field__label" for="d-reference">{{ 'documents.fields.reference' | t }}</label>
-        <input id="d-reference" class="input mono" [value]="reference()" readonly aria-describedby="d-reference-hint" />
+        <input id="d-reference" class="input mono" [value]="reference()" placeholder="—" readonly aria-describedby="d-reference-hint" />
         <p class="field__hint" id="d-reference-hint">{{ 'documents.hints.reference' | t }}</p>
       </div>
       <div class="field">

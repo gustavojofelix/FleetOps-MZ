@@ -1,10 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { EntityInput, SortSpec } from '../../data-access/query.model';
 import { DriverRepository, TrailerRepository, TripQuery, TripRepository, VehicleRepository } from '../../data-access/repositories';
-import { addDays } from '../../formatting/date-utils';
 import { Trip, TripEvent, TripEventType, TripStatus } from '../../models';
 import { toError } from '../supabase-client';
-import { FilterBuilder, SupabaseCollection, eqIf } from '../supabase-collection';
+import { FilterBuilder, SupabaseCollection, eqIf, timestampRange } from '../supabase-collection';
 
 /**
  * Trips on Supabase. Status changes and creation go through RPCs (trip + timeline event in one
@@ -43,9 +42,7 @@ export class SupabaseTripRepository extends SupabaseCollection<Trip, TripQuery> 
     ] as const) {
       request = eqIf(request, column, value);
     }
-    if (query.from) request = request.gte('planned_departure', query.from);
-    if (query.to) request = request.lt('planned_departure', addDays(query.to, 1));
-    return request;
+    return timestampRange(request, 'planned_departure', query.from, query.to);
   }
 
   protected override fromRow(row: Record<string, unknown>): Trip {

@@ -237,6 +237,7 @@ export class DocumentForm {
       if (preset.entityId) this.form.controls.entityId.setValue(preset.entityId);
     }
     this.applySuggestion();
-    this.reference.set(await this.facade.nextReference());
+    // Left empty: the database assigns the next DOC-number when the document is saved.
+    this.reference.set('');
   }
 }

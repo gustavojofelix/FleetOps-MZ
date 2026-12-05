@@ -135,7 +135,7 @@ export const trips: TranslationOf<typeof source> = {
     duplicateSubtitle: 'New trip based on {reference}. Set the schedule and the cargo references.',
     create: 'Create trip',
     summary: 'Summary',
-    referencePending: '{reference} (assigned on save)',
+    referencePending: 'Reference assigned on save',
     duration: 'Planned duration',
     durationValue: '{hours} h',
     revenuePerKm: 'Revenue per km',

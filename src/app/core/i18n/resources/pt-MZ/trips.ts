@@ -132,7 +132,7 @@ export const trips = {
     duplicateSubtitle: 'Nova viagem baseada em {reference}. Defina o horário e as referências da carga.',
     create: 'Criar viagem',
     summary: 'Resumo',
-    referencePending: '{reference} (atribuída ao guardar)',
+    referencePending: 'Referência atribuída ao guardar',
     duration: 'Duração prevista',
     durationValue: '{hours} h',
     revenuePerKm: 'Receita por km',
