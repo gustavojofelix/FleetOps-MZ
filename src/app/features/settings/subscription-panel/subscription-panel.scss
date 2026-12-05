@@ -1,0 +1,30 @@
+@use '../settings-panel';
+
+.subscription-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+
+  dt {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  dd {
+    margin: var(--space-1) 0 0;
+    font-weight: 600;
+  }
+}
+
+.subscription-usage {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 24rem;
+  margin-top: var(--space-2);
+  font-weight: 400;
+}
+
+.plan--current {
+  font-weight: 600;
+}

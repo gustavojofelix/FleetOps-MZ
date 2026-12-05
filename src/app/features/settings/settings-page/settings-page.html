@@ -56,6 +56,9 @@
           @case ('notifications') {
             <app-notification-settings-panel [organization]="organization" />
           }
+          @case ('subscription') {
+            <app-subscription-panel />
+          }
           @case ('data') {
             <app-demo-data-panel />
           }

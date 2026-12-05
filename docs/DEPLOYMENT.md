@@ -71,3 +71,16 @@ Errors raised in the browser (uncaught ones and the ones a screen handles with a
 stored in `client_errors` through `log_client_error()`: signed-in users only, text sizes capped,
 at most 20 per user per minute, and the same error once per page load. They are read and deleted
 in `/platform/errors`. Nothing is sent to a third party.
+
+## Plans and subscriptions
+
+Every new company starts a 30-day trial without limits. There is no payment gateway: a platform
+administrator activates a plan by hand in `/platform/companies` (plan, status, valid until) and
+records the payment received; recording a payment with a paid period activates the subscription
+until the end of that period. Plans (vehicle limit, monthly price) are edited in
+`/platform/plans`; the three initial plans are provisional and have no price.
+
+When the trial or the paid period ends the company becomes read-only: restrictive RLS policies
+(`private.org_writable`) refuse inserts, updates and deletes on the business tables, while the
+company profile, its users and the subscription screen keep working. The vehicle limit counts
+vehicles in service (every status but inactive) and is enforced by a trigger on `vehicles`.

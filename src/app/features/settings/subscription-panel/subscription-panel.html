@@ -1,0 +1,159 @@
+<section class="card" aria-labelledby="subscription-panel-title">
+  <header class="card__header card__header--bordered panel-header">
+    <div>
+      <h2 class="card__title" id="subscription-panel-title">{{ 'subscription.title' | t }}</h2>
+      <p class="card__subtitle">{{ 'subscription.subtitle' | t }}</p>
+    </div>
+    <app-settings-scope scope="company" />
+  </header>
+
+  <div class="card__body panel-body">
+    @if (query.initialLoading()) {
+      <div class="stack" aria-busy="true">
+        <span class="skeleton skeleton--title"></span>
+        <span class="skeleton skeleton--text"></span>
+        <span class="skeleton skeleton--text"></span>
+      </div>
+    } @else if (query.error() || !subscription.overview()) {
+      <app-empty-state tone="error" [title]="'common.states.errorTitle' | t" [description]="'common.states.errorDescription' | t">
+        <button type="button" class="btn btn--secondary" (click)="query.reload()">{{ 'common.actions.retry' | t }}</button>
+      </app-empty-state>
+    } @else {
+      @let overview = subscription.overview()!;
+      @if (!overview.writable) {
+        <p class="alert alert--danger">
+          <app-icon name="lock" [size]="16" />
+          <span>{{ 'subscription.readOnlyNotice' | t }}</span>
+        </p>
+      }
+
+      <dl class="subscription-facts">
+        <div>
+          <dt>{{ 'subscription.fields.status' | t }}</dt>
+          <dd>
+            <span class="badge" [class]="badges[overview.status]">{{ 'subscription.status.' + overview.status | t }}</span>
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'subscription.fields.plan' | t }}</dt>
+          <dd>{{ overview.planName ?? ('subscription.noPlan' | t) }}</dd>
+        </div>
+        <div>
+          <dt>{{ (overview.status === 'trial' ? 'subscription.fields.trialEndsOn' : 'subscription.fields.validUntil') | t }}</dt>
+          <dd>
+            @if (overview.status === 'trial') {
+              {{ overview.trialEndsOn ? (overview.trialEndsOn | fmtDate: 'medium') : ('subscription.noEndDate' | t) }}
+            } @else {
+              {{ overview.currentPeriodEnd ? (overview.currentPeriodEnd | fmtDate: 'medium') : ('subscription.noEndDate' | t) }}
+            }
+            @if (subscription.daysLeft(); as days) {
+              <span class="subtle">· {{ 'subscription.daysLeft' | t: { count: days } }}</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'subscription.fields.vehicles' | t }}</dt>
+          <dd>
+            @if (overview.vehicleLimit; as limit) {
+              {{ 'subscription.vehiclesOfLimit' | t: { used: overview.vehiclesUsed, limit } }}
+              <div class="subscription-usage">
+                <div
+                  class="meter"
+                  [class.meter--warning]="(usage() ?? 0) >= 80 && (usage() ?? 0) < 100"
+                  [class.meter--danger]="(usage() ?? 0) >= 100"
+                  [style.--value]="usage()"
+                  role="img"
+                  [attr.aria-label]="'subscription.vehiclesOfLimit' | t: { used: overview.vehiclesUsed, limit }"
+                ></div>
+              </div>
+            } @else {
+              {{ 'subscription.vehiclesNoLimit' | t: { used: overview.vehiclesUsed } }}
+            }
+          </dd>
+        </div>
+      </dl>
+      <p class="field__hint">{{ 'subscription.vehiclesHint' | t }}</p>
+
+      <div class="form-section">
+        <h3 class="form-section__title" id="subscription-plans-title">{{ 'subscription.plans.title' | t }}</h3>
+        <div class="table-wrap">
+          <table class="data-table" aria-labelledby="subscription-plans-title">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'subscription.plans.plan' | t }}</th>
+                <th scope="col">{{ 'subscription.plans.vehicles' | t }}</th>
+                <th scope="col" class="num">{{ 'subscription.plans.price' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (plan of query.value()?.plans; track plan.code) {
+                <tr [class.plan--current]="plan.code === overview.planCode">
+                  <td class="data-table__primary">
+                    {{ plan.name }}
+                    @if (plan.code === overview.planCode) {
+                      <span class="badge badge--accent">{{ 'subscription.plans.current' | t }}</span>
+                    }
+                  </td>
+                  <td [attr.data-label]="'subscription.plans.vehicles' | t">
+                    {{ plan.vehicleLimit ? ('subscription.plans.upTo' | t: { count: plan.vehicleLimit }) : ('subscription.plans.unlimited' | t) }}
+                  </td>
+                  <td class="num" [attr.data-label]="'subscription.plans.price' | t">
+                    {{ plan.monthlyPrice ? ('subscription.plans.perMonth' | t: { price: (plan.monthlyPrice | money) }) : ('subscription.plans.onRequest' | t) }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="alert alert--info">
+        <app-icon name="info" [size]="16" />
+        <div>
+          <p class="alert__title">{{ 'subscription.howToPay.title' | t }}</p>
+          <p>{{ 'subscription.howToPay.description' | t }}</p>
+        </div>
+      </div>
+
+      @if (canSeePayments()) {
+        <div class="form-section">
+          <h3 class="form-section__title" id="subscription-payments-title">{{ 'subscription.payments.title' | t }}</h3>
+          @if (query.value()?.payments?.length) {
+            <div class="table-wrap">
+              <table class="data-table" aria-labelledby="subscription-payments-title">
+                <thead>
+                  <tr>
+                    <th scope="col">{{ 'subscription.payments.paidOn' | t }}</th>
+                    <th scope="col" class="num">{{ 'subscription.payments.amount' | t }}</th>
+                    <th scope="col">{{ 'subscription.payments.method' | t }}</th>
+                    <th scope="col">{{ 'subscription.payments.reference' | t }}</th>
+                    <th scope="col">{{ 'subscription.payments.period' | t }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (payment of query.value()?.payments; track payment.id) {
+                    <tr>
+                      <td class="data-table__primary">{{ payment.paidOn | fmtDate: 'medium' }}</td>
+                      <td class="num mono" [attr.data-label]="'subscription.payments.amount' | t">{{ payment.amount | money }}</td>
+                      <td [attr.data-label]="'subscription.payments.method' | t">{{ 'subscription.methods.' + payment.method | t }}</td>
+                      <td [attr.data-label]="'subscription.payments.reference' | t">{{ payment.reference || '—' }}</td>
+                      <td [attr.data-label]="'subscription.payments.period' | t">
+                        @if (payment.periodFrom || payment.periodTo) {
+                          {{ payment.periodFrom | fmtDate: 'medium' }} – {{ payment.periodTo | fmtDate: 'medium' }}
+                        } @else {
+                          —
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="subtle">{{ 'subscription.payments.empty' | t }}</p>
+          }
+        </div>
+      }
+    }
+  </div>
+</section>

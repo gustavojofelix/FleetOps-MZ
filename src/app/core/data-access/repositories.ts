@@ -6,6 +6,12 @@ import {
   AuditTable,
   ClientError,
   ClientErrorReport,
+  PaymentInput,
+  Plan,
+  PlatformOrganization,
+  SubscriptionInput,
+  SubscriptionOverview,
+  SubscriptionPayment,
   AppUser,
   ApprovalStatus,
   CurrencyCode,
@@ -267,4 +273,22 @@ export abstract class PlatformRepository {
   abstract clientErrors(page: number, pageSize: number): Promise<PagedResult<ClientError>>;
   /** Deletes the errors older than the given number of days (0 = all); returns how many. */
   abstract clearClientErrors(olderThanDays: number): Promise<number>;
+  /** Every customer company with its subscription and usage, newest first. */
+  abstract organizations(): Promise<PlatformOrganization[]>;
+  /** Sets plan, status and dates of a company's subscription. */
+  abstract setSubscription(input: SubscriptionInput): Promise<void>;
+  /** Records a payment; with a paid period, the subscription becomes active until its end. */
+  abstract recordPayment(input: PaymentInput): Promise<void>;
+  abstract payments(organizationId: string): Promise<SubscriptionPayment[]>;
+  /** Creates the plan or replaces the one with the same code. */
+  abstract savePlan(plan: Plan): Promise<void>;
+}
+
+/** The subscription of the signed-in company (read-only: platform administrators change it). */
+export abstract class SubscriptionRepository {
+  abstract overview(): Promise<SubscriptionOverview>;
+  /** Every plan, in display order (inactive ones included). */
+  abstract plans(): Promise<Plan[]>;
+  /** Payments recorded for the company, newest first (owner, admin and finance). */
+  abstract payments(): Promise<SubscriptionPayment[]>;
 }

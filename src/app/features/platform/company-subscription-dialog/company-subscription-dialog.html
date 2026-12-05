@@ -1,0 +1,160 @@
+<app-modal
+  [open]="!!organization()"
+  [title]="title()"
+  [description]="'platform.companies.dialog.description' | t"
+  variant="drawer"
+  size="lg"
+  [dismissible]="!saving() && !recording()"
+  (closed)="closed.emit()"
+>
+  @if (organization(); as company) {
+    <form class="form-section" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <fieldset class="form-reset" [disabled]="saving()">
+        <legend class="form-section__title">{{ 'platform.companies.dialog.subscription' | t }}</legend>
+        <div class="form-grid">
+          <div class="field">
+            <label class="field__label" for="sub-status">{{ 'platform.companies.columns.status' | t }}</label>
+            <select id="sub-status" class="select" formControlName="status">
+              @for (status of statuses; track status) {
+                <option [value]="status">{{ 'subscription.status.' + status | t }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="sub-plan">{{ 'platform.companies.columns.plan' | t }}</label>
+            <select id="sub-plan" class="select" formControlName="planCode" [attr.aria-invalid]="planMissing() ? 'true' : null">
+              <option value="">{{ 'platform.companies.dialog.noPlan' | t }}</option>
+              @for (plan of plans(); track plan.code) {
+                <option [value]="plan.code">
+                  {{ plan.name }} · {{ plan.vehicleLimit ? ('subscription.plans.upTo' | t: { count: plan.vehicleLimit }) : ('subscription.plans.unlimited' | t) }}
+                </option>
+              }
+            </select>
+            @if (planMissing()) {
+              <p class="field__error">{{ 'platform.companies.dialog.planRequired' | t }}</p>
+            }
+          </div>
+          <div class="field">
+            <label class="field__label" for="sub-trial-end">{{ 'subscription.fields.trialEndsOn' | t }}</label>
+            <input id="sub-trial-end" class="input" type="date" formControlName="trialEndsOn" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="sub-period-end">{{ 'subscription.fields.validUntil' | t }}</label>
+            <input id="sub-period-end" class="input" type="date" formControlName="currentPeriodEnd" aria-describedby="sub-period-end-hint" />
+            <p class="field__hint" id="sub-period-end-hint">{{ 'platform.companies.dialog.validUntilHint' | t }}</p>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="sub-notes">{{ 'platform.companies.dialog.notes' | t }}</label>
+          <textarea id="sub-notes" class="textarea" rows="2" formControlName="notes"></textarea>
+        </div>
+        <p class="field__hint">
+          {{ 'platform.companies.dialog.usage' | t: { vehicles: company.vehiclesUsed, members: company.members } }}
+        </p>
+        <div class="cluster">
+          <button type="submit" class="btn btn--primary" [class.btn--loading]="saving()">{{ 'common.actions.save' | t }}</button>
+        </div>
+      </fieldset>
+    </form>
+
+    <form class="form-section" [formGroup]="paymentForm" (ngSubmit)="recordPayment()" novalidate>
+      <fieldset class="form-reset" [disabled]="recording()">
+        <legend class="form-section__title">{{ 'platform.companies.dialog.recordPayment' | t }}</legend>
+        <p class="field__hint">{{ 'platform.companies.dialog.paymentHint' | t }}</p>
+        <div class="form-grid">
+          <div class="field">
+            <label class="field__label" for="pay-amount">{{ 'subscription.payments.amount' | t }}<span class="field__required" aria-hidden="true">*</span></label>
+            <div class="payment-amount">
+              <input id="pay-amount" class="input" type="number" inputmode="decimal" min="0" step="any" formControlName="amount" />
+              <select class="select" formControlName="currency" [attr.aria-label]="'platform.plans.fields.currency' | t">
+                @for (code of currencies; track code) {
+                  <option [value]="code">{{ code }}</option>
+                }
+              </select>
+            </div>
+            <app-field-error [control]="paymentForm.controls.amount" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="pay-date">{{ 'subscription.payments.paidOn' | t }}<span class="field__required" aria-hidden="true">*</span></label>
+            <input id="pay-date" class="input" type="date" formControlName="paidOn" />
+            <app-field-error [control]="paymentForm.controls.paidOn" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="pay-method">{{ 'subscription.payments.method' | t }}</label>
+            <select id="pay-method" class="select" formControlName="method">
+              @for (method of methods; track method) {
+                <option [value]="method">{{ 'subscription.methods.' + method | t }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="pay-reference">{{ 'subscription.payments.reference' | t }}</label>
+            <input id="pay-reference" class="input" type="text" formControlName="reference" maxlength="80" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="pay-from">{{ 'platform.companies.dialog.periodFrom' | t }}</label>
+            <input id="pay-from" class="input" type="date" formControlName="periodFrom" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="pay-to">{{ 'platform.companies.dialog.periodTo' | t }}</label>
+            <input id="pay-to" class="input" type="date" formControlName="periodTo" />
+            @if (paymentForm.errors?.['dateOrder'] && paymentForm.controls.periodTo.touched) {
+              <p class="field__error">{{ 'platform.companies.dialog.periodOrder' | t }}</p>
+            }
+          </div>
+        </div>
+        <div class="cluster">
+          <button type="submit" class="btn btn--secondary" [class.btn--loading]="recording()">
+            <app-icon name="plus" [size]="16" />
+            {{ 'platform.companies.dialog.recordPayment' | t }}
+          </button>
+        </div>
+      </fieldset>
+    </form>
+
+    <div class="form-section">
+      <h3 class="form-section__title" id="company-payments-title">{{ 'subscription.payments.title' | t }}</h3>
+      @if (payments.value()?.length) {
+        <div class="table-wrap" [class.is-refreshing]="payments.loading()">
+          <table class="data-table" aria-labelledby="company-payments-title">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'subscription.payments.paidOn' | t }}</th>
+                <th scope="col" class="num">{{ 'subscription.payments.amount' | t }}</th>
+                <th scope="col">{{ 'subscription.payments.method' | t }}</th>
+                <th scope="col">{{ 'subscription.payments.period' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (payment of payments.value(); track payment.id) {
+                <tr>
+                  <td class="data-table__primary">
+                    {{ payment.paidOn | fmtDate: 'medium' }}
+                    @if (payment.reference) {
+                      <span class="cell-sub">{{ payment.reference }}</span>
+                    }
+                  </td>
+                  <td class="num mono" [attr.data-label]="'subscription.payments.amount' | t">{{ payment.amount | money }}</td>
+                  <td [attr.data-label]="'subscription.payments.method' | t">{{ 'subscription.methods.' + payment.method | t }}</td>
+                  <td [attr.data-label]="'subscription.payments.period' | t">
+                    @if (payment.periodFrom || payment.periodTo) {
+                      {{ payment.periodFrom | fmtDate: 'medium' }} – {{ payment.periodTo | fmtDate: 'medium' }}
+                    } @else {
+                      —
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else if (!payments.loading()) {
+        <p class="subtle">{{ 'subscription.payments.empty' | t }}</p>
+      }
+    </div>
+  }
+
+  <ng-container modal-footer>
+    <button type="button" class="btn btn--secondary" [disabled]="saving() || recording()" (click)="closed.emit()">{{ 'common.actions.close' | t }}</button>
+  </ng-container>
+</app-modal>

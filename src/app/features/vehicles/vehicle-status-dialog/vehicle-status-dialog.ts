@@ -6,6 +6,7 @@ import { TranslationService } from '../../../core/i18n/translation.service';
 import { ACTIVE_TRIP_STATUSES, VEHICLE_STATUSES, Vehicle, VehicleStatus } from '../../../core/models';
 import { Icon } from '../../../shared/ui/icon/icon';
 import { Modal } from '../../../shared/ui/modal/modal';
+import { subscriptionErrorKey } from '../../../core/services/subscription.service';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { VehiclesFacade } from '../vehicles.facade';
 
@@ -58,8 +59,8 @@ export class VehicleStatusDialog {
         this.i18n.t('vehicles.toasts.statusChanged', { plate: vehicle.plateNumber, status: this.i18n.t('vehicles.status.' + status) }),
       );
       this.closed.emit();
-    } catch {
-      this.toast.error(this.i18n.t('common.toasts.error'));
+    } catch (error) {
+      this.toast.error(this.i18n.t(subscriptionErrorKey(error) ?? 'common.toasts.error'));
     } finally {
       this.saving.set(false);
     }

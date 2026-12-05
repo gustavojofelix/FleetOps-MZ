@@ -18,6 +18,7 @@ import { reports } from './reports';
 import { search } from './search';
 import { platform } from './platform';
 import { settings } from './settings';
+import { subscription } from './subscription';
 import { countries, currencies, entities, validation } from './shared';
 import { shell } from './shell';
 import { trailers } from './trailers';
@@ -53,4 +54,5 @@ export const translations: TranslationOf<SourceTranslations> = {
   audit,
   platform,
   settings,
+  subscription,
 };

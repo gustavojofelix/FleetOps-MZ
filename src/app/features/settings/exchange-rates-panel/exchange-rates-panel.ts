@@ -10,8 +10,8 @@ import { TranslationService } from '../../../core/i18n/translation.service';
 import { CurrencyCode, ExchangeRateEntry } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { PermissionService } from '../../../core/services/permission.service';
+import { SubscriptionService } from '../../../core/services/subscription.service';
 import { ExchangeRatesLoader } from '../../../core/supabase/exchange-rates.loader';
-import { CanDirective } from '../../../shared/ui/can/can.directive';
 import { ConfirmService } from '../../../shared/ui/confirm-dialog/confirm.service';
 import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
 import { FieldError } from '../../../shared/ui/field-error/field-error';
@@ -33,7 +33,7 @@ interface CurrentRate {
  */
 @Component({
   selector: 'app-exchange-rates-panel',
-  imports: [ReactiveFormsModule, TranslatePipe, ...FORMAT_PIPES, Icon, SettingsScope, CanDirective, FieldError, EmptyState],
+  imports: [ReactiveFormsModule, TranslatePipe, ...FORMAT_PIPES, Icon, SettingsScope, FieldError, EmptyState],
   templateUrl: './exchange-rates-panel.html',
   styleUrl: './exchange-rates-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,6 +43,7 @@ export class ExchangeRatesPanel {
   private readonly loader = inject(ExchangeRatesLoader);
   private readonly currency = inject(CurrencyService);
   private readonly permissions = inject(PermissionService);
+  private readonly subscription = inject(SubscriptionService);
   private readonly confirm = inject(ConfirmService);
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(TranslationService);
@@ -53,7 +54,8 @@ export class ExchangeRatesPanel {
   /** MZN is the pivot: rates are entered for every other active currency. */
   protected readonly currencies: readonly CurrencyCode[] = this.currency.activeCurrencies.filter((code) => code !== 'MZN');
   protected readonly currencyMeta = CURRENCIES;
-  protected readonly canManage = computed(() => this.permissions.can('settings.manage'));
+  /** Rates are business data: read-only once the subscription has ended. */
+  protected readonly canManage = computed(() => this.permissions.can('settings.manage') && !this.subscription.readOnly());
   protected readonly saving = signal(false);
   /** Ids with a pending delete, to avoid double submissions. */
   protected readonly deleting = signal<ReadonlySet<string>>(new Set());

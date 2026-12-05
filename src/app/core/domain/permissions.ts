@@ -23,6 +23,12 @@ export const ROLE_PERMISSIONS: Readonly<Record<UserRole, readonly Permission[]>>
   viewer: ['fleet.view', 'trips.view', 'costs.view', 'reports.view'],
 };
 
+/**
+ * What a company whose subscription has ended can no longer do. Users and company settings
+ * stay available, so the company can still be managed and renewed.
+ */
+export const READ_ONLY_BLOCKED_PERMISSIONS: readonly Permission[] = ['fleet.manage', 'trips.manage', 'costs.manage', 'costs.approve', 'documents.manage'];
+
 /** Roles that can be assigned through invitations or role changes (there is a single owner). */
 export const ASSIGNABLE_ROLES: readonly UserRole[] = ['admin', 'fleet_manager', 'dispatcher', 'finance', 'viewer'];
 

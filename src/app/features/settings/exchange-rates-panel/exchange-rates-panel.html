@@ -61,7 +61,8 @@
         </div>
       </div>
 
-      <form *appCan="'settings.manage'" class="form-section" [formGroup]="form" (ngSubmit)="add()" novalidate>
+      @if (canManage()) {
+      <form class="form-section" [formGroup]="form" (ngSubmit)="add()" novalidate>
         <fieldset class="form-reset" [disabled]="saving()">
           <legend class="form-section__title">{{ 'settings.rates.add.title' | t }}</legend>
           <div class="form-grid form-grid--3">
@@ -98,6 +99,7 @@
           </div>
         </fieldset>
       </form>
+      }
 
       <div class="form-section">
         <h3 class="form-section__title" id="rates-history-title">{{ 'settings.rates.history' | t }}</h3>

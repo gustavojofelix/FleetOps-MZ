@@ -1,0 +1,84 @@
+<div class="page">
+  <app-page-header [title]="'platform.companies.title' | t" [subtitle]="'platform.companies.subtitle' | t" />
+
+  <section class="card">
+    <div class="toolbar">
+      <div class="toolbar__filters">
+        <input
+          class="input"
+          type="search"
+          [value]="search()"
+          [placeholder]="'platform.companies.searchPlaceholder' | t"
+          [attr.aria-label]="'platform.companies.searchPlaceholder' | t"
+          (input)="setSearch($event)"
+        />
+        <select class="select" [attr.aria-label]="'platform.companies.columns.status' | t" (change)="setStatus($event)">
+          <option value="" [selected]="!statusFilter()">{{ 'platform.companies.allStatuses' | t }}</option>
+          @for (status of statuses; track status) {
+            <option [value]="status" [selected]="statusFilter() === status">{{ 'subscription.status.' + status | t }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    @if (query.initialLoading()) {
+      <app-table-skeleton [columns]="7" [rows]="6" />
+    } @else if (query.error()) {
+      <app-empty-state tone="error" [title]="'common.states.errorTitle' | t" [description]="'common.states.errorDescription' | t">
+        <button type="button" class="btn btn--secondary" (click)="query.reload()">{{ 'common.actions.retry' | t }}</button>
+      </app-empty-state>
+    } @else if (!rows().length) {
+      <app-empty-state icon="building" [title]="'common.states.noResultsTitle' | t" [description]="'common.states.noResultsDescription' | t" />
+    } @else {
+      <div class="table-wrap" [class.is-refreshing]="query.loading()">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'platform.companies.columns.company' | t }}</th>
+              <th scope="col">{{ 'platform.companies.columns.status' | t }}</th>
+              <th scope="col">{{ 'platform.companies.columns.plan' | t }}</th>
+              <th scope="col" class="num">{{ 'platform.companies.columns.vehicles' | t }}</th>
+              <th scope="col" class="num">{{ 'platform.companies.columns.members' | t }}</th>
+              <th scope="col">{{ 'platform.companies.columns.validUntil' | t }}</th>
+              <th scope="col">{{ 'platform.companies.columns.lastPayment' | t }}</th>
+              <th scope="col" class="data-table__actions"><span class="visually-hidden">{{ 'common.labels.actions' | t }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (organization of rows(); track organization.id) {
+              <tr>
+                <td class="data-table__primary">
+                  <span class="strong">{{ organization.displayName }}</span>
+                  <span class="cell-sub">{{ organization.ownerEmail || organization.ownerName }}</span>
+                  <span class="cell-sub">{{ 'platform.companies.createdOn' | t: { date: (organization.createdAt | fmtDate: 'medium') } }}</span>
+                </td>
+                <td [attr.data-label]="'platform.companies.columns.status' | t">
+                  <span class="badge" [class]="badges[organization.status]">{{ 'subscription.status.' + organization.status | t }}</span>
+                </td>
+                <td [attr.data-label]="'platform.companies.columns.plan' | t">{{ organization.planName ?? '—' }}</td>
+                <td class="num" [attr.data-label]="'platform.companies.columns.vehicles' | t">
+                  {{ organization.vehiclesUsed }}@if (organization.vehicleLimit) { / {{ organization.vehicleLimit }} }
+                </td>
+                <td class="num" [attr.data-label]="'platform.companies.columns.members' | t">{{ organization.members }}</td>
+                <td [attr.data-label]="'platform.companies.columns.validUntil' | t">
+                  {{ validUntil(organization) ? (validUntil(organization) | fmtDate: 'medium') : '—' }}
+                </td>
+                <td [attr.data-label]="'platform.companies.columns.lastPayment' | t">
+                  {{ organization.lastPaymentOn ? (organization.lastPaymentOn | fmtDate: 'medium') : '—' }}
+                </td>
+                <td class="data-table__actions">
+                  <button type="button" class="btn btn--secondary btn--sm" (click)="managedId.set(organization.id)">
+                    <app-icon name="pencil" [size]="16" />
+                    {{ 'platform.companies.manage' | t }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
+
+<app-company-subscription-dialog [organization]="managed()" [plans]="plans()" (closed)="managedId.set(null)" (changed)="query.reload()" />

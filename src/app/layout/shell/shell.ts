@@ -6,12 +6,13 @@ import { ToastHost } from '../../shared/ui/toast/toast-host';
 import { GlobalSearch } from '../global-search/global-search';
 import { LayoutService } from '../layout.service';
 import { Sidebar } from '../sidebar/sidebar';
+import { SubscriptionBanner } from '../subscription-banner/subscription-banner';
 import { Topbar } from '../topbar/topbar';
 
-/** Authenticated-looking application frame. There is no real authentication in this phase. */
+/** Application frame for a signed-in member of a company. */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, Sidebar, Topbar, GlobalSearch, ToastHost, ConfirmDialogHost, TranslatePipe],
+  imports: [RouterOutlet, Sidebar, Topbar, SubscriptionBanner, GlobalSearch, ToastHost, ConfirmDialogHost, TranslatePipe],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

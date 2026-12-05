@@ -22,7 +22,7 @@
       <app-empty-state icon="circle-check" [title]="'platform.errors.empty.title' | t" [description]="'platform.errors.empty.description' | t" />
     } @else {
       <div class="table-wrap" [attr.aria-busy]="query.loading()">
-        <table class="table">
+        <table class="data-table">
           <thead>
             <tr>
               <th scope="col">{{ 'platform.errors.columns.when' | t }}</th>

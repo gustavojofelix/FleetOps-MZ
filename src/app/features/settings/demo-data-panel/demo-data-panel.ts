@@ -18,6 +18,7 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../core/i18n/translation.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
 import { PermissionService } from '../../../core/services/permission.service';
+import { SubscriptionService } from '../../../core/services/subscription.service';
 import { CurrentOrganization } from '../../../core/supabase/current-organization.service';
 import { SupabaseCollection } from '../../../core/supabase/supabase-collection';
 import { ConfirmService } from '../../../shared/ui/confirm-dialog/confirm.service';
@@ -42,6 +43,7 @@ export class DemoDataPanel {
   private readonly organization = inject(CurrentOrganization);
   private readonly directory = inject(EntityDirectory);
   private readonly permissions = inject(PermissionService);
+  private readonly subscription = inject(SubscriptionService);
   private readonly confirm = inject(ConfirmService);
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(TranslationService);
@@ -65,6 +67,7 @@ export class DemoDataPanel {
 
   protected readonly loading = signal(false);
   protected readonly canLoad = computed(() => this.permissions.can('settings.manage'));
+  protected readonly readOnly = this.subscription.readOnly;
   protected readonly checking = computed(() => this.directory.loading() || this.tripCount.initialLoading());
   /** Same check as seed_demo_data(): vehicles, drivers, customers or trips already exist. */
   protected readonly hasData = computed(

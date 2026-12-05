@@ -15,6 +15,7 @@ export const settings: TranslationOf<typeof source> = {
     regional: 'Regional & financial',
     rates: 'Exchange rates',
     notifications: 'Notifications',
+    subscription: 'Subscription',
     preferences: 'My preferences',
     data: 'Demo data',
   },

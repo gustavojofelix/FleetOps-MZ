@@ -21,5 +21,9 @@ interface PlatformTab {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PlatformShell {
-  protected readonly tabs: readonly PlatformTab[] = [{ path: 'errors', labelKey: 'platform.tabs.errors', icon: 'triangle-alert' }];
+  protected readonly tabs: readonly PlatformTab[] = [
+    { path: 'companies', labelKey: 'platform.tabs.companies', icon: 'building' },
+    { path: 'plans', labelKey: 'platform.tabs.plans', icon: 'credit-card' },
+    { path: 'errors', labelKey: 'platform.tabs.errors', icon: 'triangle-alert' },
+  ];
 }

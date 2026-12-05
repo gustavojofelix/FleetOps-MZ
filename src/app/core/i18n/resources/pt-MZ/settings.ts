@@ -12,6 +12,7 @@ export const settings = {
     regional: 'Regional e financeiro',
     rates: 'Taxas de câmbio',
     notifications: 'Notificações',
+    subscription: 'Subscrição',
     preferences: 'As minhas preferências',
     data: 'Dados de demonstração',
   },
