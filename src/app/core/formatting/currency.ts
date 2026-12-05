@@ -155,6 +155,14 @@ export function convertMoney(money: Money, to: CurrencyCode, on?: string | null)
   };
 }
 
+/** Sums dated amounts into a target currency, each at the rate in force on its day; rounded once. */
+export function sumDatedInCurrency(amounts: readonly { money: Money; on: string | null }[], to: CurrencyCode): number {
+  return roundTo(
+    amounts.reduce((total, { money, on }) => total + money.amount * exchangeRate(money.currency, to, on).rate, 0),
+    CURRENCIES[to].fractionDigits,
+  );
+}
+
 /** Sums amounts in mixed currencies into a target currency at the latest rates. */
 export function sumInCurrency(amounts: readonly Money[], to: CurrencyCode): number {
   return roundTo(

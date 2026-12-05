@@ -64,8 +64,9 @@ function round2(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-function toReporting(money: Money, reporting: CurrencyCode): number {
-  return convertMoney(money, reporting).converted.amount;
+/** Converted at the rate in force on the day of the transaction. */
+function toReporting(money: Money, reporting: CurrencyCode, on: string): number {
+  return convertMoney(money, reporting, on).converted.amount;
 }
 
 /** Date that attributes a maintenance record to a period. */
@@ -176,18 +177,18 @@ export function periodMetrics(source: DashboardSource, range: DateRange): Period
   for (const record of source.fuel) {
     if (!inRange(record.timestamp)) continue;
     fuelLitres += record.litres;
-    breakdown.fuel += toReporting(record.totalAmount, reporting);
+    breakdown.fuel += toReporting(record.totalAmount, reporting, record.timestamp);
     mixed ||= record.totalAmount.currency !== reporting;
     if (source.fuelAnalysis.get(record.id)?.warnings.length) fuelWarnings += 1;
   }
   for (const expense of source.expenses) {
     if (expense.approvalStatus === 'rejected' || !inRange(expense.date)) continue;
-    breakdown[costBucketOf(expense.category)] += toReporting(expense.amount, reporting);
+    breakdown[costBucketOf(expense.category)] += toReporting(expense.amount, reporting, expense.date);
     mixed ||= expense.amount.currency !== reporting;
   }
   for (const record of source.maintenance) {
     if (record.status !== 'completed' || !inRange(maintenanceDate(record))) continue;
-    breakdown.maintenance += toReporting({ amount: maintenanceTotalCost(record), currency: record.currency }, reporting);
+    breakdown.maintenance += toReporting({ amount: maintenanceTotalCost(record), currency: record.currency }, reporting, maintenanceDate(record));
     mixed ||= record.currency !== reporting;
   }
   for (const bucket of OPERATING_COST_BUCKETS) breakdown[bucket] = round2(breakdown[bucket]);
@@ -237,13 +238,13 @@ export function monthlyTrend(source: DashboardSource, months: readonly string[])
     const point = points.get(monthKey(record.timestamp));
     if (!point) continue;
     point.fuelLitres += record.litres;
-    point.fuelCost += toReporting(record.totalAmount, reporting);
+    point.fuelCost += toReporting(record.totalAmount, reporting, record.timestamp);
   }
   for (const record of source.maintenance) {
     if (record.status !== 'completed') continue;
     const point = points.get(monthKey(maintenanceDate(record)));
     if (!point) continue;
-    point.maintenanceCost += toReporting({ amount: maintenanceTotalCost(record), currency: record.currency }, reporting);
+    point.maintenanceCost += toReporting({ amount: maintenanceTotalCost(record), currency: record.currency }, reporting, maintenanceDate(record));
   }
   return months.map((month) => {
     const point = points.get(month)!;

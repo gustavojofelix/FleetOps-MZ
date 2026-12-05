@@ -1,5 +1,5 @@
 import { CurrencyCode, Expense, ExpenseCategory, FuelRecord, MaintenanceRecord, Money, Trip, TripStatus } from '../models';
-import { convertMoney, sumInCurrency } from '../formatting/currency';
+import { convertMoney, sumDatedInCurrency } from '../formatting/currency';
 import { maintenanceTotalCost } from './maintenance-rules';
 
 /*
@@ -13,8 +13,10 @@ import { maintenanceTotalCost } from './maintenance-rules';
  * Maintenance is NOT a direct cost: it is shown separately as an estimated allocation
  * (vehicle maintenance cost per km × trip distance) and never changes the contribution margin.
  * Contribution margin is not net profit: taxes, overheads, salaries, depreciation and
- * financing are not included. All amounts are converted to the reporting currency with
- * the simulated rates in core/formatting/currency.ts.
+ * financing are not included. All amounts are converted to the reporting currency at the rate
+ * in force on the day of each transaction (revenue: planned departure; fuel: timestamp;
+ * expenses: date; maintenance: completed or planned date) — see core/formatting/currency.ts.
+ * The database computes the same figures in the view `trip_profitability`.
  */
 
 export type CostBucket = 'fuel' | 'tolls_fees' | 'driver_allowance' | 'other';
@@ -92,16 +94,16 @@ export function calculateTripProfitability(trip: Trip, inputs: ProfitabilityInpu
   const expenses = inputs.expenses.filter((expense) => expense.tripId === trip.id && expense.approvalStatus !== 'rejected');
 
   const costs = emptyCostBreakdown();
-  costs.fuel = sumInCurrency(
-    fuel.map((record) => record.totalAmount),
+  costs.fuel = sumDatedInCurrency(
+    fuel.map((record) => ({ money: record.totalAmount, on: record.timestamp })),
     reporting,
   );
   for (const expense of expenses) {
     const bucket = costBucketOf(expense.category);
-    costs[bucket] = round2(costs[bucket] + convertMoney(expense.amount, reporting).converted.amount);
+    costs[bucket] = round2(costs[bucket] + convertMoney(expense.amount, reporting, expense.date).converted.amount);
   }
 
-  const revenue = trip.status === 'cancelled' ? 0 : convertMoney(trip.revenue, reporting).converted.amount;
+  const revenue = trip.status === 'cancelled' ? 0 : convertMoney(trip.revenue, reporting, trip.plannedDeparture).converted.amount;
   const totalDirectCosts = round2(COST_BUCKETS.reduce((sum, bucket) => sum + costs[bucket], 0));
   const margin = contributionMargin(revenue, totalDirectCosts);
   const distanceKm = tripDistanceKm(trip);
@@ -142,7 +144,11 @@ export function maintenanceCostPerKm(
   const costByVehicle = new Map<string, number>();
   for (const record of maintenance) {
     if (record.status !== 'completed') continue;
-    const cost = convertMoney({ amount: maintenanceTotalCost(record), currency: record.currency }, reporting).converted.amount;
+    const cost = convertMoney(
+      { amount: maintenanceTotalCost(record), currency: record.currency },
+      reporting,
+      record.completedDate ?? record.plannedDate,
+    ).converted.amount;
     costByVehicle.set(record.vehicleId, (costByVehicle.get(record.vehicleId) ?? 0) + cost);
   }
   const kmByVehicle = new Map<string, number>();
