@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { CURRENCIES, exchangeRatesInUse } from '../../../core/formatting/currency';
 import { CurrencyService } from '../../../core/formatting/currency.service';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
@@ -15,7 +16,7 @@ import { SettingsScope } from '../settings-scope/settings-scope';
 /** Personal preferences: applied and stored locally as soon as they change (no save button). */
 @Component({
   selector: 'app-my-preferences-panel',
-  imports: [TranslatePipe, ...FORMAT_PIPES, Icon, SettingsScope],
+  imports: [RouterLink, TranslatePipe, ...FORMAT_PIPES, Icon, SettingsScope],
   templateUrl: './my-preferences-panel.html',
   styleUrl: './my-preferences-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,10 +36,11 @@ export class MyPreferencesPanel {
     { value: 'system', icon: 'monitor' },
   ];
   protected readonly currencyMeta = CURRENCIES;
-  protected readonly ratesEffectiveDate = exchangeRatesInUse().effectiveDate;
-  protected readonly rates = this.currency.activeCurrencies
-    .filter((code) => code !== 'MZN')
-    .map((code) => ({ code, rate: exchangeRatesInUse().ratesToMzn[code] }));
+  /** Latest rates; follows changes made in Settings → Exchange rates. */
+  protected readonly ratesEffectiveDate = computed(() => exchangeRatesInUse().effectiveDate);
+  protected readonly rates = computed(() =>
+    this.currency.activeCurrencies.filter((code) => code !== 'MZN').map((code) => ({ code, rate: exchangeRatesInUse().ratesToMzn[code] })),
+  );
 
   /** Announced politely after each change, since there is no explicit save. */
   protected readonly status = signal('');

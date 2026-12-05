@@ -10,6 +10,7 @@ export const settings = {
   tabs: {
     company: 'Perfil da empresa',
     regional: 'Regional e financeiro',
+    rates: 'Taxas de câmbio',
     notifications: 'Notificações',
     preferences: 'As minhas preferências',
     data: 'Dados de demonstração',
@@ -81,6 +82,42 @@ export const settings = {
     logoInvalid: 'Escolha um ficheiro de imagem.',
     logoTooLarge: 'A imagem excede 2 MB.',
     logoPlaceholder: 'Sem logótipo',
+  },
+  rates: {
+    title: 'Taxas de câmbio',
+    subtitle: 'Taxas usadas para converter valores noutras moedas para a moeda de relato.',
+    explanation:
+      'Cada valor é convertido com a taxa em vigor na data da transacção. Enquanto a empresa não registar uma taxa para uma moeda, aplica-se a taxa indicativa da plataforma. Os valores originais de cada transacção nunca são alterados.',
+    current: 'Taxas em vigor hoje',
+    history: 'Histórico de taxas',
+    unit: '1 {currency}',
+    noRate: 'Sem taxa registada',
+    columns: {
+      currency: 'Moeda',
+      rate: 'Taxa',
+      since: 'Em vigor desde',
+      source: 'Origem',
+    },
+    source: {
+      company: 'Empresa',
+      platform: 'Indicativa da plataforma',
+    },
+    add: {
+      title: 'Registar nova taxa',
+      effectiveDate: 'Em vigor desde',
+      effectiveDateHint: 'Aplica-se às transacções desta data em diante. Uma taxa já registada para o mesmo dia é substituída.',
+      rate: 'Valor de 1 {currency}',
+      submit: 'Registar taxa',
+    },
+    deleteLabel: 'Eliminar a taxa de {currency} de {date}',
+    confirm: {
+      deleteTitle: 'Eliminar esta taxa de {currency}?',
+      deleteMessage: 'As transacções deste período passam a ser convertidas com a taxa anterior. Os totais dos relatórios podem mudar.',
+    },
+    toasts: {
+      saved: 'Taxa de {currency} registada.',
+      deleted: 'Taxa eliminada.',
+    },
   },
   regional: {
     title: 'Regional e financeiro',
@@ -168,7 +205,8 @@ export const settings = {
     displayCurrencyHint: 'Os totais são calculados em {reporting} (moeda de relato) e podem ser apresentados noutra moeda através de uma conversão indicativa. As transacções continuam a mostrar a moeda original.',
     reportingBadge: 'Moeda de relato',
     ratesTitle: 'Taxas usadas na conversão',
-    ratesLabel: 'Taxas indicativas, não são taxas de mercado',
+    ratesLabel: 'Taxas definidas pela empresa, não são taxas de mercado',
+    ratesManage: 'Ver taxas de câmbio',
     ratesEffective: 'Em vigor desde {date}',
     rateCurrency: 'Moeda',
     rateValue: 'Valor em MZN',

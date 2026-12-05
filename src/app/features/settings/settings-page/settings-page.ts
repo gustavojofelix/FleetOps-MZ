@@ -11,6 +11,7 @@ import { IconName } from '../../../shared/ui/icon/icon-registry';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { CompanyProfilePanel } from '../company-profile-panel/company-profile-panel';
 import { DemoDataPanel } from '../demo-data-panel/demo-data-panel';
+import { ExchangeRatesPanel } from '../exchange-rates-panel/exchange-rates-panel';
 import { MyPreferencesPanel } from '../my-preferences-panel/my-preferences-panel';
 import { NotificationSettingsPanel } from '../notification-settings-panel/notification-settings-panel';
 import { RegionalPanel } from '../regional-panel/regional-panel';
@@ -27,6 +28,7 @@ const NAV: readonly NavGroup[] = [
     tabs: [
       { tab: 'company', icon: 'building' },
       { tab: 'regional', icon: 'globe' },
+      { tab: 'rates', icon: 'coins' },
       { tab: 'notifications', icon: 'bell' },
       { tab: 'data', icon: 'archive' },
     ],
@@ -36,7 +38,7 @@ const NAV: readonly NavGroup[] = [
 
 /**
  * Settings shell: company settings (shared, saved explicitly) and personal preferences
- * (saved locally on change). `?tab=company|regional|notifications|data|preferences`.
+ * (saved locally on change). `?tab=company|regional|rates|notifications|data|preferences`.
  */
 @Component({
   selector: 'app-settings-page',
@@ -47,6 +49,7 @@ const NAV: readonly NavGroup[] = [
     Icon,
     CompanyProfilePanel,
     RegionalPanel,
+    ExchangeRatesPanel,
     NotificationSettingsPanel,
     MyPreferencesPanel,
     DemoDataPanel,

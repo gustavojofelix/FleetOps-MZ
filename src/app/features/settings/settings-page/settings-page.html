@@ -50,6 +50,9 @@
           @case ('regional') {
             <app-regional-panel [organization]="organization" />
           }
+          @case ('rates') {
+            <app-exchange-rates-panel />
+          }
           @case ('notifications') {
             <app-notification-settings-panel [organization]="organization" />
           }

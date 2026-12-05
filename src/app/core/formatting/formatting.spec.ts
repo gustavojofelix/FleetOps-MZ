@@ -1,4 +1,14 @@
-import { convertMoney, exchangeRate, sumInCurrency } from './currency';
+import {
+  SIMULATED_RATES_EFFECTIVE_DATE,
+  SIMULATED_RATES_TO_MZN,
+  convertMoney,
+  exchangeRate,
+  rateOn,
+  rateTimelines,
+  setExchangeRates,
+  setRateTimelines,
+  sumInCurrency,
+} from './currency';
 import { addDays, daysBetween, monthsInRange } from './date-utils';
 import { formatDate, formatDistance, formatMoney, formatPercent, formatVolume } from './formatters';
 
@@ -62,6 +72,34 @@ describe('simulated currency conversion', () => {
   it('marks same-currency conversion as not simulated', () => {
     expect(convertMoney({ amount: 5, currency: 'MZN' }, 'MZN').simulated).toBe(false);
     expect(exchangeRate('MZN', 'MZN').rate).toBe(1);
+  });
+
+  it('uses the rate in force on the day of the transaction', () => {
+    try {
+      setRateTimelines(
+        rateTimelines([
+          { id: 'p1', organizationId: null, currency: 'USD', effectiveDate: '2026-10-01', rateToMzn: 63.9 },
+          { id: 'p2', organizationId: null, currency: 'USD', effectiveDate: '2026-12-10', rateToMzn: 99 },
+          { id: 'c1', organizationId: 'org', currency: 'USD', effectiveDate: '2026-11-15', rateToMzn: 64.5 },
+          { id: 'c2', organizationId: 'org', currency: 'USD', effectiveDate: '2026-12-01', rateToMzn: 65.25 },
+        ]),
+      );
+      // Platform rate until the company's first rate; platform rates after that day are ignored.
+      expect(rateOn('USD', '2026-11-01').rateToMzn).toBe(63.9);
+      expect(rateOn('USD', '2026-11-15').rateToMzn).toBe(64.5);
+      expect(rateOn('USD', '2026-11-30T23:30:00+02:00').rateToMzn).toBe(64.5);
+      // A timestamp counts on its company day (UTC+2): 22:30 UTC is already 1 December.
+      expect(rateOn('USD', '2026-11-30T22:30:00Z').rateToMzn).toBe(65.25);
+      expect(rateOn('USD', '2027-01-01').rateToMzn).toBe(65.25);
+      expect(rateOn('USD', '2020-01-01').rateToMzn).toBe(63.9);
+      expect(rateOn('USD').rateToMzn).toBe(65.25);
+      expect(convertMoney({ amount: 100, currency: 'USD' }, 'MZN', '2026-11-20').converted.amount).toBe(6450);
+      expect(exchangeRate('USD', 'MZN', '2026-11-20').effectiveDate).toBe('2026-11-15');
+      // Currencies without stored rates keep their previous rate.
+      expect(rateOn('ZAR').rateToMzn).toBe(3.55);
+    } finally {
+      setExchangeRates(SIMULATED_RATES_TO_MZN, SIMULATED_RATES_EFFECTIVE_DATE);
+    }
   });
 
   it('sums mixed currencies into a target currency', () => {

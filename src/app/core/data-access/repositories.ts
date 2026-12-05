@@ -12,6 +12,8 @@ import {
   Driver,
   DriverStatus,
   EntityType,
+  ExchangeRateEntry,
+  ExchangeRateInput,
   Expense,
   ExpenseCategory,
   FleetDocument,
@@ -153,6 +155,17 @@ export abstract class OrganizationRepository {
   abstract get(): Promise<Organization>;
   abstract update(changes: Partial<Omit<Organization, 'id' | 'createdAt'>>): Promise<Organization>;
   abstract reset(): void;
+}
+
+/** Exchange rates: the platform defaults (read-only) and the rates entered by the company. */
+export abstract class ExchangeRateRepository {
+  abstract readonly changes: Signal<number>;
+  /** Platform and company rates, newest first. */
+  abstract all(): Promise<ExchangeRateEntry[]>;
+  /** Stores the company's rate for a day, replacing one already entered for that day. */
+  abstract save(input: ExchangeRateInput): Promise<ExchangeRateEntry>;
+  /** Deletes one of the company's rates. */
+  abstract delete(id: string): Promise<void>;
 }
 
 /** Reference data: frequently operated routes. */

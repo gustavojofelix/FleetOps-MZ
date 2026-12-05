@@ -4,6 +4,7 @@ import {
   CustomerRepository,
   DocumentRepository,
   DriverRepository,
+  ExchangeRateRepository,
   ExpenseRepository,
   FuelRepository,
   MaintenanceRepository,
@@ -27,6 +28,7 @@ import {
 import { SupabaseDocumentRepository, SupabaseNotificationRepository } from '../supabase/repositories/admin.repositories';
 import { SupabaseFileStorage } from '../supabase/supabase-file-storage';
 import { SupabaseExpenseRepository, SupabaseFuelRepository, SupabaseMaintenanceRepository } from '../supabase/repositories/cost.repositories';
+import { SupabaseExchangeRateRepository } from '../supabase/repositories/exchange-rate.repository';
 import { SupabaseTripRepository } from '../supabase/repositories/trip.repository';
 import { SupabaseOrganizationRepository, SupabaseUserRepository } from '../supabase/repositories/organization.repositories';
 import { AuthSession } from './auth-session';
@@ -51,6 +53,7 @@ export function provideBackend(): EnvironmentProviders {
     { provide: MaintenanceRepository, useClass: SupabaseMaintenanceRepository },
     { provide: DocumentRepository, useClass: SupabaseDocumentRepository },
     { provide: NotificationRepository, useClass: SupabaseNotificationRepository },
+    { provide: ExchangeRateRepository, useClass: SupabaseExchangeRateRepository },
     { provide: FileStorage, useClass: SupabaseFileStorage },
     { provide: AuthSession, useExisting: SupabaseAuthService },
   ]);

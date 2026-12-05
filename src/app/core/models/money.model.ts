@@ -21,10 +21,22 @@ export interface ExchangeRate {
   from: CurrencyCode;
   to: CurrencyCode;
   rate: number;
-  /** Mock rates are deterministic and must always be labelled as simulated in the UI. */
+  /** Rates are entered by the company, not taken from the market: the UI labels conversions as indicative. */
   source: 'simulated';
   effectiveDate: string;
 }
+
+/** A stored rate: MZN per unit of `currency`, in force from `effectiveDate`. */
+export interface ExchangeRateEntry {
+  id: string;
+  /** null for the platform default rates, which apply until a company enters its own. */
+  organizationId: string | null;
+  currency: CurrencyCode;
+  effectiveDate: string;
+  rateToMzn: number;
+}
+
+export type ExchangeRateInput = Pick<ExchangeRateEntry, 'currency' | 'effectiveDate' | 'rateToMzn'>;
 
 export interface ConvertedMoney {
   original: Money;
