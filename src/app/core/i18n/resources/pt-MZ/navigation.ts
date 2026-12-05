@@ -20,6 +20,7 @@ export const navigation = {
   documents: 'Documentos',
   notifications: 'Notificações',
   users: 'Utilizadores e permissões',
+  audit: 'Auditoria',
   settings: 'Definições da empresa',
   home: 'Início',
   mainNavigation: 'Navegação principal',

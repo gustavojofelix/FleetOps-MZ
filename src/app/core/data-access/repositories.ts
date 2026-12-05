@@ -1,6 +1,9 @@
 import { Signal } from '@angular/core';
 import {
   AppNotification,
+  AuditAction,
+  AuditEntry,
+  AuditTable,
   AppUser,
   ApprovalStatus,
   CurrencyCode,
@@ -217,6 +220,20 @@ export abstract class AnalyticsRepository {
   abstract dashboard(query: DashboardQuery): Promise<DashboardFigures>;
   /** Figures of every customer with trips, by customer id; the period only affects the "in period" fields. */
   abstract customerMetrics(period: DateRangeFilter): Promise<Map<string, CustomerMetrics>>;
+}
+
+export interface AuditQuery extends DateRangeFilter {
+  table?: AuditTable | null;
+  action?: AuditAction | null;
+  /** Member who made the change. */
+  memberId?: string | null;
+  page: number;
+  pageSize: number;
+}
+
+/** Who changed what and when, newest first. Read-only: the database writes it. */
+export abstract class AuditRepository {
+  abstract list(query: AuditQuery): Promise<PagedResult<AuditEntry>>;
 }
 
 /** Exchange rates: the platform defaults (read-only) and the rates entered by the company. */

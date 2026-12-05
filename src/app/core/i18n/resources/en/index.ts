@@ -1,5 +1,6 @@
 import type { SourceTranslations } from '../pt-MZ';
 import { TranslationOf } from '../../translation.types';
+import { audit } from './audit';
 import { auth } from './auth';
 import { common } from './common';
 import { customers } from './customers';
@@ -48,5 +49,6 @@ export const translations: TranslationOf<SourceTranslations> = {
   documents,
   notifications,
   users,
+  audit,
   settings,
 };

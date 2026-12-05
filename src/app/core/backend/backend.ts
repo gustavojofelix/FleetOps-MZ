@@ -2,6 +2,7 @@ import { EnvironmentProviders, makeEnvironmentProviders } from '@angular/core';
 import { CanActivateFn, Routes } from '@angular/router';
 import {
   AnalyticsRepository,
+  AuditRepository,
   CustomerRepository,
   DocumentRepository,
   DriverRepository,
@@ -29,6 +30,7 @@ import {
 import { SupabaseDocumentRepository, SupabaseNotificationRepository } from '../supabase/repositories/admin.repositories';
 import { SupabaseFileStorage } from '../supabase/supabase-file-storage';
 import { SupabaseExpenseRepository, SupabaseFuelRepository, SupabaseMaintenanceRepository } from '../supabase/repositories/cost.repositories';
+import { SupabaseAuditRepository } from '../supabase/repositories/audit.repository';
 import { SupabaseAnalyticsRepository } from '../supabase/repositories/analytics.repository';
 import { SupabaseExchangeRateRepository } from '../supabase/repositories/exchange-rate.repository';
 import { SupabaseTripRepository } from '../supabase/repositories/trip.repository';
@@ -57,6 +59,7 @@ export function provideBackend(): EnvironmentProviders {
     { provide: NotificationRepository, useClass: SupabaseNotificationRepository },
     { provide: ExchangeRateRepository, useClass: SupabaseExchangeRateRepository },
     { provide: AnalyticsRepository, useClass: SupabaseAnalyticsRepository },
+    { provide: AuditRepository, useClass: SupabaseAuditRepository },
     { provide: FileStorage, useClass: SupabaseFileStorage },
     { provide: AuthSession, useExisting: SupabaseAuthService },
   ]);

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authRoutes, shellGuards } from './core/backend/backend';
+import { permissionGuard } from './core/services/permission.guard';
 import { Shell } from './layout/shell/shell';
 
 /** Every feature is lazy-loaded; `data.titleKey` drives the top bar and the document title. */
@@ -27,6 +28,12 @@ export const routes: Routes = [
       { path: 'documents', data: { titleKey: 'navigation.documents' }, loadChildren: () => import('./features/documents/documents.routes') },
       { path: 'notifications', data: { titleKey: 'navigation.notifications' }, loadChildren: () => import('./features/notifications/notifications.routes') },
       { path: 'users', data: { titleKey: 'navigation.users' }, loadChildren: () => import('./features/users/users.routes') },
+      {
+        path: 'audit',
+        data: { titleKey: 'navigation.audit' },
+        canActivate: [permissionGuard('settings.manage')],
+        loadChildren: () => import('./features/audit/audit.routes'),
+      },
       { path: 'settings', data: { titleKey: 'navigation.settings' }, loadChildren: () => import('./features/settings/settings.routes') },
       { path: '**', data: { titleKey: 'shell.notFound.title' }, loadComponent: () => import('./layout/not-found/not-found-page').then((m) => m.NotFoundPage) },
     ],
