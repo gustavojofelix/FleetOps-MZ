@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authRoutes, platformGuards, shellGuards } from './core/backend/backend';
+import { legalRoutes } from './features/legal/legal.routes';
 import { permissionGuard } from './core/services/permission.guard';
 import { Shell } from './layout/shell/shell';
 
@@ -7,6 +8,8 @@ import { Shell } from './layout/shell/shell';
 export const routes: Routes = [
   // Sign-in / onboarding (Supabase build only; empty in the demo).
   ...authRoutes,
+  // Terms of use and privacy policy: public.
+  ...legalRoutes,
   // Platform administration (the company that runs FleetOps), outside the company shell.
   {
     path: 'platform',

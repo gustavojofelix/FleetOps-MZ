@@ -35,11 +35,12 @@ export class SupabaseAuthService extends AuthSession {
     if (error) throw toError(error);
   }
 
-  async signUp(email: string, password: string, fullName: string): Promise<SignUpResult> {
+  /** `termsAcceptedAt` records when the user accepted the terms of use and the privacy policy. */
+  async signUp(email: string, password: string, fullName: string, termsAcceptedAt: string): Promise<SignUpResult> {
     const { data, error } = await this.client.auth.signUp({
       email,
       password,
-      options: { data: { full_name: fullName }, emailRedirectTo: `${location.origin}/login` },
+      options: { data: { full_name: fullName, terms_accepted_at: termsAcceptedAt }, emailRedirectTo: `${location.origin}/login` },
     });
     if (error) throw toError(error);
     return { needsConfirmation: !data.session };

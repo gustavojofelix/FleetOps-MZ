@@ -1,0 +1,33 @@
+<div class="legal">
+  <header class="legal__bar">
+    <button type="button" class="btn btn--ghost btn--sm" (click)="back()">
+      <app-icon name="arrow-left" [size]="16" />
+      {{ 'legal.back' | t }}
+    </button>
+    <div class="segmented" role="group" [attr.aria-label]="'shell.language.label' | t">
+      @for (language of i18n.languages; track language.code) {
+        <button type="button" [attr.aria-pressed]="i18n.language() === language.code" (click)="setLanguage(language.code)">
+          {{ language.nativeName }}
+        </button>
+      }
+    </div>
+  </header>
+
+  <main class="legal__document">
+    <p class="legal__brand">{{ 'common.appName' | t }}</p>
+    <h1 class="legal__title">{{ base() + '.title' | t }}</h1>
+    <p class="legal__updated">{{ 'legal.updated' | t: { date: (updatedOn | fmtDate: 'long') } }}</p>
+    <p class="legal__intro">{{ base() + '.intro' | t: params }}</p>
+
+    @for (section of sections(); track section) {
+      <section>
+        <h2 class="legal__heading">{{ base() + '.sections.' + section + '.title' | t }}</h2>
+        <p>{{ base() + '.sections.' + section + '.body' | t: params }}</p>
+      </section>
+    }
+
+    <p class="legal__other">
+      <a [routerLink]="'/' + other()">{{ 'legal.links.' + other() | t }}</a>
+    </p>
+  </main>
+</div>

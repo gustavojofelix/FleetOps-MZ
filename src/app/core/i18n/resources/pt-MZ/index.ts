@@ -8,6 +8,7 @@ import { documents } from './documents';
 import { drivers } from './drivers';
 import { expenses } from './expenses';
 import { fuel } from './fuel';
+import { legal } from './legal';
 import { maintenance } from './maintenance';
 import { navigation } from './navigation';
 import { notifications } from './notifications';
@@ -54,6 +55,7 @@ export const translations = {
   platform,
   settings,
   subscription,
+  legal,
 };
 
 export type SourceTranslations = typeof translations;

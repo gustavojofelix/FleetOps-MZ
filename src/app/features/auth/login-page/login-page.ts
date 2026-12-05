@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { LanguageCode } from '../../../core/i18n/languages';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../core/i18n/translation.service';
@@ -13,7 +13,7 @@ type Mode = 'signIn' | 'signUp';
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, TranslatePipe, FieldError, Icon],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, FieldError, Icon],
   templateUrl: './login-page.html',
   styleUrl: './login-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,9 +40,14 @@ export class LoginPage {
     fullName: [''],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(8)]],
+    acceptTerms: [false],
   });
 
+  /** The form was submitted without accepting the terms. */
+  protected readonly acceptMissing = signal(false);
+
   protected switchMode(mode: Mode): void {
+    this.acceptMissing.set(false);
     this.mode.set(mode);
     this.errorKey.set(null);
     this.confirmationSentTo.set(null);
@@ -50,6 +55,10 @@ export class LoginPage {
     fullName.setValidators(mode === 'signUp' ? [Validators.required] : []);
     fullName.updateValueAndValidity();
     fullName.markAsUntouched();
+    const acceptTerms = this.form.controls.acceptTerms;
+    acceptTerms.setValidators(mode === 'signUp' ? [Validators.requiredTrue] : []);
+    acceptTerms.updateValueAndValidity();
+    acceptTerms.markAsUntouched();
   }
 
   protected setLanguage(code: LanguageCode): void {
@@ -57,6 +66,7 @@ export class LoginPage {
   }
 
   protected async submit(): Promise<void> {
+    this.acceptMissing.set(this.form.controls.acceptTerms.invalid);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -69,7 +79,7 @@ export class LoginPage {
         await this.auth.signIn(email.trim(), password);
         await this.router.navigateByUrl(this.safeReturnUrl());
       } else {
-        const result = await this.auth.signUp(email.trim(), password, fullName.trim());
+        const result = await this.auth.signUp(email.trim(), password, fullName.trim(), new Date().toISOString());
         if (result.needsConfirmation) {
           this.switchMode('signIn');
           this.confirmationSentTo.set(email.trim());

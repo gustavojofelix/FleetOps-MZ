@@ -192,6 +192,15 @@
           </a>
         }
         <div class="menu__separator"></div>
+        <a class="menu__item" routerLink="/terms">
+          <app-icon name="file-text" [size]="16" />
+          {{ 'legal.links.terms' | t }}
+        </a>
+        <a class="menu__item" routerLink="/privacy">
+          <app-icon name="lock" [size]="16" />
+          {{ 'legal.links.privacy' | t }}
+        </a>
+        <div class="menu__separator"></div>
         <button type="button" class="menu__item" (click)="signOut()">
           <app-icon name="log-out" [size]="16" />
           {{ 'shell.profile.signOut' | t }}

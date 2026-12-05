@@ -48,6 +48,22 @@
           }
           <app-field-error [control]="form.controls.password" />
         </div>
+        @if (signUp) {
+          <div class="field">
+            <label class="checkbox auth__accept" for="auth-accept">
+              <input id="auth-accept" type="checkbox" formControlName="acceptTerms" [attr.aria-invalid]="acceptMissing() ? 'true' : null" />
+              <span>
+                {{ 'legal.accept.prefix' | t }}
+                <a routerLink="/terms" target="_blank" rel="noopener">{{ 'legal.links.terms' | t }}</a>
+                {{ 'legal.accept.and' | t }}
+                <a routerLink="/privacy" target="_blank" rel="noopener">{{ 'legal.links.privacy' | t }}</a>.
+              </span>
+            </label>
+            @if (acceptMissing()) {
+              <p class="field__error" role="alert">{{ 'legal.accept.required' | t }}</p>
+            }
+          </div>
+        }
         <button type="submit" class="btn btn--primary btn--block" [class.btn--loading]="busy()">
           {{ (signUp ? 'auth.signUp.submit' : 'auth.login.submit') | t }}
         </button>
@@ -64,6 +80,12 @@
       }
     </p>
   </section>
+
+  <p class="auth__legal">
+    <a routerLink="/terms">{{ 'legal.links.terms' | t }}</a>
+    <span aria-hidden="true">·</span>
+    <a routerLink="/privacy">{{ 'legal.links.privacy' | t }}</a>
+  </p>
 
   <div class="auth__languages">
     <div class="segmented" role="group" [attr.aria-label]="'shell.language.label' | t">

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../core/i18n/translation.service';
 import { CurrentOrganization } from '../../../core/supabase/current-organization.service';
@@ -14,7 +14,7 @@ import { ErrorLogService } from '../../../core/services/error-log.service';
 /** First sign-in without an organization: registers the company with the user as owner. */
 @Component({
   selector: 'app-onboarding-page',
-  imports: [ReactiveFormsModule, TranslatePipe, FieldError, Icon],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, FieldError, Icon],
   templateUrl: './onboarding-page.html',
   styleUrl: './onboarding-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
