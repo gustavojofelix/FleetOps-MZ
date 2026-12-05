@@ -17,6 +17,7 @@ const route: RouteDefinition = {
   typicalDurationHours: 14,
   crossBorder: true,
   borderPost: 'Machipanda / Forbes',
+  waypoints: [],
 };
 
 const trip = {

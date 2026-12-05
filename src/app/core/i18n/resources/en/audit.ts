@@ -130,5 +130,6 @@ export const audit: TranslationOf<typeof source> = {
     notification_settings: 'Notifications',
     incidents: 'Incidents',
     notes: 'Notes',
+    waypoints: 'Waypoints',
   },
 };

@@ -162,9 +162,9 @@ export const dashboard: TranslationOf<typeof source> = {
   },
   map: {
     title: 'Fleet location',
-    subtitle: 'Beira corridor: Sofala, Manica and Tete to Zimbabwe, Malawi and Zambia · simulated routes',
-    simulated: 'Simulated',
-    simulatedHint: 'Positions are calculated from trips and their planned schedule. No real vehicle GPS yet.',
+    subtitle: 'Where every on-duty driver is, according to the trips under way and their schedule',
+    simulated: 'Estimated position',
+    simulatedHint: 'No GPS: positions are estimated from the trips, their planned schedule and the waypoints of the route. They may differ from where the vehicle really is.',
     simTime: 'Simulated time',
     play: 'Start simulation',
     pause: 'Pause simulation',
@@ -173,9 +173,9 @@ export const dashboard: TranslationOf<typeof source> = {
     fitAll: 'Show whole fleet',
     mapAria: 'Map showing driver positions',
     listAria: 'Drivers on duty',
-    outsideRegion: {
-      one: '{count} active trip on another corridor (Maputo, Johannesburg) is not shown on this map.',
-      other: '{count} active trips on other corridors (Maputo, Johannesburg) are not shown on this map.',
+    unlocated: {
+      one: '{count} trip or driver without a location: the map does not know the place.',
+      other: '{count} trips or drivers without a location: the map does not know the places.',
     },
     empty: 'No drivers on duty.',
     errorTitle: 'The map could not be loaded',

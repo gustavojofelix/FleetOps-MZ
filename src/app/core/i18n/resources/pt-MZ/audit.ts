@@ -127,5 +127,6 @@ export const audit = {
     notification_settings: 'Notificações',
     incidents: 'Ocorrências',
     notes: 'Notas',
+    waypoints: 'Pontos de passagem',
   },
 };

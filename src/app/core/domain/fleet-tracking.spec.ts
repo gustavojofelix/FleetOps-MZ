@@ -1,5 +1,6 @@
 import { Driver, Trip } from '../models';
-import { PLACES, ROUTE_PATHS, buildPath, isInMapRegion, nearestPlace, tripPath, fractionOfPlace, pointAlong, splitPath, trackFleet, trackTrip } from './fleet-tracking';
+import { buildPath, nearestPlace, tripPath, fractionOfPlace, pointAlong, splitPath, trackFleet, trackTrip } from './fleet-tracking';
+import { PLACES, findPlace, placeName } from './places';
 
 const trip = (overrides: Partial<Trip>) =>
   ({
@@ -21,19 +22,45 @@ const trip = (overrides: Partial<Trip>) =>
 const at = (time: string) => Date.parse(`2026-10-24T${time}:00+02:00`);
 
 describe('fleet tracking', () => {
-  it('knows the coordinates of every corridor place', () => {
-    for (const names of Object.values(ROUTE_PATHS)) {
-      for (const name of names) expect(PLACES[name], name).toBeDefined();
+  it('finds places whatever the accents, the case or the name used', () => {
+    expect(findPlace('chokwe')).toEqual(PLACES['Chókwè']);
+    expect(findPlace('  MAPUTO ')).toEqual(PLACES['Maputo']);
+    expect(placeName('Johannesburg')).toBe('Joanesburgo');
+    expect(placeName('Muxúnguè')).toBe('Muxúngue');
+    expect(findPlace('Nowhere')).toBeUndefined();
+    expect(findPlace(null)).toBeUndefined();
+    for (const [name, [lat, lng]] of Object.entries(PLACES)) {
+      // Southern and eastern Africa: a typo in a coordinate would put a place in the sea or in another continent.
+      expect(lat, name).toBeGreaterThan(-31);
+      expect(lat, name).toBeLessThan(-6);
+      expect(lng, name).toBeGreaterThan(27);
+      expect(lng, name).toBeLessThan(41);
     }
   });
 
-  it('only maps the Beira corridor region', () => {
-    for (const routeId of Object.keys(ROUTE_PATHS)) expect(isInMapRegion(tripPath(trip({ routeId }))), routeId).toBe(true);
-    const southern = trip({ routeId: 'r-bei-jnb', destination: { city: 'Joanesburgo', country: 'ZA', site: '' } });
-    expect(isInMapRegion(tripPath(southern))).toBe(false);
+  it('follows the waypoints of the route, or a straight line without them', () => {
+    const viaInchope = tripPath(trip({}), ['Beira', 'Dondo', 'Nhamatanda', 'Inchope', 'Chimoio'])!;
+    expect(viaInchope.names).toEqual(['Beira', 'Dondo', 'Nhamatanda', 'Inchope', 'Chimoio']);
 
-    const units = trackFleet([southern], [{ id: 'd1', status: 'on_trip', city: 'Beira' } as Driver], at('10:00'));
-    expect(units).toEqual([]);
+    const straight = tripPath(trip({}))!;
+    expect(straight.names).toEqual(['Beira', 'Chimoio']);
+    expect(straight.lengthKm).toBeLessThan(viaInchope.lengthKm);
+
+    // Unknown waypoints are skipped; with fewer than two known, origin and destination are used.
+    expect(tripPath(trip({}), ['Beira', 'Somewhere', 'Chimoio'])!.names).toEqual(['Beira', 'Chimoio']);
+    expect(tripPath(trip({}), ['Somewhere', 'Elsewhere'])!.names).toEqual(['Beira', 'Chimoio']);
+    expect(tripPath(trip({ origin: { city: 'Somewhere', country: 'MZ', site: '' } }))).toBeNull();
+  });
+
+  it('tracks trips anywhere there are known places, and sets apart what cannot be placed', () => {
+    const southern = trip({ id: 's', driverId: 'd2', routeId: 'jnb', origin: { city: 'Maputo', country: 'MZ', site: '' }, destination: { city: 'Johannesburg', country: 'ZA', site: '' } });
+    const lost = trip({ id: 'l', driverId: 'd3', routeId: null, destination: { city: 'Somewhere', country: 'MZ', site: '' } });
+    const waypointsOf = (routeId: string | null) => (routeId === 'jnb' ? ['Maputo', 'Ressano Garcia', 'Nelspruit', 'Joanesburgo'] : undefined);
+
+    const fleet = trackFleet([southern, lost], [], at('10:00'), waypointsOf);
+    expect(fleet.units.map((unit) => unit.driverId)).toEqual(['d2']);
+    expect(fleet.units[0].path?.names).toEqual(['Maputo', 'Ressano Garcia', 'Nelspruit', 'Joanesburgo']);
+    expect(fleet.unlocatedTrips.map((item) => item.id)).toEqual(['l']);
   });
 
   it('finds the nearest place to a position', () => {
@@ -56,7 +83,7 @@ describe('fleet tracking', () => {
   });
 
   it('moves a trip in transit at a constant pace and stops it on arrival', () => {
-    const half = trackTrip(trip({}), at('10:00'));
+    const half = trackTrip(trip({}), at('10:00'), ['Beira', 'Dondo', 'Nhamatanda', 'Inchope', 'Chimoio']);
     expect(half.phase).toBe('moving');
     expect(half.progress).toBeCloseTo(0.5);
     expect(half.remainingKm).toBeCloseTo(100);
@@ -79,7 +106,7 @@ describe('fleet tracking', () => {
       status: 'delayed',
       timeline: [{ id: 'e1', timestamp: '', type: 'delay', status: 'delayed', location: 'Inchope', note: '' }],
     });
-    const unit = trackTrip(delayed, at('11:00'));
+    const unit = trackTrip(delayed, at('11:00'), ['Beira', 'Dondo', 'Nhamatanda', 'Inchope', 'Chimoio']);
     expect(unit.phase).toBe('stopped');
     expect(unit.position).toEqual(PLACES['Inchope']);
     expect(unit.speedKmh).toBe(0);
@@ -92,13 +119,13 @@ describe('fleet tracking', () => {
       { id: 'd3', status: 'on_leave', city: 'Tete' },
       { id: 'd4', status: 'active', city: 'Nowhere', assignedVehicleId: null },
     ] as Driver[];
-    const units = trackFleet([trip({}), trip({ id: 'old', driverId: 'd9', status: 'completed' })], drivers, at('10:00'));
+    const { units, unlocatedDrivers } = trackFleet([trip({}), trip({ id: 'old', driverId: 'd9', status: 'completed' })], drivers, at('10:00'));
     expect(units.map((u) => [u.driverId, u.phase])).toEqual([
       ['d1', 'moving'],
       ['d2', 'idle'],
-      ['d4', 'idle'],
     ]);
     expect(units[1].position).toEqual(PLACES['Tete']);
-    expect(units[2].position).toEqual(PLACES['Beira']);
+    // A driver in a town the map does not know is not parked somewhere else.
+    expect(unlocatedDrivers.map((driver) => driver.id)).toEqual(['d4']);
   });
 });

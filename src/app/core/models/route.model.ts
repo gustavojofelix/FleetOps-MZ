@@ -9,4 +9,6 @@ export interface RouteDefinition {
   typicalDurationHours: number;
   crossBorder: boolean;
   borderPost: string | null;
+  /** Places the route passes through, in order (origin and destination included); may be empty. */
+  waypoints: string[];
 }
