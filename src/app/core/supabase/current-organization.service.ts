@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { UserRole } from '../models';
 import { SUPABASE, toError } from './supabase-client';
 import { SupabaseAuthService } from './supabase-auth.service';
+import { ErrorLogService } from '../services/error-log.service';
 
 export interface Membership {
   /** organization_members.id — the AppUser id used across the app. */
@@ -19,6 +20,7 @@ export interface Membership {
  */
 @Injectable({ providedIn: 'root' })
 export class CurrentOrganization {
+  private readonly errors = inject(ErrorLogService);
   private readonly client = inject(SUPABASE);
   private readonly auth = inject(SupabaseAuthService);
   private readonly state = signal<Membership | null>(null);
@@ -39,7 +41,7 @@ export class CurrentOrganization {
 
     // Pending invitations for this (confirmed) e-mail become memberships first.
     const claimed = await this.client.rpc('claim_invitations');
-    if (claimed.error) console.error(toError(claimed.error));
+    if (claimed.error) this.errors.report(toError(claimed.error), 'organization.claimInvitations');
 
     const { data, error } = await this.client
       .from('organization_members')

@@ -12,6 +12,7 @@ import { Icon } from '../../../shared/ui/icon/icon';
 import { Modal } from '../../../shared/ui/modal/modal';
 import { DocumentsFacade } from '../documents.facade';
 import { CanDirective } from '../../../shared/ui/can/can.directive';
+import { ErrorLogService } from '../../../core/services/error-log.service';
 
 /** Read-only preview of the document metadata, with a link to the stored file when there is one. */
 @Component({
@@ -28,6 +29,7 @@ export class DocumentPreview {
   readonly edit = output<FleetDocument>();
   readonly renew = output<FleetDocument>();
 
+  private readonly errors = inject(ErrorLogService);
   private readonly facade = inject(DocumentsFacade);
   private readonly format = inject(FormatService);
   private readonly i18n = inject(TranslationService);
@@ -47,7 +49,7 @@ export class DocumentPreview {
       if (tab) tab.location.href = url;
       else window.location.href = url;
     } catch (error) {
-      console.error(error);
+      this.errors.report(error, 'documents.open');
       tab?.close();
       this.toast.error(this.i18n.t('common.toasts.openFailed'));
     } finally {

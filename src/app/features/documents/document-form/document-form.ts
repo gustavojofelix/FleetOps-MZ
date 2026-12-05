@@ -13,6 +13,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { dateOrder, revealErrors } from '../../../shared/utils/form-utils';
 import { DocumentsFacade } from '../documents.facade';
 import { FileStorage } from '../../../core/backend/file-storage';
+import { ErrorLogService } from '../../../core/services/error-log.service';
 
 export type DocumentFormMode = 'create' | 'edit' | 'renew';
 
@@ -47,6 +48,7 @@ export class DocumentForm {
   readonly saved = output<FleetDocument>();
   readonly cancelled = output<void>();
 
+  private readonly errors = inject(ErrorLogService);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly facade = inject(DocumentsFacade);
   private readonly toast = inject(ToastService);
@@ -176,7 +178,7 @@ export class DocumentForm {
       try {
         await this.files.sync('documents', saved.id, file?.blob ?? null, !file);
       } catch (error) {
-        console.error(error);
+        this.errors.report(error, 'documents.upload');
         this.toast.warning(this.i18n.t('common.toasts.uploadFailed'));
       }
       this.saved.emit(saved);

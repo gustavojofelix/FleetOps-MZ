@@ -34,6 +34,7 @@ import { Icon } from '../../../shared/ui/icon/icon';
 import { TooltipDirective } from '../../../shared/ui/tooltip/tooltip.directive';
 import { DriverPopup } from './driver-popup/driver-popup';
 import { UnitView } from './fleet-map.model';
+import { ErrorLogService } from '../../../core/services/error-log.service';
 
 /** Simulated milliseconds per real millisecond. */
 const SPEEDS = [1, 60, 600, 3600] as const;
@@ -75,6 +76,7 @@ interface UnitLayers {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FleetMap {
+  private readonly errors = inject(ErrorLogService);
   private readonly directory = inject(EntityDirectory);
   private readonly tripRepo = inject(TripRepository);
   private readonly clock = inject(ClockService);
@@ -179,7 +181,7 @@ export class FleetMap {
           this.mapState.set('ready');
         })
         .catch((error: unknown) => {
-          console.error('[fleet-map] Leaflet failed to initialise', error);
+          this.errors.report(error, 'dashboard.map');
           this.mapState.set('error');
         });
       destroyRef.onDestroy(() => {

@@ -1,4 +1,5 @@
-import { Signal, computed, effect, signal, untracked } from '@angular/core';
+import { Signal, computed, effect, inject, signal, untracked } from '@angular/core';
+import { ErrorLogService } from '../services/error-log.service';
 
 export interface QueryRef<T> {
   /** Latest successful value; kept while a refetch is running to avoid flicker. */
@@ -21,6 +22,7 @@ export function createQuery<P, T>(params: () => P, loader: (params: P) => Promis
   const loading = signal(true);
   const error = signal<unknown>(null);
   const trigger = signal(0);
+  const errors = inject(ErrorLogService);
   let requestId = 0;
 
   effect(() => {
@@ -39,7 +41,7 @@ export function createQuery<P, T>(params: () => P, loader: (params: P) => Promis
       },
       (err: unknown) => {
         if (id !== requestId) return;
-        console.error(err);
+        errors.report(err, 'query');
         error.set(err ?? new Error('Unknown error'));
         loading.set(false);
       },

@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { EntityInput } from '../../core/data-access/query.model';
 import { ExpenseRepository } from '../../core/data-access/repositories';
 import { ApprovalStatus, Expense } from '../../core/models';
+import { ErrorLogService } from '../../core/services/error-log.service';
 
 export type ExpenseInput = EntityInput<Expense>;
 
@@ -12,6 +13,7 @@ export type ExpenseInput = EntityInput<Expense>;
  */
 @Injectable({ providedIn: 'root' })
 export class ExpensesFacade {
+  private readonly errors = inject(ErrorLogService);
   private readonly files = inject(FileStorage);
   private readonly expenses = inject(ExpenseRepository);
 
@@ -36,6 +38,6 @@ export class ExpensesFacade {
 
   async delete(id: string): Promise<void> {
     await this.expenses.delete(id);
-    await this.files.removeAll('expenses', id).catch((error) => console.error(error));
+    await this.files.removeAll('expenses', id).catch((error) => this.errors.report(error, 'expenses.removeFiles'));
   }
 }

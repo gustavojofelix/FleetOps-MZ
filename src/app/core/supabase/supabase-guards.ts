@@ -4,6 +4,7 @@ import { TranslationService } from '../i18n/translation.service';
 import { CompanySettingsService } from '../state/company-settings.service';
 import { CurrentOrganization } from './current-organization.service';
 import { ExchangeRatesLoader } from './exchange-rates.loader';
+import { ErrorLogService } from '../services/error-log.service';
 import { SupabaseAuthService } from './supabase-auth.service';
 
 /** Requires a signed-in user; otherwise goes to /login and comes back afterwards. */
@@ -20,6 +21,7 @@ export const organizationGuard: CanActivateFn = async () => {
   const settings = inject(CompanySettingsService);
   const i18n = inject(TranslationService);
   const rates = inject(ExchangeRatesLoader);
+  const errors = inject(ErrorLogService);
   const router = inject(Router);
   try {
     const membership = await organization.load();
@@ -31,7 +33,7 @@ export const organizationGuard: CanActivateFn = async () => {
     }
     return true;
   } catch (error) {
-    console.error(error);
+    errors.report(error, 'organization.load');
     return router.createUrlTree(['/login'], { queryParams: { error: 'membership' } });
   }
 };

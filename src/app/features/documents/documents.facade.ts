@@ -10,6 +10,7 @@ import { DocumentStatus, DocumentType, EntityType, FleetDocument, IsoDate } from
 import { ClockService } from '../../core/services/clock.service';
 import { EntityDirectory } from '../../core/services/entity-directory.service';
 import { CompanySettingsService } from '../../core/state/company-settings.service';
+import { ErrorLogService } from '../../core/services/error-log.service';
 
 export type DocumentInput = EntityInput<FleetDocument>;
 
@@ -23,6 +24,7 @@ const DEFAULT_VALIDITY_DAYS = 365;
 /** Document register workflows (references, renewal proposals, entity look-ups). */
 @Injectable({ providedIn: 'root' })
 export class DocumentsFacade {
+  private readonly errors = inject(ErrorLogService);
   private readonly files = inject(FileStorage);
   private readonly repository = inject(DocumentRepository);
   private readonly directory = inject(EntityDirectory);
@@ -47,7 +49,7 @@ export class DocumentsFacade {
 
   async delete(document: FleetDocument): Promise<void> {
     await this.repository.delete(document.id);
-    await this.files.removeAll('documents', document.id).catch((error) => console.error(error));
+    await this.files.removeAll('documents', document.id).catch((error) => this.errors.report(error, 'documents.removeFiles'));
   }
 
   /** Short-lived link to the stored file (null when there is no file). */

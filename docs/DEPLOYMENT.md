@@ -48,3 +48,26 @@ The free plan keeps no restorable backups. Before real customer data exists:
   documents are the customer's only copy.
 
 A free project is paused after a week without activity; a paid plan also removes that.
+
+## Platform administrators
+
+A platform administrator belongs to the company that runs FleetOps, not to a customer. They open
+`/platform` (also linked from the profile menu) to read the application's error log. Nobody can
+become one through the application: the row is added in the Supabase SQL editor, for a user who
+has already signed up.
+
+```sql
+insert into private.platform_admins (user_id, note)
+select id, 'support' from auth.users where email = 'person@example.com';
+
+-- Remove the access:
+delete from private.platform_admins
+ where user_id = (select id from auth.users where email = 'person@example.com');
+```
+
+## Error log
+
+Errors raised in the browser (uncaught ones and the ones a screen handles with a message) are
+stored in `client_errors` through `log_client_error()`: signed-in users only, text sizes capped,
+at most 20 per user per minute, and the same error once per page load. They are read and deleted
+in `/platform/errors`. Nothing is sent to a third party.

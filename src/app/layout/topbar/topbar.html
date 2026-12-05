@@ -185,6 +185,12 @@
           <app-icon name="building" [size]="16" />
           {{ 'shell.profile.companySettings' | t }}
         </a>
+        @if (platform.isAdmin()) {
+          <a class="menu__item" routerLink="/platform">
+            <app-icon name="shield-check" [size]="16" />
+            {{ 'platform.menuLink' | t }}
+          </a>
+        }
         <div class="menu__separator"></div>
         <button type="button" class="menu__item" (click)="signOut()">
           <app-icon name="log-out" [size]="16" />

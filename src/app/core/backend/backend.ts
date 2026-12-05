@@ -12,6 +12,7 @@ import {
   MaintenanceRepository,
   NotificationRepository,
   OrganizationRepository,
+  PlatformRepository,
   RouteRepository,
   TrailerRepository,
   TripRepository,
@@ -30,11 +31,13 @@ import {
 import { SupabaseDocumentRepository, SupabaseNotificationRepository } from '../supabase/repositories/admin.repositories';
 import { SupabaseFileStorage } from '../supabase/supabase-file-storage';
 import { SupabaseExpenseRepository, SupabaseFuelRepository, SupabaseMaintenanceRepository } from '../supabase/repositories/cost.repositories';
+import { SupabasePlatformRepository } from '../supabase/repositories/platform.repository';
 import { SupabaseAuditRepository } from '../supabase/repositories/audit.repository';
 import { SupabaseAnalyticsRepository } from '../supabase/repositories/analytics.repository';
 import { SupabaseExchangeRateRepository } from '../supabase/repositories/exchange-rate.repository';
 import { SupabaseTripRepository } from '../supabase/repositories/trip.repository';
 import { SupabaseOrganizationRepository, SupabaseUserRepository } from '../supabase/repositories/organization.repositories';
+import { platformGuard } from '../services/platform.guard';
 import { AuthSession } from './auth-session';
 import { FileStorage } from './file-storage';
 
@@ -60,6 +63,7 @@ export function provideBackend(): EnvironmentProviders {
     { provide: ExchangeRateRepository, useClass: SupabaseExchangeRateRepository },
     { provide: AnalyticsRepository, useClass: SupabaseAnalyticsRepository },
     { provide: AuditRepository, useClass: SupabaseAuditRepository },
+    { provide: PlatformRepository, useClass: SupabasePlatformRepository },
     { provide: FileStorage, useClass: SupabaseFileStorage },
     { provide: AuthSession, useExisting: SupabaseAuthService },
   ]);
@@ -80,3 +84,6 @@ export const authRoutes: Routes = [
 ];
 
 export const shellGuards: CanActivateFn[] = [authGuard, organizationGuard];
+
+/** The platform administration area: signed-in platform administrators, with or without a company. */
+export const platformGuards: CanActivateFn[] = [authGuard, platformGuard];

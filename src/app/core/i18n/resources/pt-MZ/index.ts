@@ -14,6 +14,7 @@ import { notifications } from './notifications';
 import { profitability } from './profitability';
 import { reports } from './reports';
 import { search } from './search';
+import { platform } from './platform';
 import { settings } from './settings';
 import { countries, currencies, entities, validation } from './shared';
 import { shell } from './shell';
@@ -49,6 +50,7 @@ export const translations = {
   notifications,
   users,
   audit,
+  platform,
   settings,
 };
 

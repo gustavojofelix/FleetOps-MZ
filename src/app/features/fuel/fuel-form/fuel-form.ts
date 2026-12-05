@@ -21,6 +21,7 @@ import { emptyToNull, positiveNumber, revealErrors } from '../../../shared/utils
 import { fuelTotal, previousFuelRecord } from '../fuel-calculations';
 import { FuelFacade } from '../fuel.facade';
 import { FileStorage } from '../../../core/backend/file-storage';
+import { ErrorLogService } from '../../../core/services/error-log.service';
 
 /** Pre-filled values for a new record (e.g. when opened from a trip context). */
 export interface FuelFormDefaults {
@@ -55,6 +56,7 @@ export class FuelForm {
   readonly saved = output<FuelSaveResult>();
   readonly cancelled = output<void>();
 
+  private readonly errors = inject(ErrorLogService);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly facade = inject(FuelFacade);
   private readonly toast = inject(ToastService);
@@ -292,7 +294,7 @@ export class FuelForm {
     try {
       await this.files.sync('fuel', id, this.receiptFile, !fileName.trim());
     } catch (error) {
-      console.error(error);
+      this.errors.report(error, 'fuel.upload');
       this.toast.warning(this.i18n.t('common.toasts.uploadFailed'));
     }
   }

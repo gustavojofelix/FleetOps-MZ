@@ -4,6 +4,8 @@ import {
   AuditAction,
   AuditEntry,
   AuditTable,
+  ClientError,
+  ClientErrorReport,
   AppUser,
   ApprovalStatus,
   CurrencyCode,
@@ -250,4 +252,19 @@ export abstract class ExchangeRateRepository {
 /** Reference data: frequently operated routes. */
 export abstract class RouteRepository {
   abstract all(): Promise<RouteDefinition[]>;
+}
+
+/**
+ * What belongs to the company that runs FleetOps and not to one customer: the application's
+ * error log and (for platform administrators only) the administration of the platform.
+ */
+export abstract class PlatformRepository {
+  /** True when the signed-in user is a platform administrator. */
+  abstract isAdmin(): Promise<boolean>;
+  /** Stores an error raised in the browser. Does nothing for visitors. */
+  abstract logClientError(report: ClientErrorReport): Promise<void>;
+  /** Stored errors, newest first (platform administrators). */
+  abstract clientErrors(page: number, pageSize: number): Promise<PagedResult<ClientError>>;
+  /** Deletes the errors older than the given number of days (0 = all); returns how many. */
+  abstract clearClientErrors(olderThanDays: number): Promise<number>;
 }

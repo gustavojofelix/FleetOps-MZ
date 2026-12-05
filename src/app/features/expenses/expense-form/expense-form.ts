@@ -29,6 +29,7 @@ import { Icon } from '../../../shared/ui/icon/icon';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { emptyToNull, positiveNumber, revealErrors } from '../../../shared/utils/form-utils';
 import { ExpensesFacade } from '../expenses.facade';
+import { ErrorLogService } from '../../../core/services/error-log.service';
 
 /** Pre-filled values for a new expense (e.g. when opened from a trip context). */
 export interface ExpenseFormDefaults {
@@ -57,6 +58,7 @@ export class ExpenseForm {
   readonly saved = output<ExpenseSaveResult>();
   readonly cancelled = output<void>();
 
+  private readonly errors = inject(ErrorLogService);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly facade = inject(ExpensesFacade);
   private readonly users = inject(UserRepository);
@@ -239,7 +241,7 @@ export class ExpenseForm {
     try {
       await this.files.sync('expenses', id, this.receiptFile, !fileName.trim());
     } catch (error) {
-      console.error(error);
+      this.errors.report(error, 'expenses.upload');
       this.toast.warning(this.i18n.t('common.toasts.uploadFailed'));
     }
   }

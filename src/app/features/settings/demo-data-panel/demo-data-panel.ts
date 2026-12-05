@@ -24,6 +24,7 @@ import { ConfirmService } from '../../../shared/ui/confirm-dialog/confirm.servic
 import { Icon } from '../../../shared/ui/icon/icon';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { SettingsScope } from '../settings-scope/settings-scope';
+import { ErrorLogService } from '../../../core/services/error-log.service';
 
 /**
  * Loads the demo scenario into the organization (seed_demo_data). Owner / admin only, and only
@@ -37,6 +38,7 @@ import { SettingsScope } from '../settings-scope/settings-scope';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DemoDataPanel {
+  private readonly errors = inject(ErrorLogService);
   private readonly organization = inject(CurrentOrganization);
   private readonly directory = inject(EntityDirectory);
   private readonly permissions = inject(PermissionService);
@@ -89,7 +91,7 @@ export class DemoDataPanel {
       }
       this.toast.success(this.i18n.t('settings.demoData.loaded', { count }));
     } catch (error) {
-      console.error(error);
+      this.errors.report(error, 'settings.demoData');
       this.toast.error(this.i18n.t('settings.demoData.failed'));
     } finally {
       this.loading.set(false);

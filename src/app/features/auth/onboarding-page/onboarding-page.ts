@@ -9,6 +9,7 @@ import { FieldError } from '../../../shared/ui/field-error/field-error';
 import { Icon } from '../../../shared/ui/icon/icon';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { authErrorKey } from '../auth-errors';
+import { ErrorLogService } from '../../../core/services/error-log.service';
 
 /** First sign-in without an organization: registers the company with the user as owner. */
 @Component({
@@ -19,6 +20,7 @@ import { authErrorKey } from '../auth-errors';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OnboardingPage {
+  private readonly errors = inject(ErrorLogService);
   private readonly auth = inject(SupabaseAuthService);
   private readonly organization = inject(CurrentOrganization);
   private readonly router = inject(Router);
@@ -50,7 +52,7 @@ export class OnboardingPage {
       if (demoData) await this.loadDemoData();
       await this.router.navigateByUrl('/dashboard');
     } catch (error) {
-      console.error(error);
+      this.errors.report(error, 'onboarding.create');
       this.errorKey.set(authErrorKey(error));
     } finally {
       this.busy.set(false);
@@ -63,7 +65,7 @@ export class OnboardingPage {
       await this.organization.seedDemoData();
       this.toast.success(this.i18n.t('auth.onboarding.demoLoaded'));
     } catch (error) {
-      console.error(error);
+      this.errors.report(error, 'onboarding.demoData');
       this.toast.warning(this.i18n.t('auth.onboarding.demoFailed'));
     }
   }

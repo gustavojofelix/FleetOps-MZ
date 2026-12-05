@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { EntityInput } from '../../core/data-access/query.model';
 import { FuelRepository, VehicleRepository } from '../../core/data-access/repositories';
 import { FuelRecord } from '../../core/models';
+import { ErrorLogService } from '../../core/services/error-log.service';
 
 export type FuelInput = EntityInput<FuelRecord>;
 
@@ -12,6 +13,7 @@ export type FuelInput = EntityInput<FuelRecord>;
  */
 @Injectable({ providedIn: 'root' })
 export class FuelFacade {
+  private readonly errors = inject(ErrorLogService);
   private readonly files = inject(FileStorage);
   private readonly fuel = inject(FuelRepository);
   private readonly vehicles = inject(VehicleRepository);
@@ -29,6 +31,6 @@ export class FuelFacade {
   async delete(id: string): Promise<void> {
     await this.fuel.delete(id);
     // Best effort: an orphaned receipt is harmless and must not hide a successful delete.
-    await this.files.removeAll('fuel', id).catch((error) => console.error(error));
+    await this.files.removeAll('fuel', id).catch((error) => this.errors.report(error, 'fuel.removeFiles'));
   }
 }

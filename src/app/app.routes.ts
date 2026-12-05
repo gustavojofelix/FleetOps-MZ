@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authRoutes, shellGuards } from './core/backend/backend';
+import { authRoutes, platformGuards, shellGuards } from './core/backend/backend';
 import { permissionGuard } from './core/services/permission.guard';
 import { Shell } from './layout/shell/shell';
 
@@ -7,6 +7,13 @@ import { Shell } from './layout/shell/shell';
 export const routes: Routes = [
   // Sign-in / onboarding (Supabase build only; empty in the demo).
   ...authRoutes,
+  // Platform administration (the company that runs FleetOps), outside the company shell.
+  {
+    path: 'platform',
+    canActivate: platformGuards,
+    data: { titleKey: 'platform.title' },
+    loadChildren: () => import('./features/platform/platform.routes'),
+  },
   {
     path: '',
     component: Shell,
