@@ -1,22 +1,9 @@
 import { IsoDateTime } from './common.model';
 
-export type NotificationCategory =
-  | 'maintenance'
-  | 'document'
-  | 'trip_delay'
-  | 'fuel_anomaly'
-  | 'expense_approval'
-  | 'system';
+export type NotificationCategory = 'maintenance' | 'document' | 'trip_delay' | 'fuel_anomaly' | 'expense_approval' | 'system';
 export type NotificationSeverity = 'info' | 'warning' | 'critical';
 
-export const NOTIFICATION_CATEGORIES: readonly NotificationCategory[] = [
-  'maintenance',
-  'document',
-  'trip_delay',
-  'fuel_anomaly',
-  'expense_approval',
-  'system',
-];
+export const NOTIFICATION_CATEGORIES: readonly NotificationCategory[] = ['maintenance', 'document', 'trip_delay', 'fuel_anomaly', 'expense_approval', 'system'];
 
 export interface AppNotification {
   id: string;

@@ -21,12 +21,7 @@
     </app-page-header>
 
     <div class="grid kpi-grid">
-      <app-kpi-card
-        icon="route"
-        [label]="'drivers.detail.kpis.trips' | t"
-        [value]="kpis().finished | num"
-        [hint]="'drivers.detail.kpis.tripsHint' | t"
-      />
+      <app-kpi-card icon="route" [label]="'drivers.detail.kpis.trips' | t" [value]="kpis().finished | num" [hint]="'drivers.detail.kpis.tripsHint' | t" />
       <app-kpi-card icon="gauge" [label]="'drivers.detail.kpis.km' | t" [value]="kpis().km | distance" [hint]="'drivers.detail.kpis.kmHint' | t" />
       @if (currentTrip(); as trip) {
         <app-kpi-card
@@ -73,9 +68,15 @@
         >
           {{ 'drivers.detail.tabs.' + tab | t }}
           @switch (tab) {
-            @case ('trips') { <span class="tab__count">{{ trips().length }}</span> }
-            @case ('incidents') { <span class="tab__count">{{ incidents().length }}</span> }
-            @case ('documents') { <span class="tab__count">{{ documents().length }}</span> }
+            @case ('trips') {
+              <span class="tab__count">{{ trips().length }}</span>
+            }
+            @case ('incidents') {
+              <span class="tab__count">{{ incidents().length }}</span>
+            }
+            @case ('documents') {
+              <span class="tab__count">{{ documents().length }}</span>
+            }
           }
         </button>
       }
@@ -99,7 +100,9 @@
                 <dl class="dl">
                   <div>
                     <dt>{{ 'drivers.fields.phone' | t }}</dt>
-                    <dd><a class="cell-link" [href]="'tel:' + d.phone">{{ d.phone }}</a></dd>
+                    <dd>
+                      <a class="cell-link" [href]="'tel:' + d.phone">{{ d.phone }}</a>
+                    </dd>
                   </div>
                   <div>
                     <dt>{{ 'drivers.fields.email' | t }}</dt>
@@ -111,17 +114,31 @@
                       }
                     </dd>
                   </div>
-                  <div><dt>{{ 'drivers.fields.employeeNumber' | t }}</dt><dd class="mono">{{ d.employeeNumber }}</dd></div>
-                  <div><dt>{{ 'drivers.fields.nationalId' | t }}</dt><dd class="mono">{{ d.nationalId || '—' }}</dd></div>
-                  <div><dt>{{ 'drivers.fields.city' | t }}</dt><dd>{{ d.city }}</dd></div>
-                  <div><dt>{{ 'drivers.fields.hireDate' | t }}</dt><dd>{{ d.hireDate | fmtDate: 'medium' }}</dd></div>
+                  <div>
+                    <dt>{{ 'drivers.fields.employeeNumber' | t }}</dt>
+                    <dd class="mono">{{ d.employeeNumber }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'drivers.fields.nationalId' | t }}</dt>
+                    <dd class="mono">{{ d.nationalId || '—' }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'drivers.fields.city' | t }}</dt>
+                    <dd>{{ d.city }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'drivers.fields.hireDate' | t }}</dt>
+                    <dd>{{ d.hireDate | fmtDate: 'medium' }}</dd>
+                  </div>
                   <div>
                     <dt>{{ 'drivers.fields.emergencyContact' | t }}</dt>
                     <dd>
                       @if (d.emergencyContactName || d.emergencyContactPhone) {
                         {{ d.emergencyContactName || '—' }}
                         @if (d.emergencyContactPhone) {
-                          <span class="cell-sub"><a class="cell-link" [href]="'tel:' + d.emergencyContactPhone">{{ d.emergencyContactPhone }}</a></span>
+                          <span class="cell-sub"
+                            ><a class="cell-link" [href]="'tel:' + d.emergencyContactPhone">{{ d.emergencyContactPhone }}</a></span
+                          >
                         }
                       } @else {
                         —
@@ -139,7 +156,10 @@
                     </dd>
                   </div>
                   @if (d.notes) {
-                    <div class="span-full"><dt>{{ 'drivers.fields.notes' | t }}</dt><dd>{{ d.notes }}</dd></div>
+                    <div class="span-full">
+                      <dt>{{ 'drivers.fields.notes' | t }}</dt>
+                      <dd>{{ d.notes }}</dd>
+                    </div>
                   }
                 </dl>
               </div>
@@ -153,15 +173,26 @@
                 </header>
                 <div class="card__body">
                   <dl class="dl dl--1">
-                    <div><dt>{{ 'drivers.fields.licenceNumber' | t }}</dt><dd class="mono">{{ d.licenceNumber }}</dd></div>
-                    <div><dt>{{ 'drivers.fields.licenceCategory' | t }}</dt><dd>{{ 'drivers.licenceCategories.' + d.licenceCategory | t }}</dd></div>
-                    <div><dt>{{ 'drivers.fields.licenceExpiry' | t }}</dt><dd>{{ d.licenceExpiry | fmtDate: 'long' }}</dd></div>
+                    <div>
+                      <dt>{{ 'drivers.fields.licenceNumber' | t }}</dt>
+                      <dd class="mono">{{ d.licenceNumber }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'drivers.fields.licenceCategory' | t }}</dt>
+                      <dd>{{ 'drivers.licenceCategories.' + d.licenceCategory | t }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'drivers.fields.licenceExpiry' | t }}</dt>
+                      <dd>{{ d.licenceExpiry | fmtDate: 'long' }}</dd>
+                    </div>
                   </dl>
                 </div>
               </section>
 
               <section class="card">
-                <header class="card__header"><h2 class="card__title">{{ 'drivers.detail.assignment' | t }}</h2></header>
+                <header class="card__header">
+                  <h2 class="card__title">{{ 'drivers.detail.assignment' | t }}</h2>
+                </header>
                 <ul class="list assignment-list">
                   <li>
                     @if (vehicle(); as v) {
@@ -176,8 +207,12 @@
                     } @else {
                       <div class="list-row">
                         <span class="avatar"><app-icon name="truck" [size]="16" /></span>
-                        <span class="list-row__main"><span class="list-row__meta">{{ 'drivers.noVehicle' | t }}</span></span>
-                        <button *appCan="'fleet.manage'" type="button" class="btn btn--ghost btn--sm" (click)="editOpen.set(true)">{{ 'common.actions.edit' | t }}</button>
+                        <span class="list-row__main"
+                          ><span class="list-row__meta">{{ 'drivers.noVehicle' | t }}</span></span
+                        >
+                        <button *appCan="'fleet.manage'" type="button" class="btn btn--ghost btn--sm" (click)="editOpen.set(true)">
+                          {{ 'common.actions.edit' | t }}
+                        </button>
                       </div>
                     }
                   </li>
@@ -222,7 +257,9 @@
                   <tbody>
                     @for (trip of trips(); track trip.id) {
                       <tr>
-                        <td class="data-table__primary"><a class="cell-link mono" [routerLink]="['/trips', trip.id]">{{ trip.reference }}</a></td>
+                        <td class="data-table__primary">
+                          <a class="cell-link mono" [routerLink]="['/trips', trip.id]">{{ trip.reference }}</a>
+                        </td>
                         <td [attr.data-label]="'common.labels.route' | t">{{ directory.routeLabel(trip) }}</td>
                         <td [attr.data-label]="'common.labels.customer' | t">{{ directory.customerName(trip.customerId) }}</td>
                         <td [attr.data-label]="'common.labels.vehicle' | t">
@@ -280,7 +317,9 @@
                           {{ incident.date | fmtDate: 'medium' }}
                           @if (incident.tripId) {
                             ·
-                            <a class="cell-link mono" [routerLink]="['/trips', incident.tripId]">{{ 'drivers.detail.relatedTrip' | t: { trip: directory.tripReference(incident.tripId) } }}</a>
+                            <a class="cell-link mono" [routerLink]="['/trips', incident.tripId]">{{
+                              'drivers.detail.relatedTrip' | t: { trip: directory.tripReference(incident.tripId) }
+                            }}</a>
                           }
                         </p>
                         @if (incident.description) {

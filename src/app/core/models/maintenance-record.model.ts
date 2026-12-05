@@ -6,22 +6,9 @@ export type MaintenanceStatus = 'scheduled' | 'in_progress' | 'completed' | 'can
 /** Derived for display: scheduled work whose planned date has passed. */
 export type MaintenanceDisplayStatus = MaintenanceStatus | 'overdue';
 
-export const MAINTENANCE_TYPES: readonly MaintenanceType[] = [
-  'preventive',
-  'corrective',
-  'inspection',
-  'tyres',
-  'bodywork',
-  'electrical',
-];
+export const MAINTENANCE_TYPES: readonly MaintenanceType[] = ['preventive', 'corrective', 'inspection', 'tyres', 'bodywork', 'electrical'];
 export const MAINTENANCE_STATUSES: readonly MaintenanceStatus[] = ['scheduled', 'in_progress', 'completed', 'cancelled'];
-export const MAINTENANCE_DISPLAY_STATUSES: readonly MaintenanceDisplayStatus[] = [
-  'overdue',
-  'scheduled',
-  'in_progress',
-  'completed',
-  'cancelled',
-];
+export const MAINTENANCE_DISPLAY_STATUSES: readonly MaintenanceDisplayStatus[] = ['overdue', 'scheduled', 'in_progress', 'completed', 'cancelled'];
 
 export interface MaintenanceRecord extends TenantScoped, AuditStamps {
   workOrderNumber: string;

@@ -21,9 +21,7 @@ function fromRow(row: Row): AuditEntry {
     memberId: (row['changed_by_member'] as string | null) ?? null,
     memberName: (row['changed_by_name'] as string) ?? '',
     changes:
-      action === 'update'
-        ? Object.entries(changes).map(([field, change]): AuditFieldChange => ({ field, old: change?.old ?? null, new: change?.new ?? null }))
-        : [],
+      action === 'update' ? Object.entries(changes).map(([field, change]): AuditFieldChange => ({ field, old: change?.old ?? null, new: change?.new ?? null })) : [],
   };
 }
 

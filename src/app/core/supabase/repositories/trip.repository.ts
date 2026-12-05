@@ -16,14 +16,7 @@ export class SupabaseTripRepository extends SupabaseCollection<Trip, TripQuery> 
 
   protected readonly table = 'trips';
   protected override readonly select = '*, trip_events(id, occurred_at, type, status, location, note)';
-  protected readonly searchColumns = [
-    'reference',
-    'customer_reference',
-    'origin->>city',
-    'destination->>city',
-    'cargo->>containerRef',
-    'cargo->>description',
-  ];
+  protected readonly searchColumns = ['reference', 'customer_reference', 'origin->>city', 'destination->>city', 'cargo->>containerRef', 'cargo->>description'];
   protected readonly defaultSort: SortSpec = { field: 'plannedDeparture', direction: 'desc' };
   protected override readonly sortAliases = { 'revenue.amount': 'revenue_amount' };
   protected override readonly moneyFields = ['revenue'];
@@ -53,16 +46,14 @@ export class SupabaseTripRepository extends SupabaseCollection<Trip, TripQuery> 
   protected override fromRow(row: Record<string, unknown>): Trip {
     const { trip_events: embedded, ...columns } = row;
     const trip = super.fromRow(columns);
-    trip.timeline = ((embedded ?? []) as Record<string, unknown>[]).map(
-      (e): TripEvent => ({
-        id: e['id'] as string,
-        timestamp: e['occurred_at'] as string,
-        type: e['type'] as TripEventType,
-        status: (e['status'] as TripStatus | null) ?? null,
-        location: (e['location'] as string) ?? '',
-        note: (e['note'] as string) ?? '',
-      }),
-    );
+    trip.timeline = ((embedded ?? []) as Record<string, unknown>[]).map((e): TripEvent => ({
+      id: e['id'] as string,
+      timestamp: e['occurred_at'] as string,
+      type: e['type'] as TripEventType,
+      status: (e['status'] as TripStatus | null) ?? null,
+      location: (e['location'] as string) ?? '',
+      note: (e['note'] as string) ?? '',
+    }));
     return trip;
   }
 

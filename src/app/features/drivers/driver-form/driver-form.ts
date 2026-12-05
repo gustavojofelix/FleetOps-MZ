@@ -165,7 +165,9 @@ export class DriverForm {
   }
 
   private uniqueEmployeeNumber(control: AbstractControl): ValidationErrors | null {
-    const value = String(control.value ?? '').trim().toUpperCase();
+    const value = String(control.value ?? '')
+      .trim()
+      .toUpperCase();
     if (!value) return null;
     const clash = this.directory.drivers().some((d) => d.id !== this.driver()?.id && d.employeeNumber.toUpperCase() === value);
     return clash ? { unique: 'drivers.validation.employeeNumberTaken' } : null;

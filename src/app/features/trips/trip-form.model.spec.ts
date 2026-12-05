@@ -1,13 +1,5 @@
 import { RouteDefinition, Trip } from '../../core/models';
-import {
-  duplicateFormValue,
-  emptyTripForm,
-  isCrossBorder,
-  routePrefill,
-  suggestArrival,
-  toTripInput,
-  tripToFormValue,
-} from './trip-form.model';
+import { duplicateFormValue, emptyTripForm, isCrossBorder, routePrefill, suggestArrival, toTripInput, tripToFormValue } from './trip-form.model';
 
 const route: RouteDefinition = {
   id: 'r-bei-hre',

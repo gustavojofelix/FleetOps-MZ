@@ -163,12 +163,14 @@ export const reports = {
   },
   notes: {
     tripBasis: 'Viagens entregues ou concluídas, pela data de partida planeada; viagens canceladas não contam.',
-    conversion: 'Os totais em várias moedas são convertidos com as taxas de câmbio indicativas registadas na aplicação (não são taxas de mercado em tempo real); os valores originais mantêm-se inalterados.',
+    conversion:
+      'Os totais em várias moedas são convertidos com as taxas de câmbio indicativas registadas na aplicação (não são taxas de mercado em tempo real); os valores originais mantêm-se inalterados.',
     expenseBasis: 'Despesas pela data da despesa; as rejeitadas são excluídas e as pendentes são incluídas.',
     maintenanceExcluded: 'A alocação estimada de manutenção ({amount}) é apresentada à parte e não reduz a margem.',
     fuelBasis: 'Todos os abastecimentos no período, ligados ou não a uma viagem.',
     maintenanceBasis: 'Apenas ordens de trabalho concluídas, pela data de conclusão; peças e mão-de-obra.',
-    vehicleCostBasis: 'Inclui todos os abastecimentos, despesas não rejeitadas ligadas à viatura e manutenção concluída; o custo por km usa a distância das viagens concluídas da viatura.',
+    vehicleCostBasis:
+      'Inclui todos os abastecimentos, despesas não rejeitadas ligadas à viatura e manutenção concluída; o custo por km usa a distância das viagens concluídas da viatura.',
     outstandingDemo: 'O saldo em aberto ainda não é calculado: não existe módulo de facturação.',
     routeBasis: 'A duração usa as horas reais quando registadas; o atraso compara a chegada real com a prevista.',
   },

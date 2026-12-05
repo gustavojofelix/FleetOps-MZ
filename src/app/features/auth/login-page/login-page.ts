@@ -32,9 +32,7 @@ export class LoginPage {
   protected readonly busy = signal(false);
   protected readonly errorKey = signal<string | null>(null);
   protected readonly confirmationSentTo = signal<string | null>(null);
-  protected readonly visibleError = computed(
-    () => this.errorKey() ?? (this.error() === 'membership' ? 'auth.errors.membership' : null),
-  );
+  protected readonly visibleError = computed(() => this.errorKey() ?? (this.error() === 'membership' ? 'auth.errors.membership' : null));
 
   protected readonly form = this.fb.group({
     fullName: [''],

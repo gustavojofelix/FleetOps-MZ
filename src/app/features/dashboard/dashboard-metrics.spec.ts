@@ -200,8 +200,7 @@ function source(parts: Partial<DashboardSource>): DashboardSource {
     ...parts,
   };
   const profitability =
-    parts.profitability ??
-    new Map(base.trips.map((t) => [t.id, calculateTripProfitability(t, { fuel: base.fuel, expenses: base.expenses }, base.reporting)]));
+    parts.profitability ?? new Map(base.trips.map((t) => [t.id, calculateTripProfitability(t, { fuel: base.fuel, expenses: base.expenses }, base.reporting)]));
   const fuelAnalysis = parts.fuelAnalysis ?? analyseFuelRecords(base.fuel, base.vehicles);
   return { ...base, profitability, fuelAnalysis };
 }
@@ -320,15 +319,11 @@ describe('dashboard metrics', () => {
       documents: [documentOf('soon', '2026-11-01')],
       drivers: [driver('d1', '2026-10-30'), driver('d2', '2028-01-01')],
     });
-    const alerts = buildAlerts({ ...data, counts: alertCounts(data) }, { fuelWarnings: 2, routeLabel: (t) => `${t.origin.city} → ${t.destination.city}`, driverName: (d) => d.firstName });
-    expect(alerts.map((a) => a.kind)).toEqual([
-      'trip_delayed',
-      'maintenance_overdue',
-      'documents_expiring',
-      'licence_expiring',
-      'fuel_warnings',
-      'expenses_pending',
-    ]);
+    const alerts = buildAlerts(
+      { ...data, counts: alertCounts(data) },
+      { fuelWarnings: 2, routeLabel: (t) => `${t.origin.city} → ${t.destination.city}`, driverName: (d) => d.firstName },
+    );
+    expect(alerts.map((a) => a.kind)).toEqual(['trip_delayed', 'maintenance_overdue', 'documents_expiring', 'licence_expiring', 'fuel_warnings', 'expenses_pending']);
     expect(alerts[0]).toMatchObject({ link: ['/trips', 'd'], params: { reference: 'VG-9', route: 'Beira → Tete', reason: 'Fronteira' } });
     expect(alerts.find((a) => a.kind === 'expenses_pending')).toMatchObject({ params: { count: 2 }, queryParams: { approval: 'pending' } });
     expect(alerts.find((a) => a.kind === 'licence_expiring')?.params).toMatchObject({ count: 6 });

@@ -1,12 +1,5 @@
 import { Expense, FuelRecord, MaintenanceRecord, Trip } from '../models';
-import {
-  aggregateProfitability,
-  calculateTripProfitability,
-  contributionMargin,
-  costBucketOf,
-  maintenanceCostPerKm,
-  marginRatio,
-} from './profitability';
+import { aggregateProfitability, calculateTripProfitability, contributionMargin, costBucketOf, maintenanceCostPerKm, marginRatio } from './profitability';
 
 function trip(overrides: Partial<Trip> = {}): Trip {
   return {
@@ -124,11 +117,7 @@ describe('profitability rules', () => {
   });
 
   it('converts foreign currencies with the simulated rates and flags it', () => {
-    const result = calculateTripProfitability(
-      trip({ revenue: { amount: 1_000, currency: 'USD' } }),
-      { fuel: [fuel(100, 'USD')], expenses: [] },
-      'MZN',
-    );
+    const result = calculateTripProfitability(trip({ revenue: { amount: 1_000, currency: 'USD' } }), { fuel: [fuel(100, 'USD')], expenses: [] }, 'MZN');
     expect(result.revenue).toBe(63_900);
     expect(result.costs.fuel).toBe(6_390);
     expect(result.usesSimulatedConversion).toBe(true);

@@ -57,10 +57,18 @@
         >
           {{ 'vehicles.detail.tabs.' + tab | t }}
           @switch (tab) {
-            @case ('trips') { <span class="tab__count">{{ trips().length }}</span> }
-            @case ('fuel') { <span class="tab__count">{{ fuelRecords().length }}</span> }
-            @case ('maintenance') { <span class="tab__count">{{ maintenance().length }}</span> }
-            @case ('documents') { <span class="tab__count">{{ documents().length }}</span> }
+            @case ('trips') {
+              <span class="tab__count">{{ trips().length }}</span>
+            }
+            @case ('fuel') {
+              <span class="tab__count">{{ fuelRecords().length }}</span>
+            }
+            @case ('maintenance') {
+              <span class="tab__count">{{ maintenance().length }}</span>
+            }
+            @case ('documents') {
+              <span class="tab__count">{{ documents().length }}</span>
+            }
           }
         </button>
       }
@@ -72,33 +80,69 @@
           <div class="grid grid--main-side">
             <div class="stack">
               <section class="card">
-                <header class="card__header"><h2 class="card__title">{{ 'vehicles.detail.details' | t }}</h2></header>
+                <header class="card__header">
+                  <h2 class="card__title">{{ 'vehicles.detail.details' | t }}</h2>
+                </header>
                 <div class="card__body">
                   <dl class="dl dl--3">
-                    <div><dt>{{ 'vehicles.fields.type' | t }}</dt><dd>{{ 'vehicles.types.' + v.type | t }}</dd></div>
-                    <div><dt>{{ 'vehicles.fields.makeModel' | t }}</dt><dd>{{ v.make }} {{ v.model }}</dd></div>
-                    <div><dt>{{ 'vehicles.fields.year' | t }}</dt><dd>{{ v.year }}</dd></div>
-                    <div><dt>{{ 'vehicles.fields.fuelType' | t }}</dt><dd>{{ 'vehicles.fuelTypes.' + v.fuelType | t }}</dd></div>
-                    <div><dt>{{ 'vehicles.fields.tankCapacity' | t }}</dt><dd>{{ v.tankCapacityL | volume: 0 }}</dd></div>
-                    <div><dt>{{ 'vehicles.fields.expectedConsumption' | t }}</dt><dd>{{ v.expectedConsumptionL100km | num: 1 }} {{ 'common.units.l100km' | t }}</dd></div>
-                    <div><dt>{{ 'vehicles.fields.payload' | t }}</dt><dd>{{ v.payloadTonnes | num: 1 }} {{ 'common.units.tonnes' | t }}</dd></div>
-                    <div><dt>{{ 'vehicles.fields.vin' | t }}</dt><dd class="mono">{{ v.vin || '—' }}</dd></div>
-                    <div><dt>{{ 'vehicles.fields.acquisitionDate' | t }}</dt><dd>{{ v.acquisitionDate | fmtDate: 'medium' }}</dd></div>
+                    <div>
+                      <dt>{{ 'vehicles.fields.type' | t }}</dt>
+                      <dd>{{ 'vehicles.types.' + v.type | t }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'vehicles.fields.makeModel' | t }}</dt>
+                      <dd>{{ v.make }} {{ v.model }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'vehicles.fields.year' | t }}</dt>
+                      <dd>{{ v.year }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'vehicles.fields.fuelType' | t }}</dt>
+                      <dd>{{ 'vehicles.fuelTypes.' + v.fuelType | t }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'vehicles.fields.tankCapacity' | t }}</dt>
+                      <dd>{{ v.tankCapacityL | volume: 0 }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'vehicles.fields.expectedConsumption' | t }}</dt>
+                      <dd>{{ v.expectedConsumptionL100km | num: 1 }} {{ 'common.units.l100km' | t }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'vehicles.fields.payload' | t }}</dt>
+                      <dd>{{ v.payloadTonnes | num: 1 }} {{ 'common.units.tonnes' | t }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'vehicles.fields.vin' | t }}</dt>
+                      <dd class="mono">{{ v.vin || '—' }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'vehicles.fields.acquisitionDate' | t }}</dt>
+                      <dd>{{ v.acquisitionDate | fmtDate: 'medium' }}</dd>
+                    </div>
                     @if (nextService(); as service) {
                       <div class="span-full">
                         <dt>{{ 'vehicles.detail.nextService' | t }}</dt>
-                        <dd>{{ 'vehicles.detail.nextServiceValue' | t: { km: (service.nextServiceKm | distance), date: (service.nextServiceDate | fmtDate: 'medium') } }}</dd>
+                        <dd>
+                          {{ 'vehicles.detail.nextServiceValue' | t: { km: (service.nextServiceKm | distance), date: (service.nextServiceDate | fmtDate: 'medium') } }}
+                        </dd>
                       </div>
                     }
                     @if (v.notes) {
-                      <div class="span-full"><dt>{{ 'vehicles.fields.notes' | t }}</dt><dd>{{ v.notes }}</dd></div>
+                      <div class="span-full">
+                        <dt>{{ 'vehicles.fields.notes' | t }}</dt>
+                        <dd>{{ v.notes }}</dd>
+                      </div>
                     }
                   </dl>
                 </div>
               </section>
 
               <section class="card">
-                <header class="card__header"><h2 class="card__title">{{ 'vehicles.detail.statusHistory' | t }}</h2></header>
+                <header class="card__header">
+                  <h2 class="card__title">{{ 'vehicles.detail.statusHistory' | t }}</h2>
+                </header>
                 <div class="card__body">
                   @if (v.statusHistory.length) {
                     <ol class="timeline">
@@ -126,7 +170,9 @@
 
             <div class="stack">
               <section class="card">
-                <header class="card__header"><h2 class="card__title">{{ 'vehicles.detail.assignment' | t }}</h2></header>
+                <header class="card__header">
+                  <h2 class="card__title">{{ 'vehicles.detail.assignment' | t }}</h2>
+                </header>
                 <ul class="list assignment-list">
                   <li>
                     @if (driver(); as d) {
@@ -141,7 +187,9 @@
                     } @else {
                       <div class="list-row">
                         <span class="avatar"><app-icon name="user" [size]="16" /></span>
-                        <span class="list-row__main"><span class="list-row__meta">{{ 'vehicles.noAssignedDriver' | t }}</span></span>
+                        <span class="list-row__main"
+                          ><span class="list-row__meta">{{ 'vehicles.noAssignedDriver' | t }}</span></span
+                        >
                       </div>
                     }
                   </li>
@@ -159,7 +207,9 @@
                       } @else {
                         <div class="list-row">
                           <span class="avatar"><app-icon name="container" [size]="16" /></span>
-                          <span class="list-row__main"><span class="list-row__meta">{{ 'vehicles.noTrailer' | t }}</span></span>
+                          <span class="list-row__main"
+                            ><span class="list-row__meta">{{ 'vehicles.noTrailer' | t }}</span></span
+                          >
                         </div>
                       }
                     </li>
@@ -197,7 +247,9 @@
                     }
                   </ul>
                 } @else {
-                  <div class="card__body"><p class="muted text-sm">{{ 'vehicles.detail.noDocuments' | t }}</p></div>
+                  <div class="card__body">
+                    <p class="muted text-sm">{{ 'vehicles.detail.noDocuments' | t }}</p>
+                  </div>
                 }
               </section>
             </div>
@@ -223,7 +275,9 @@
                   <tbody>
                     @for (trip of trips(); track trip.id) {
                       <tr>
-                        <td class="data-table__primary"><a class="cell-link mono" [routerLink]="['/trips', trip.id]">{{ trip.reference }}</a></td>
+                        <td class="data-table__primary">
+                          <a class="cell-link mono" [routerLink]="['/trips', trip.id]">{{ trip.reference }}</a>
+                        </td>
                         <td [attr.data-label]="'common.labels.route' | t">{{ directory.routeLabel(trip) }}</td>
                         <td [attr.data-label]="'common.labels.customer' | t">{{ directory.customerName(trip.customerId) }}</td>
                         <td [attr.data-label]="'common.labels.driver' | t">{{ directory.driverName(trip.driverId) }}</td>
@@ -237,7 +291,9 @@
               </div>
             } @else {
               <app-empty-state icon="route" compact [title]="'vehicles.detail.noTrips' | t">
-                <a *appCan="'trips.manage'" class="btn btn--secondary btn--sm" routerLink="/trips/new" [queryParams]="{ vehicleId: v.id }">{{ 'vehicles.newTrip' | t }}</a>
+                <a *appCan="'trips.manage'" class="btn btn--secondary btn--sm" routerLink="/trips/new" [queryParams]="{ vehicleId: v.id }">{{
+                  'vehicles.newTrip' | t
+                }}</a>
               </app-empty-state>
             }
           </section>
@@ -271,7 +327,9 @@
                             </span>
                           }
                         </td>
-                        <td [attr.data-label]="'common.labels.location' | t">{{ entry.record.station }}<span class="cell-sub">{{ entry.record.location }}</span></td>
+                        <td [attr.data-label]="'common.labels.location' | t">
+                          {{ entry.record.station }}<span class="cell-sub">{{ entry.record.location }}</span>
+                        </td>
                         <td class="num" [attr.data-label]="'vehicles.fields.odometer' | t">{{ entry.record.odometerKm | distance }}</td>
                         <td class="num" [attr.data-label]="'common.units.litres' | t">{{ entry.record.litres | volume }}</td>
                         <td class="num" [attr.data-label]="'common.units.l100km' | t">{{ entry.analysis?.consumptionL100km | num: 1 }}</td>
@@ -316,7 +374,7 @@
                           <span class="cell-sub">{{ entry.record.description }}</span>
                         </td>
                         <td [attr.data-label]="'common.labels.type' | t">{{ 'maintenance.types.' + entry.record.type | t }}</td>
-                        <td [attr.data-label]="'common.labels.date' | t">{{ (entry.record.completedDate ?? entry.record.plannedDate) | fmtDate }}</td>
+                        <td [attr.data-label]="'common.labels.date' | t">{{ entry.record.completedDate ?? entry.record.plannedDate | fmtDate }}</td>
                         <td [attr.data-label]="'common.labels.status' | t"><app-status-badge kind="maintenance" [value]="entry.status" /></td>
                         <td class="num" [attr.data-label]="'common.labels.total' | t">{{ entry.total | amount: entry.record.currency }}</td>
                       </tr>

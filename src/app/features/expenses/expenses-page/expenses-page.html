@@ -250,7 +250,8 @@
             <thead>
               <tr>
                 <th scope="col" class="select-cell">
-                  <input *appCan="'costs.approve'"
+                  <input
+                    *appCan="'costs.approve'"
                     type="checkbox"
                     class="select-checkbox"
                     [checked]="allSelected()"
@@ -279,7 +280,9 @@
                 <th scope="col">{{ 'expenses.columns.paymentMethod' | t }}</th>
                 <th scope="col">{{ 'expenses.columns.approval' | t }}</th>
                 <th scope="col">{{ 'expenses.columns.receipt' | t }}</th>
-                <th scope="col" class="data-table__actions"><span class="visually-hidden">{{ 'common.labels.actions' | t }}</span></th>
+                <th scope="col" class="data-table__actions">
+                  <span class="visually-hidden">{{ 'common.labels.actions' | t }}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -289,7 +292,8 @@
                 <tr [class.is-selected]="pending && selected">
                   <td class="select-cell" [attr.data-label]="pending ? ('common.actions.select' | t) : null">
                     @if (pending) {
-                      <input *appCan="'costs.approve'"
+                      <input
+                        *appCan="'costs.approve'"
                         type="checkbox"
                         class="select-checkbox"
                         [checked]="selected"
@@ -338,7 +342,8 @@
                   <td class="data-table__actions">
                     <div class="row-actions">
                       @if (pending) {
-                        <button *appCan="'costs.approve'"
+                        <button
+                          *appCan="'costs.approve'"
                           type="button"
                           class="btn btn--ghost btn--icon btn--sm row-actions__approve"
                           [attr.aria-label]="'expenses.actions.approve' | t: { reference: expense.reference }"
@@ -347,7 +352,8 @@
                         >
                           <app-icon name="check" [size]="16" />
                         </button>
-                        <button *appCan="'costs.approve'"
+                        <button
+                          *appCan="'costs.approve'"
                           type="button"
                           class="btn btn--ghost btn--icon btn--sm row-actions__reject"
                           [attr.aria-label]="'expenses.actions.reject' | t: { reference: expense.reference }"
@@ -359,7 +365,12 @@
                       }
                       <ng-container *appCan="'costs.manage'">
                         <app-dropdown align="end">
-                          <button dropdownTrigger type="button" class="btn btn--ghost btn--icon btn--sm" [attr.aria-label]="('common.actions.more' | t) + ' — ' + expense.reference">
+                          <button
+                            dropdownTrigger
+                            type="button"
+                            class="btn btn--ghost btn--icon btn--sm"
+                            [attr.aria-label]="('common.actions.more' | t) + ' — ' + expense.reference"
+                          >
                             <app-icon name="ellipsis" [size]="16" />
                           </button>
                           <div dropdownMenu>

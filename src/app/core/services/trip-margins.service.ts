@@ -23,10 +23,7 @@ export class TripMargins {
   /** Trips with the given statuses whose planned departure falls in the period. */
   async load(period: DateRangeFilter, statuses: readonly TripStatus[]): Promise<TripMarginData> {
     const filters = { from: period.from, to: period.to, statuses: [...statuses] };
-    const [trips, results] = await Promise.all([
-      this.trips.list({ ...filters, withTimeline: false }),
-      this.analytics.tripProfitability(filters),
-    ]);
+    const [trips, results] = await Promise.all([this.trips.list({ ...filters, withTimeline: false }), this.analytics.tripProfitability(filters)]);
     return { trips: trips.items, results: new Map(results.map((result) => [result.tripId, result])) };
   }
 }

@@ -175,7 +175,18 @@ export class VehiclesPage {
     const t = (key: string) => this.i18n.t(key);
     downloadCsv(
       `${t('vehicles.csv.fileName')}-${this.clock.today()}`,
-      [t('vehicles.fields.fleetNumber'), t('vehicles.fields.plateNumber'), t('vehicles.fields.make'), t('vehicles.fields.model'), t('vehicles.fields.year'), t('vehicles.fields.type'), t('vehicles.fields.status'), t('vehicles.fields.assignedDriver'), t('vehicles.fields.linkedTrailer'), t('vehicles.fields.odometer')],
+      [
+        t('vehicles.fields.fleetNumber'),
+        t('vehicles.fields.plateNumber'),
+        t('vehicles.fields.make'),
+        t('vehicles.fields.model'),
+        t('vehicles.fields.year'),
+        t('vehicles.fields.type'),
+        t('vehicles.fields.status'),
+        t('vehicles.fields.assignedDriver'),
+        t('vehicles.fields.linkedTrailer'),
+        t('vehicles.fields.odometer'),
+      ],
       result.items.map((v) => [
         v.fleetNumber,
         v.plateNumber,

@@ -7,14 +7,7 @@ import { ACTIVE_CURRENCIES } from '../../../core/formatting/currency';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../core/i18n/translation.service';
-import {
-  CurrencyCode,
-  MAINTENANCE_STATUSES,
-  MAINTENANCE_TYPES,
-  MaintenanceRecord,
-  MaintenanceStatus,
-  MaintenanceType,
-} from '../../../core/models';
+import { CurrencyCode, MAINTENANCE_STATUSES, MAINTENANCE_TYPES, MaintenanceRecord, MaintenanceStatus, MaintenanceType } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
 import { FieldError } from '../../../shared/ui/field-error/field-error';
@@ -26,8 +19,7 @@ import { MaintenanceFacade, MaintenanceInput, MaintenanceResult, VehicleOnTripEr
 /** Values used to pre-fill a new work order (e.g. "schedule" from a service forecast). */
 export type MaintenancePreset = Partial<Pick<MaintenanceInput, 'vehicleId' | 'type' | 'description' | 'workshop' | 'plannedDate'>>;
 
-const optionalNumber = (value: number | string | null): number | null =>
-  value === null || value === '' || Number.isNaN(Number(value)) ? null : Number(value);
+const optionalNumber = (value: number | string | null): number | null => (value === null || value === '' || Number.isNaN(Number(value)) ? null : Number(value));
 
 /** Create / edit work order, rendered inside a drawer by the maintenance page. */
 @Component({
@@ -78,9 +70,7 @@ export class MaintenanceForm {
 
   private readonly value = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
   protected readonly status = computed(() => this.value().status ?? 'scheduled');
-  protected readonly total = computed(() =>
-    maintenanceTotalCost({ partsCost: Number(this.value().partsCost) || 0, labourCost: Number(this.value().labourCost) || 0 }),
-  );
+  protected readonly total = computed(() => maintenanceTotalCost({ partsCost: Number(this.value().partsCost) || 0, labourCost: Number(this.value().labourCost) || 0 }));
   protected readonly currency = computed<CurrencyCode>(() => this.value().currency ?? 'MZN');
   protected readonly showStarted = computed(() => this.status() === 'in_progress' || this.status() === 'completed');
   protected readonly showCompleted = computed(() => this.status() === 'completed');
@@ -175,24 +165,23 @@ export class MaintenanceForm {
     const record = this.record();
     if (record) {
       this.workOrderNumber.set(record.workOrderNumber);
-      this.form.reset(
-        {
-          vehicleId: record.vehicleId,
-          type: record.type,
-          description: record.description,
-          workshop: record.workshop,
-          odometerKm: record.odometerKm,
-          plannedDate: record.plannedDate,
-          status: record.status,
-          startedDate: record.startedDate ?? '',
-          completedDate: record.completedDate ?? '',
-          currency: record.currency,
-          partsCost: record.partsCost,
-          labourCost: record.labourCost,
-          downtimeHours: record.downtimeHours,
-          nextServiceKm: record.nextServiceKm,
-          nextServiceDate: record.nextServiceDate ?? '',
-          notes: record.notes,
+      this.form.reset({
+        vehicleId: record.vehicleId,
+        type: record.type,
+        description: record.description,
+        workshop: record.workshop,
+        odometerKm: record.odometerKm,
+        plannedDate: record.plannedDate,
+        status: record.status,
+        startedDate: record.startedDate ?? '',
+        completedDate: record.completedDate ?? '',
+        currency: record.currency,
+        partsCost: record.partsCost,
+        labourCost: record.labourCost,
+        downtimeHours: record.downtimeHours,
+        nextServiceKm: record.nextServiceKm,
+        nextServiceDate: record.nextServiceDate ?? '',
+        notes: record.notes,
       });
       return;
     }

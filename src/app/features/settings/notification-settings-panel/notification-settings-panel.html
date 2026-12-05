@@ -18,18 +18,42 @@
       <legend class="form-section__title">{{ 'settings.notifications.thresholds' | t }}</legend>
       <div class="form-grid">
         <div class="field">
-          <label class="field__label" for="ns-maint">{{ 'settings.notifications.fields.maintenanceDueDays' | t }}<span class="field__required" aria-hidden="true">*</span></label>
+          <label class="field__label" for="ns-maint"
+            >{{ 'settings.notifications.fields.maintenanceDueDays' | t }}<span class="field__required" aria-hidden="true">*</span></label
+          >
           <div class="input-group">
-            <input id="ns-maint" class="input" type="number" inputmode="numeric" min="1" max="90" step="1" formControlName="maintenanceDueDays" aria-describedby="ns-maint-hint" />
+            <input
+              id="ns-maint"
+              class="input"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="90"
+              step="1"
+              formControlName="maintenanceDueDays"
+              aria-describedby="ns-maint-hint"
+            />
             <span class="input-group__suffix">{{ 'settings.notifications.daysSuffix' | t }}</span>
           </div>
           <p class="field__hint" id="ns-maint-hint">{{ 'settings.notifications.hints.maintenanceDueDays' | t }}</p>
           <app-field-error [control]="form.controls.maintenanceDueDays" />
         </div>
         <div class="field">
-          <label class="field__label" for="ns-docs">{{ 'settings.notifications.fields.documentExpiryDays' | t }}<span class="field__required" aria-hidden="true">*</span></label>
+          <label class="field__label" for="ns-docs"
+            >{{ 'settings.notifications.fields.documentExpiryDays' | t }}<span class="field__required" aria-hidden="true">*</span></label
+          >
           <div class="input-group">
-            <input id="ns-docs" class="input" type="number" inputmode="numeric" min="1" max="180" step="1" formControlName="documentExpiryDays" aria-describedby="ns-docs-hint" />
+            <input
+              id="ns-docs"
+              class="input"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="180"
+              step="1"
+              formControlName="documentExpiryDays"
+              aria-describedby="ns-docs-hint"
+            />
             <span class="input-group__suffix">{{ 'settings.notifications.daysSuffix' | t }}</span>
           </div>
           <p class="field__hint" id="ns-docs-hint">{{ 'settings.notifications.hints.documentExpiryDays' | t }}</p>
@@ -62,9 +86,7 @@
           <label class="switch-row__label" for="ns-digest">
             {{ 'settings.notifications.fields.emailDigest' | t }}
           </label>
-          <span class="switch-row__hint" id="ns-digest-hint">
-            {{ 'settings.notifications.hints.emailDigest' | t }} {{ 'settings.notifications.digestDemo' | t }}
-          </span>
+          <span class="switch-row__hint" id="ns-digest-hint"> {{ 'settings.notifications.hints.emailDigest' | t }} {{ 'settings.notifications.digestDemo' | t }} </span>
         </span>
         <span class="switch">
           <input type="checkbox" role="switch" id="ns-digest" formControlName="emailDigest" aria-describedby="ns-digest-hint" />

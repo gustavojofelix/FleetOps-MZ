@@ -1,13 +1,13 @@
 <div class="page">
   <app-page-header [title]="'platform.errors.title' | t" [subtitle]="'platform.errors.subtitle' | t">
     <ng-container actions>
-    <button type="button" class="btn btn--secondary" [disabled]="clearing() || !query.value()?.total" (click)="clear(keepDays)">
-      {{ 'platform.errors.clearOlder' | t: { days: keepDays } }}
-    </button>
-    <button type="button" class="btn btn--danger" [disabled]="clearing() || !query.value()?.total" (click)="clear(0)">
-      <app-icon name="trash" [size]="16" />
-      {{ 'platform.errors.clearAll' | t }}
-    </button>
+      <button type="button" class="btn btn--secondary" [disabled]="clearing() || !query.value()?.total" (click)="clear(keepDays)">
+        {{ 'platform.errors.clearOlder' | t: { days: keepDays } }}
+      </button>
+      <button type="button" class="btn btn--danger" [disabled]="clearing() || !query.value()?.total" (click)="clear(0)">
+        <app-icon name="trash" [size]="16" />
+        {{ 'platform.errors.clearAll' | t }}
+      </button>
     </ng-container>
   </app-page-header>
 

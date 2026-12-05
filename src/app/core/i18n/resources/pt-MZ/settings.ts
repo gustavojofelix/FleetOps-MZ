@@ -29,7 +29,8 @@ export const settings = {
     },
     load: 'Carregar dados de demonstração',
     ownerOnly: 'Só o proprietário ou um administrador pode carregar dados de demonstração.',
-    hasData: 'Esta empresa já tem dados (viaturas, motoristas, clientes ou viagens). Os dados de demonstração só podem ser carregados numa empresa vazia, para nunca se misturarem com dados reais.',
+    hasData:
+      'Esta empresa já tem dados (viaturas, motoristas, clientes ou viagens). Os dados de demonstração só podem ser carregados numa empresa vazia, para nunca se misturarem com dados reais.',
     confirmTitle: 'Carregar dados de demonstração?',
     confirmMessage: 'A empresa vai ficar com um cenário fictício completo. Use-o para explorar a aplicação antes de registar os seus próprios dados.',
     loaded: 'Dados de demonstração carregados ({count} registos).',
@@ -141,7 +142,8 @@ export const settings = {
       timeZone: 'Usado para mostrar datas e horas de eventos.',
     },
     currencyWarningTitle: 'Alteração da moeda de relato',
-    currencyWarning: 'As transacções históricas mantêm a sua moeda original. Os relatórios e totais passam a ser convertidos para {currency} com as taxas indicativas registadas (não são taxas de mercado).',
+    currencyWarning:
+      'As transacções históricas mantêm a sua moeda original. Os relatórios e totais passam a ser convertidos para {currency} com as taxas indicativas registadas (não são taxas de mercado).',
     example: 'Exemplo: {value}',
     exampleToday: 'Hoje: {value}',
     timeZones: {
@@ -203,7 +205,8 @@ export const settings = {
     language: 'Idioma',
     companyDefaultLanguage: 'Predefinição da empresa ({language})',
     displayCurrency: 'Moeda de apresentação',
-    displayCurrencyHint: 'Os totais são calculados em {reporting} (moeda de relato) e podem ser apresentados noutra moeda através de uma conversão indicativa. As transacções continuam a mostrar a moeda original.',
+    displayCurrencyHint:
+      'Os totais são calculados em {reporting} (moeda de relato) e podem ser apresentados noutra moeda através de uma conversão indicativa. As transacções continuam a mostrar a moeda original.',
     reportingBadge: 'Moeda de relato',
     ratesTitle: 'Taxas usadas na conversão',
     ratesLabel: 'Taxas definidas pela empresa, não são taxas de mercado',

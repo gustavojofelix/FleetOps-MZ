@@ -2,13 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { createQuery } from '../../../core/data-access/query';
-import {
-  AnalyticsRepository,
-  DocumentRepository,
-  MaintenanceRepository,
-  TripRepository,
-  UserRepository,
-} from '../../../core/data-access/repositories';
+import { AnalyticsRepository, DocumentRepository, MaintenanceRepository, TripRepository, UserRepository } from '../../../core/data-access/repositories';
 import { MonthlyPoint, emptyPeriodMetrics } from '../../../core/domain/operating-metrics';
 import { CurrencyService } from '../../../core/formatting/currency.service';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
@@ -172,9 +166,7 @@ export class DashboardPage {
   protected readonly recentTrips = computed(() => recentTrips(this.panels.value()?.closed ?? [], this.today, PANEL_LIMIT));
   protected readonly maintenanceQueue = computed(() => upcomingMaintenance(this.panels.value()?.maintenance ?? [], this.today));
   protected readonly overdueCount = computed(() => this.maintenanceQueue().filter((item) => item.status === 'overdue').length);
-  protected readonly expiringDocuments = computed(() =>
-    expiringDocuments(this.panels.value()?.documents ?? [], this.today, this.settings.expiryWarningDays()),
-  );
+  protected readonly expiringDocuments = computed(() => expiringDocuments(this.panels.value()?.documents ?? [], this.today, this.settings.expiryWarningDays()));
   protected readonly limit = PANEL_LIMIT;
 
   // ------------------------------------------------------------ header
@@ -209,8 +201,7 @@ export class DashboardPage {
     const delayed = active.filter((trip) => trip.status === 'delayed').length;
     const money = (value: number) => this.format.reporting(value, { wholeUnits: true });
 
-    const marginPoints =
-      previous && current.marginRatio !== null && previous.marginRatio !== null ? (current.marginRatio - previous.marginRatio) * 100 : null;
+    const marginPoints = previous && current.marginRatio !== null && previous.marginRatio !== null ? (current.marginRatio - previous.marginRatio) * 100 : null;
 
     const items: KpiView[] = [
       {
@@ -294,9 +285,7 @@ export class DashboardPage {
         value: money(current.contributionMargin),
         icon: 'percent',
         hint:
-          current.marginRatio === null
-            ? t('dashboard.kpis.marginHintNoRevenue')
-            : t('dashboard.kpis.marginHint', { ratio: this.format.percent(current.marginRatio, 1) }),
+          current.marginRatio === null ? t('dashboard.kpis.marginHintNoRevenue') : t('dashboard.kpis.marginHint', { ratio: this.format.percent(current.marginRatio, 1) }),
         delta: marginPoints === null ? null : t('dashboard.kpis.deltaPoints', { value: this.signed(this.format.number(marginPoints, 1), marginPoints) }),
         deltaTone: this.tone(marginPoints ?? 0, true),
         link: '/profitability',

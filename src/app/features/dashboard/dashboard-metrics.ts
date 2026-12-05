@@ -193,9 +193,7 @@ export function periodMetrics(source: DashboardSource, range: DateRange): Period
 
 export function monthlyTrend(source: DashboardSource, months: readonly string[]): MonthlyPoint[] {
   const { reporting } = source;
-  const points = new Map<string, MonthlyPoint>(
-    months.map((month) => [month, { month, revenue: 0, directCosts: 0, fuelLitres: 0, fuelCost: 0, maintenanceCost: 0 }]),
-  );
+  const points = new Map<string, MonthlyPoint>(months.map((month) => [month, { month, revenue: 0, directCosts: 0, fuelLitres: 0, fuelCost: 0, maintenanceCost: 0 }]));
   for (const trip of source.trips) {
     if (!isFinishedTrip(trip)) continue;
     const point = points.get(monthKey(trip.plannedDeparture));
@@ -245,12 +243,10 @@ export function recentTrips(trips: readonly Trip[], today: IsoDate, limit = 5): 
 
 /** Trips currently committing vehicles: delayed first, then by planned arrival. */
 export function activeTrips(trips: readonly Trip[]): Trip[] {
-  return trips
-    .filter(isActiveTrip)
-    .sort((a, b) => {
-      const delayed = Number(b.status === 'delayed') - Number(a.status === 'delayed');
-      return delayed || a.plannedArrival.localeCompare(b.plannedArrival);
-    });
+  return trips.filter(isActiveTrip).sort((a, b) => {
+    const delayed = Number(b.status === 'delayed') - Number(a.status === 'delayed');
+    return delayed || a.plannedArrival.localeCompare(b.plannedArrival);
+  });
 }
 
 export interface UpcomingMaintenance {
@@ -287,14 +283,7 @@ export function expiringDocuments(documents: readonly FleetDocument[], today: Is
 
 export type AlertSeverity = 'critical' | 'warning' | 'info';
 export type AlertKind =
-  | 'trip_delayed'
-  | 'maintenance_overdue'
-  | 'documents_expired'
-  | 'documents_expiring'
-  | 'licence_expired'
-  | 'licence_expiring'
-  | 'fuel_warnings'
-  | 'expenses_pending';
+  'trip_delayed' | 'maintenance_overdue' | 'documents_expired' | 'documents_expiring' | 'licence_expired' | 'licence_expiring' | 'fuel_warnings' | 'expenses_pending';
 
 export interface DashboardAlert {
   id: string;
@@ -353,14 +342,35 @@ export function buildAlerts(source: AlertSource, context: AlertContext): Dashboa
 
   const { maintenanceOverdue: overdue, documentsExpired: expired, documentsExpiring: expiring, expensesPending: pending } = source.counts;
   if (overdue) {
-    alerts.push({ id: 'maintenance-overdue', kind: 'maintenance_overdue', severity: 'critical', params: { count: overdue }, link: '/maintenance', queryParams: { status: 'overdue' } });
+    alerts.push({
+      id: 'maintenance-overdue',
+      kind: 'maintenance_overdue',
+      severity: 'critical',
+      params: { count: overdue },
+      link: '/maintenance',
+      queryParams: { status: 'overdue' },
+    });
   }
 
   if (expired) {
-    alerts.push({ id: 'documents-expired', kind: 'documents_expired', severity: 'critical', params: { count: expired }, link: '/documents', queryParams: { status: 'expired' } });
+    alerts.push({
+      id: 'documents-expired',
+      kind: 'documents_expired',
+      severity: 'critical',
+      params: { count: expired },
+      link: '/documents',
+      queryParams: { status: 'expired' },
+    });
   }
   if (expiring) {
-    alerts.push({ id: 'documents-expiring', kind: 'documents_expiring', severity: 'warning', params: { count: expiring }, link: '/documents', queryParams: { status: 'expiring' } });
+    alerts.push({
+      id: 'documents-expiring',
+      kind: 'documents_expiring',
+      severity: 'warning',
+      params: { count: expiring },
+      link: '/documents',
+      queryParams: { status: 'expiring' },
+    });
   }
 
   for (const driver of source.drivers) {
@@ -378,11 +388,25 @@ export function buildAlerts(source: AlertSource, context: AlertContext): Dashboa
   }
 
   if (context.fuelWarnings) {
-    alerts.push({ id: 'fuel-warnings', kind: 'fuel_warnings', severity: 'warning', params: { count: context.fuelWarnings }, link: '/fuel', queryParams: { warnings: '1' } });
+    alerts.push({
+      id: 'fuel-warnings',
+      kind: 'fuel_warnings',
+      severity: 'warning',
+      params: { count: context.fuelWarnings },
+      link: '/fuel',
+      queryParams: { warnings: '1' },
+    });
   }
 
   if (pending) {
-    alerts.push({ id: 'expenses-pending', kind: 'expenses_pending', severity: 'info', params: { count: pending }, link: '/expenses', queryParams: { approval: 'pending' } });
+    alerts.push({
+      id: 'expenses-pending',
+      kind: 'expenses_pending',
+      severity: 'info',
+      params: { count: pending },
+      link: '/expenses',
+      queryParams: { approval: 'pending' },
+    });
   }
 
   // Stable sort keeps the insertion order inside each severity.

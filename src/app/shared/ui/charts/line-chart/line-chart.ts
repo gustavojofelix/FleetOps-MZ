@@ -54,9 +54,7 @@ export class LineChart {
       const points = series.values.map((value, i) => `${this.x(i).toFixed(1)},${this.y(value).toFixed(1)}`);
       const line = points.length ? `M${points.join('L')}` : '';
       const baseline = this.y(Math.max(this.domain().min, 0)).toFixed(1);
-      const area = points.length
-        ? `${line}L${this.x(series.values.length - 1).toFixed(1)},${baseline}L${this.x(0).toFixed(1)},${baseline}Z`
-        : '';
+      const area = points.length ? `${line}L${this.x(series.values.length - 1).toFixed(1)},${baseline}L${this.x(0).toFixed(1)},${baseline}Z` : '';
       return { key: series.key, label: series.label, color: seriesColor(series, index), line, area };
     }),
   );

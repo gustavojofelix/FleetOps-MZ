@@ -35,14 +35,7 @@
         <label class="field__label" for="trip-note-location">
           {{ 'trips.noteDialog.location' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span>
         </label>
-        <input
-          id="trip-note-location"
-          class="input"
-          maxlength="80"
-          [value]="location()"
-          [disabled]="saving()"
-          (input)="location.set($any($event.target).value)"
-        />
+        <input id="trip-note-location" class="input" maxlength="80" [value]="location()" [disabled]="saving()" (input)="location.set($any($event.target).value)" />
       </div>
     </div>
   }

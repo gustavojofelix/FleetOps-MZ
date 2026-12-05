@@ -275,7 +275,9 @@
                 <th scope="col" class="num">{{ 'fuel.columns.consumption' | t }}</th>
                 <th scope="col">{{ 'fuel.columns.review' | t }}</th>
                 <th scope="col">{{ 'fuel.columns.receipt' | t }}</th>
-                <th scope="col" class="data-table__actions"><span class="visually-hidden">{{ 'common.labels.actions' | t }}</span></th>
+                <th scope="col" class="data-table__actions">
+                  <span class="visually-hidden">{{ 'common.labels.actions' | t }}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -363,7 +365,12 @@
                   <td class="data-table__actions">
                     <ng-container *appCan="'costs.manage'">
                       <app-dropdown align="end">
-                        <button dropdownTrigger type="button" class="btn btn--ghost btn--icon btn--sm" [attr.aria-label]="('common.actions.more' | t) + ' — ' + record.reference">
+                        <button
+                          dropdownTrigger
+                          type="button"
+                          class="btn btn--ghost btn--icon btn--sm"
+                          [attr.aria-label]="('common.actions.more' | t) + ' — ' + record.reference"
+                        >
                           <app-icon name="ellipsis" [size]="16" />
                         </button>
                         <div dropdownMenu>

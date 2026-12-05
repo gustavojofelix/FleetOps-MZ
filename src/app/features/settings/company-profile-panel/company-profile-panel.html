@@ -20,7 +20,8 @@
           }
         </div>
         <div class="logo-row__controls">
-          <label *appCan="'settings.manage'"
+          <label
+            *appCan="'settings.manage'"
             class="dropzone"
             [class.dropzone--active]="dragging()"
             (dragover)="onDragOver($event)"
@@ -63,7 +64,15 @@
         </div>
         <div class="field">
           <label class="field__label" for="co-nuit">{{ 'settings.company.fields.taxId' | t }}<span class="field__required" aria-hidden="true">*</span></label>
-          <input id="co-nuit" class="input mono" formControlName="taxId" inputmode="numeric" autocomplete="off" placeholder="400 812 337" aria-describedby="co-nuit-hint" />
+          <input
+            id="co-nuit"
+            class="input mono"
+            formControlName="taxId"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="400 812 337"
+            aria-describedby="co-nuit-hint"
+          />
           <p class="field__hint" id="co-nuit-hint">{{ 'settings.company.hints.taxId' | t }}</p>
           <app-field-error [control]="form.controls.taxId" />
         </div>

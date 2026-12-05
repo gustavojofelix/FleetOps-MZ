@@ -41,7 +41,9 @@
               <th scope="col" class="num">{{ 'platform.companies.columns.members' | t }}</th>
               <th scope="col">{{ 'platform.companies.columns.validUntil' | t }}</th>
               <th scope="col">{{ 'platform.companies.columns.lastPayment' | t }}</th>
-              <th scope="col" class="data-table__actions"><span class="visually-hidden">{{ 'common.labels.actions' | t }}</span></th>
+              <th scope="col" class="data-table__actions">
+                <span class="visually-hidden">{{ 'common.labels.actions' | t }}</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -57,7 +59,10 @@
                 </td>
                 <td [attr.data-label]="'platform.companies.columns.plan' | t">{{ organization.planName ?? '—' }}</td>
                 <td class="num" [attr.data-label]="'platform.companies.columns.vehicles' | t">
-                  {{ organization.vehiclesUsed }}@if (organization.vehicleLimit) { / {{ organization.vehicleLimit }} }
+                  {{ organization.vehiclesUsed }}
+                  @if (organization.vehicleLimit) {
+                    / {{ organization.vehicleLimit }}
+                  }
                 </td>
                 <td class="num" [attr.data-label]="'platform.companies.columns.members' | t">{{ organization.members }}</td>
                 <td [attr.data-label]="'platform.companies.columns.validUntil' | t">

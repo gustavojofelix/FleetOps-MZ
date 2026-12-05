@@ -31,9 +31,7 @@
 
         @if (needsReason()) {
           <div class="field">
-            <label class="field__label" for="trip-delay-reason">
-              {{ 'trips.fields.delayReason' | t }}<span class="field__required" aria-hidden="true">*</span>
-            </label>
+            <label class="field__label" for="trip-delay-reason"> {{ 'trips.fields.delayReason' | t }}<span class="field__required" aria-hidden="true">*</span> </label>
             <textarea
               id="trip-delay-reason"
               class="textarea"

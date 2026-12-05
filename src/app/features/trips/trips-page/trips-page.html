@@ -110,12 +110,7 @@
                   <th scope="col">{{ 'trips.columns.customer' | t }}</th>
                   <th scope="col">{{ 'trips.columns.assignment' | t }}</th>
                   <th scope="col" [attr.aria-sort]="list.ariaSort('plannedDeparture')">
-                    <button
-                      type="button"
-                      class="sort-button"
-                      [attr.data-active]="list.isSorted('plannedDeparture')"
-                      (click)="list.toggleSort('plannedDeparture')"
-                    >
+                    <button type="button" class="sort-button" [attr.data-active]="list.isSorted('plannedDeparture')" (click)="list.toggleSort('plannedDeparture')">
                       {{ 'trips.columns.departure' | t }}
                       <app-icon [name]="list.sortIcon('plannedDeparture')" [size]="14" />
                     </button>
@@ -127,18 +122,15 @@
                     </button>
                   </th>
                   <th scope="col" class="num" [attr.aria-sort]="list.ariaSort('revenue.amount')">
-                    <button
-                      type="button"
-                      class="sort-button"
-                      [attr.data-active]="list.isSorted('revenue.amount')"
-                      (click)="list.toggleSort('revenue.amount')"
-                    >
+                    <button type="button" class="sort-button" [attr.data-active]="list.isSorted('revenue.amount')" (click)="list.toggleSort('revenue.amount')">
                       {{ 'trips.columns.revenue' | t }}
                       <app-icon [name]="list.sortIcon('revenue.amount')" [size]="14" />
                     </button>
                   </th>
                   <th scope="col" class="num">{{ 'trips.columns.margin' | t }}</th>
-                  <th scope="col" class="data-table__actions"><span class="visually-hidden">{{ 'common.labels.actions' | t }}</span></th>
+                  <th scope="col" class="data-table__actions">
+                    <span class="visually-hidden">{{ 'common.labels.actions' | t }}</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>

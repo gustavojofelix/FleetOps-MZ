@@ -103,6 +103,15 @@ describe('simulated currency conversion', () => {
   });
 
   it('sums mixed currencies into a target currency', () => {
-    expect(sumInCurrency([{ amount: 1, currency: 'USD' }, { amount: 10, currency: 'ZAR' }, { amount: 100, currency: 'MZN' }], 'MZN')).toBe(199.4);
+    expect(
+      sumInCurrency(
+        [
+          { amount: 1, currency: 'USD' },
+          { amount: 10, currency: 'ZAR' },
+          { amount: 100, currency: 'MZN' },
+        ],
+        'MZN',
+      ),
+    ).toBe(199.4);
   });
 });

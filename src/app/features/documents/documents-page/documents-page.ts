@@ -6,15 +6,7 @@ import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
 import { FormatService } from '../../../core/formatting/format.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../core/i18n/translation.service';
-import {
-  DOCUMENT_STATUSES,
-  DOCUMENT_TYPES,
-  DocumentStatus,
-  DocumentType,
-  ENTITY_TYPES,
-  EntityType,
-  FleetDocument,
-} from '../../../core/models';
+import { DOCUMENT_STATUSES, DOCUMENT_TYPES, DocumentStatus, DocumentType, ENTITY_TYPES, EntityType, FleetDocument } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
 import { CompanySettingsService } from '../../../core/state/company-settings.service';
@@ -137,9 +129,7 @@ export class DocumentsPage {
     },
   );
 
-  protected readonly rows = computed(() =>
-    (this.query.value()?.items ?? []).map((document) => ({ document, status: this.facade.statusOf(document) })),
-  );
+  protected readonly rows = computed(() => (this.query.value()?.items ?? []).map((document) => ({ document, status: this.facade.statusOf(document) })));
 
   /** Summary counts follow the type / entity filters (not the status itself). */
   protected readonly summary = computed<SummaryItem[]>(() => {
@@ -154,9 +144,7 @@ export class DocumentsPage {
     return SUMMARY_ORDER.map(({ status, icon }) => ({ status, icon, count: counts.get(status) ?? 0, hint: hints[status] }));
   });
 
-  protected readonly hasFilters = computed(
-    () => !!this.statusFilter() || !!this.typeFilter() || !!this.entityTypeFilter() || this.list.hasSearch(),
-  );
+  protected readonly hasFilters = computed(() => !!this.statusFilter() || !!this.typeFilter() || !!this.entityTypeFilter() || this.list.hasSearch());
 
   constructor() {
     // `?q=` seeds the search box (e.g. from global search) whenever it changes.

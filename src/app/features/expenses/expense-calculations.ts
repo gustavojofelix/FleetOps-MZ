@@ -36,7 +36,16 @@ export function summariseExpenses(expenses: readonly Expense[], reporting: Curre
   const byApproval = Object.fromEntries(
     APPROVAL_STATUSES.map((status) => {
       const list = expenses.filter((expense) => expense.approvalStatus === status);
-      return [status, { total: sumInCurrency(list.map((e) => e.amount), reporting), count: list.length }];
+      return [
+        status,
+        {
+          total: sumInCurrency(
+            list.map((e) => e.amount),
+            reporting,
+          ),
+          count: list.length,
+        },
+      ];
     }),
   ) as Record<ApprovalStatus, ApprovalTotal>;
 

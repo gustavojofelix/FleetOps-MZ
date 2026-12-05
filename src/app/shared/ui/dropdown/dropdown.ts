@@ -1,13 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  Directive,
-  ElementRef,
-  afterNextRender,
-  inject,
-  input,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, Directive, ElementRef, afterNextRender, inject, input, signal } from '@angular/core';
 
 let nextId = 0;
 
@@ -110,9 +101,7 @@ export class Dropdown {
   }
 
   private items(): HTMLElement[] {
-    return Array.from(
-      this.host.nativeElement.querySelectorAll<HTMLElement>('.dropdown__menu .menu__item:not(:disabled)'),
-    );
+    return Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('.dropdown__menu .menu__item:not(:disabled)'));
   }
 }
 

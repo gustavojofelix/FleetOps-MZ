@@ -155,14 +155,24 @@ describe('SupabaseCollection', () => {
 
   it('writes snake_case columns, splits Money and sets the organization on insert', async () => {
     const { repo, calls } = setup(SupabaseCustomerRepository, { data: customerRow });
-    await repo.create({ name: 'Mina Norte', creditLimit: { amount: 10, currency: 'ZAR' }, paymentTermsDays: 15 } as unknown as Omit<Customer, 'id' | 'organizationId' | 'createdAt' | 'updatedAt'>);
+    await repo.create({ name: 'Mina Norte', creditLimit: { amount: 10, currency: 'ZAR' }, paymentTermsDays: 15 } as unknown as Omit<
+      Customer,
+      'id' | 'organizationId' | 'createdAt' | 'updatedAt'
+    >);
     const insert = calls.find(([m]) => m === 'insert')?.[1];
     expect(insert).toEqual({ name: 'Mina Norte', credit_limit_amount: 10, credit_limit_currency: 'ZAR', payment_terms_days: 15, organization_id: 'org-1' });
   });
 
   it('never writes system fields or embedded history, and stores empty optional values as null', async () => {
     const { repo, calls } = setup(SupabaseVehicleRepository, { data: { id: 'x', vehicle_status_changes: [] } });
-    await repo.update('x', { id: 'hack', organizationId: 'other', statusHistory: [], acquisitionDate: '', assignedDriverId: null, notes: 'ok' } as unknown as Partial<Vehicle>);
+    await repo.update('x', {
+      id: 'hack',
+      organizationId: 'other',
+      statusHistory: [],
+      acquisitionDate: '',
+      assignedDriverId: null,
+      notes: 'ok',
+    } as unknown as Partial<Vehicle>);
     expect(calls.find(([m]) => m === 'update')?.[1]).toEqual({ acquisition_date: null, assigned_driver_id: null, notes: 'ok' });
   });
 
@@ -192,7 +202,8 @@ describe('SupabaseCollection', () => {
       ],
       count: 1,
     });
-    const [trip] = (await repo.list({ statuses: ['in_transit', 'delayed'], from: '2026-11-01', to: '2026-11-30', sort: { field: 'revenue.amount', direction: 'desc' } })).items;
+    const [trip] = (await repo.list({ statuses: ['in_transit', 'delayed'], from: '2026-11-01', to: '2026-11-30', sort: { field: 'revenue.amount', direction: 'desc' } }))
+      .items;
     expect(trip.timeline).toEqual([{ id: 'e1', timestamp: '2026-11-11T08:00:00+00:00', type: 'created', status: 'planned', location: 'Beira', note: 'n' }]);
     expect(trip.revenue).toEqual({ amount: 900, currency: 'USD' });
     expect(calls).toContainEqual(['in', 'status', ['in_transit', 'delayed']]);

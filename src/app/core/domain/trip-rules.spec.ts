@@ -40,7 +40,16 @@ describe('trip assignment rules', () => {
   });
 
   it('detects overlapping trips for the same vehicle', () => {
-    const other = { id: 'x', reference: 'VG-9', vehicleId: 'v1', driverId: 'd9', trailerId: null, status: 'planned', plannedDeparture: '2026-10-25T10:00:00+02:00', plannedArrival: '2026-10-26T10:00:00+02:00' } as Trip;
+    const other = {
+      id: 'x',
+      reference: 'VG-9',
+      vehicleId: 'v1',
+      driverId: 'd9',
+      trailerId: null,
+      status: 'planned',
+      plannedDeparture: '2026-10-25T10:00:00+02:00',
+      plannedArrival: '2026-10-26T10:00:00+02:00',
+    } as Trip;
     expect(codes({ ...base, trips: [other] })).toContain('vehicle_busy');
     expect(codes({ ...base, tripId: 'x', trips: [other] })).not.toContain('vehicle_busy');
   });

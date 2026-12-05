@@ -1,13 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { createQuery } from '../../../core/data-access/query';
-import {
-  AnalyticsRepository,
-  DocumentRepository,
-  ExpenseRepository,
-  FuelRepository,
-  TripRepository,
-} from '../../../core/data-access/repositories';
+import { AnalyticsRepository, DocumentRepository, ExpenseRepository, FuelRepository, TripRepository } from '../../../core/data-access/repositories';
 import { COST_BUCKETS } from '../../../core/domain/profitability';
 import { allowedTransitions, delayHours } from '../../../core/domain/trip-rules';
 import { CurrencyService } from '../../../core/formatting/currency.service';

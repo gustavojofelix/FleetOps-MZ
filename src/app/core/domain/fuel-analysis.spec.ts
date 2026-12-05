@@ -29,10 +29,7 @@ function record(id: string, timestamp: string, odometerKm: number, litres: numbe
 
 describe('fuel analysis', () => {
   it('computes consumption between consecutive fills without warnings', () => {
-    const result = analyseFuelRecords(
-      [record('a', '2026-10-01T08:00:00+02:00', 10_000, 300), record('b', '2026-10-03T08:00:00+02:00', 10_500, 200)],
-      [vehicle],
-    );
+    const result = analyseFuelRecords([record('a', '2026-10-01T08:00:00+02:00', 10_000, 300), record('b', '2026-10-03T08:00:00+02:00', 10_500, 200)], [vehicle]);
     expect(result.get('a')?.consumptionL100km).toBeNull();
     expect(result.get('b')?.consumptionL100km).toBe(40);
     expect(result.get('b')?.warnings).toEqual([]);
@@ -40,11 +37,7 @@ describe('fuel analysis', () => {
 
   it('flags odometer regression, overfill and high consumption for review', () => {
     const result = analyseFuelRecords(
-      [
-        record('a', '2026-10-01T08:00:00+02:00', 10_000, 300),
-        record('b', '2026-10-02T08:00:00+02:00', 9_000, 100),
-        record('c', '2026-10-03T08:00:00+02:00', 9_500, 600),
-      ],
+      [record('a', '2026-10-01T08:00:00+02:00', 10_000, 300), record('b', '2026-10-02T08:00:00+02:00', 9_000, 100), record('c', '2026-10-03T08:00:00+02:00', 9_500, 600)],
       [vehicle],
     );
     expect(result.get('b')?.warnings.map((w) => w.code)).toEqual(['odometer_regression']);

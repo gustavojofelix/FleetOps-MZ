@@ -1,10 +1,5 @@
 @let pending = confirm.pending();
-<app-modal
-  [open]="!!pending"
-  [title]="pending?.title ?? ''"
-  size="sm"
-  (closed)="confirm.settle(false)"
->
+<app-modal [open]="!!pending" [title]="pending?.title ?? ''" size="sm" (closed)="confirm.settle(false)">
   <p class="muted">{{ pending?.message }}</p>
   <ng-container modal-footer>
     <button type="button" class="btn btn--secondary" (click)="confirm.settle(false)">

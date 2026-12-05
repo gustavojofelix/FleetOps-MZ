@@ -136,19 +136,12 @@ export function calculateTripProfitability(trip: Trip, inputs: ProfitabilityInpu
  * Maintenance cost per kilometre for each vehicle: completed work-order costs divided by the
  * kilometres driven on its trips in the same dataset. Vehicles without distance get 0.
  */
-export function maintenanceCostPerKm(
-  maintenance: readonly MaintenanceRecord[],
-  trips: readonly Trip[],
-  reporting: CurrencyCode,
-): Map<string, number> {
+export function maintenanceCostPerKm(maintenance: readonly MaintenanceRecord[], trips: readonly Trip[], reporting: CurrencyCode): Map<string, number> {
   const costByVehicle = new Map<string, number>();
   for (const record of maintenance) {
     if (record.status !== 'completed') continue;
-    const cost = convertMoney(
-      { amount: maintenanceTotalCost(record), currency: record.currency },
-      reporting,
-      record.completedDate ?? record.plannedDate,
-    ).converted.amount;
+    const cost = convertMoney({ amount: maintenanceTotalCost(record), currency: record.currency }, reporting, record.completedDate ?? record.plannedDate).converted
+      .amount;
     costByVehicle.set(record.vehicleId, (costByVehicle.get(record.vehicleId) ?? 0) + cost);
   }
   const kmByVehicle = new Map<string, number>();
@@ -178,9 +171,7 @@ export interface ProfitabilityAggregate {
 }
 
 /** Groups trip results (e.g. by customer, vehicle or route) and recomputes ratios from totals. */
-export function aggregateProfitability(
-  rows: readonly { key: string; result: TripProfitability }[],
-): ProfitabilityAggregate[] {
+export function aggregateProfitability(rows: readonly { key: string; result: TripProfitability }[]): ProfitabilityAggregate[] {
   const groups = new Map<string, ProfitabilityAggregate>();
   for (const { key, result } of rows) {
     const group = groups.get(key) ?? {

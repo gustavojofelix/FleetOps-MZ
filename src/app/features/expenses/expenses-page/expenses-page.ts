@@ -7,15 +7,7 @@ import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
 import { FormatService } from '../../../core/formatting/format.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../core/i18n/translation.service';
-import {
-  APPROVAL_STATUSES,
-  ApprovalStatus,
-  CURRENCY_CODES,
-  CurrencyCode,
-  EXPENSE_CATEGORIES,
-  Expense,
-  ExpenseCategory,
-} from '../../../core/models';
+import { APPROVAL_STATUSES, ApprovalStatus, CURRENCY_CODES, CurrencyCode, EXPENSE_CATEGORIES, Expense, ExpenseCategory } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { TripLookup } from '../../../core/services/trip-lookup.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
@@ -112,9 +104,7 @@ export class ExpensesPage {
   protected readonly vehicleFilter = linkedSignal<string | null>(() => this.vehicleId() || null);
   protected readonly tripFilter = linkedSignal<string | null>(() => this.tripId() || null);
   /** A trip context shows the whole trip, whatever its dates. */
-  protected readonly period = linkedSignal<PeriodSelection>(() =>
-    resolvePeriod(this.tripId() ? 'allTime' : 'last90Days', this.clock.today()),
-  );
+  protected readonly period = linkedSignal<PeriodSelection>(() => resolvePeriod(this.tripId() ? 'allTime' : 'last90Days', this.clock.today()));
 
   protected readonly selection = signal<ReadonlySet<string>>(new Set());
   protected readonly busy = signal(false);
@@ -128,13 +118,7 @@ export class ExpensesPage {
   );
 
   protected readonly hasFilters = computed(
-    () =>
-      !!this.categoryFilter() ||
-      !!this.approvalFilter() ||
-      !!this.currencyFilter() ||
-      !!this.vehicleFilter() ||
-      !!this.tripFilter() ||
-      this.list.hasSearch(),
+    () => !!this.categoryFilter() || !!this.approvalFilter() || !!this.currencyFilter() || !!this.vehicleFilter() || !!this.tripFilter() || this.list.hasSearch(),
   );
 
   protected readonly contextTrip = computed(() => this.directory.trip(this.tripFilter()));
@@ -189,9 +173,7 @@ export class ExpensesPage {
   protected readonly formatDonutValue = (value: number): string => this.format.reporting(value, { wholeUnits: true });
   protected readonly formatPercent = (ratio: number): string => this.format.percent(ratio, 0);
 
-  protected readonly vehicleOptions = computed(() =>
-    [...this.directory.vehicles()].sort((a, b) => a.plateNumber.localeCompare(b.plateNumber)),
-  );
+  protected readonly vehicleOptions = computed(() => [...this.directory.vehicles()].sort((a, b) => a.plateNumber.localeCompare(b.plateNumber)));
 
   /** Pending rows on the current page, and the ones currently ticked. */
   protected readonly pendingOnPage = computed(() =>
@@ -326,9 +308,7 @@ export class ExpensesPage {
 
   protected onSaved(result: ExpenseSaveResult): void {
     this.formOpen.set(false);
-    this.toast.success(
-      this.i18n.t(result.created ? 'expenses.toasts.created' : 'expenses.toasts.updated', { reference: result.expense.reference }),
-    );
+    this.toast.success(this.i18n.t(result.created ? 'expenses.toasts.created' : 'expenses.toasts.updated', { reference: result.expense.reference }));
   }
 
   protected async remove(expense: Expense): Promise<void> {

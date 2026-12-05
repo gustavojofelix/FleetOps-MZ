@@ -23,27 +23,34 @@
 
 <dl class="dc__facts">
   <div>
-    <dt><app-icon name="truck" [size]="13" /><span class="visually-hidden">{{ 'common.labels.vehicle' | t }}</span></dt>
+    <dt>
+      <app-icon name="truck" [size]="13" /><span class="visually-hidden">{{ 'common.labels.vehicle' | t }}</span>
+    </dt>
     <dd>
       <span class="mono">{{ vehicle()?.plateNumber ?? '—' }}</span>
       <span class="subtle"> · {{ driver() ? directory.driverName(t.driverId) : ('dispatch.card.noDriver' | t) }}</span>
     </dd>
   </div>
   <div>
-    <dt><app-icon name="calendar-clock" [size]="13" /><span class="visually-hidden">{{ 'dispatch.card.departure' | t }}</span></dt>
+    <dt>
+      <app-icon name="calendar-clock" [size]="13" /><span class="visually-hidden">{{ 'dispatch.card.departure' | t }}</span>
+    </dt>
     <dd>
-      <span>{{ (t.actualDeparture ?? t.plannedDeparture) | fmtDate: 'datetime' }}</span>
+      <span>{{ t.actualDeparture ?? t.plannedDeparture | fmtDate: 'datetime' }}</span>
       <span class="subtle" aria-hidden="true"> → </span>
       <span class="visually-hidden">{{ 'dispatch.card.eta' | t }}</span>
-      <span>{{ (t.actualArrival ?? t.plannedArrival) | fmtDate: 'datetime' }}</span>
+      <span>{{ t.actualArrival ?? t.plannedArrival | fmtDate: 'datetime' }}</span>
     </dd>
   </div>
   <div>
-    <dt><app-icon name="package" [size]="13" /><span class="visually-hidden">{{ 'dispatch.card.cargo' | t }}</span></dt>
+    <dt>
+      <app-icon name="package" [size]="13" /><span class="visually-hidden">{{ 'dispatch.card.cargo' | t }}</span>
+    </dt>
     <dd>
       {{ 'trips.cargoTypes.' + t.cargo.type | t }}
       @if (t.cargo.containerRef) {
-        <span class="subtle"> · </span><span class="visually-hidden">{{ 'dispatch.card.container' | t }}</span><span class="mono">{{ t.cargo.containerRef }}</span>
+        <span class="subtle"> · </span><span class="visually-hidden">{{ 'dispatch.card.container' | t }}</span
+        ><span class="mono">{{ t.cargo.containerRef }}</span>
       }
     </dd>
   </div>
@@ -72,24 +79,13 @@
     <span class="dc__moving" role="status">{{ 'dispatch.card.moving' | t }}</span>
   } @else if (movable() && transitions().length) {
     <app-dropdown align="end" class="dc__menu" [direction]="menuUp() ? 'up' : 'down'">
-      <button
-        dropdownTrigger
-        type="button"
-        class="btn btn--ghost btn--sm"
-        [attr.aria-label]="'dispatch.card.moveToLabel' | t: { reference: t.reference }"
-      >
+      <button dropdownTrigger type="button" class="btn btn--ghost btn--sm" [attr.aria-label]="'dispatch.card.moveToLabel' | t: { reference: t.reference }">
         {{ 'dispatch.card.moveTo' | t }}
         <app-icon name="chevron-down" [size]="14" />
       </button>
       <div dropdownMenu>
         @for (status of transitions(); track status) {
-          <button
-            type="button"
-            class="menu__item"
-            role="menuitem"
-            [class.menu__item--danger]="status === 'cancelled'"
-            (click)="moveRequested.emit(status)"
-          >
+          <button type="button" class="menu__item" role="menuitem" [class.menu__item--danger]="status === 'cancelled'" (click)="moveRequested.emit(status)">
             <app-icon [name]="transitionIcon(status)" [size]="16" />
             {{ 'trips.status.' + status | t }}
           </button>

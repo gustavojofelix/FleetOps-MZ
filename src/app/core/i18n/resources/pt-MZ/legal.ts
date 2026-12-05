@@ -64,8 +64,7 @@ export const legal = {
   },
   privacy: {
     title: 'Política de privacidade',
-    intro:
-      'Esta política explica que dados pessoais são tratados no FleetOps MZ, para quê e com que garantias. O serviço é disponibilizado por {operator}.',
+    intro: 'Esta política explica que dados pessoais são tratados no FleetOps MZ, para quê e com que garantias. O serviço é disponibilizado por {operator}.',
     sections: {
       roles: {
         title: '1. Quem é responsável pelos dados',

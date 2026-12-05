@@ -18,4 +18,3 @@ export abstract class FileStorage {
   /** Removes every file of the record (when the record is deleted). */
   abstract removeAll(kind: FileKind, recordId: string): Promise<void>;
 }
-

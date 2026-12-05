@@ -55,9 +55,7 @@ export class VehicleStatusDialog {
     try {
       const status = this.selected();
       await this.facade.changeStatus(vehicle.id, status, this.reason().trim());
-      this.toast.success(
-        this.i18n.t('vehicles.toasts.statusChanged', { plate: vehicle.plateNumber, status: this.i18n.t('vehicles.status.' + status) }),
-      );
+      this.toast.success(this.i18n.t('vehicles.toasts.statusChanged', { plate: vehicle.plateNumber, status: this.i18n.t('vehicles.status.' + status) }));
       this.closed.emit();
     } catch (error) {
       this.toast.error(this.i18n.t(subscriptionErrorKey(error) ?? 'common.toasts.error'));

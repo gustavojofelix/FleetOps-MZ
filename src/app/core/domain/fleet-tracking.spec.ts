@@ -53,7 +53,13 @@ describe('fleet tracking', () => {
   });
 
   it('tracks trips anywhere there are known places, and sets apart what cannot be placed', () => {
-    const southern = trip({ id: 's', driverId: 'd2', routeId: 'jnb', origin: { city: 'Maputo', country: 'MZ', site: '' }, destination: { city: 'Johannesburg', country: 'ZA', site: '' } });
+    const southern = trip({
+      id: 's',
+      driverId: 'd2',
+      routeId: 'jnb',
+      origin: { city: 'Maputo', country: 'MZ', site: '' },
+      destination: { city: 'Johannesburg', country: 'ZA', site: '' },
+    });
     const lost = trip({ id: 'l', driverId: 'd3', routeId: null, destination: { city: 'Somewhere', country: 'MZ', site: '' } });
     const waypointsOf = (routeId: string | null) => (routeId === 'jnb' ? ['Maputo', 'Ressano Garcia', 'Nelspruit', 'Joanesburgo'] : undefined);
 

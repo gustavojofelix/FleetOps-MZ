@@ -58,7 +58,9 @@ export class UserInviteForm {
   }
 
   private uniqueEmail(control: AbstractControl): ValidationErrors | null {
-    const value = String(control.value ?? '').trim().toLowerCase();
+    const value = String(control.value ?? '')
+      .trim()
+      .toLowerCase();
     if (!value) return null;
     const clash = this.directory.users().some((u) => u.email.toLowerCase() === value);
     return clash ? { unique: 'users.validation.emailTaken' } : null;

@@ -15,11 +15,11 @@ export const PLACES: Readonly<Record<string, LatLng>> = {
   Moamba: [-25.5972, 32.2431],
   'Ressano Garcia': [-25.4428, 31.9953],
   Marracuene: [-25.7389, 32.6742],
-  'Manhiça': [-25.4022, 32.8072],
+  Manhiça: [-25.4022, 32.8072],
   // Gaza
   Macia: [-25.0269, 33.0989],
   'Xai-Xai': [-25.0519, 33.6442],
-  'Chókwè': [-24.5333, 32.9833],
+  Chókwè: [-24.5333, 32.9833],
   Chibuto: [-24.6867, 33.5306],
   // Inhambane
   Quissico: [-24.7256, 34.7661],
@@ -30,7 +30,7 @@ export const PLACES: Readonly<Record<string, LatLng>> = {
   Vilankulo: [-22.0, 35.3167],
   Save: [-21.1333, 34.5667],
   // Sofala
-  'Muxúngue': [-20.3833, 33.9333],
+  Muxúngue: [-20.3833, 33.9333],
   Beira: [-19.8436, 34.8389],
   Dondo: [-19.6094, 34.7431],
   Nhamatanda: [-19.2667, 34.2167],
@@ -47,16 +47,16 @@ export const PLACES: Readonly<Record<string, LatLng>> = {
   Changara: [-16.8333, 33.2667],
   Tete: [-16.1564, 33.5867],
   Moatize: [-16.1167, 33.7333],
-  'Zóbuè': [-15.6, 34.42],
+  Zóbuè: [-15.6, 34.42],
   Songo: [-15.6167, 32.7667],
-  'Ulónguè': [-14.7167, 34.3667],
+  Ulónguè: [-14.7167, 34.3667],
   Cassacatiza: [-14.3, 32.33],
   // Zambézia
   Quelimane: [-17.8786, 36.8883],
   Nicoadala: [-17.6078, 36.8197],
   Mocuba: [-16.8392, 36.9856],
   Milange: [-16.0972, 35.7722],
-  'Gurué': [-15.4625, 36.9869],
+  Gurué: [-15.4625, 36.9869],
   'Alto Molócuè': [-15.6328, 37.6892],
   // Nampula
   Nampula: [-15.1165, 39.2666],
@@ -76,7 +76,7 @@ export const PLACES: Readonly<Record<string, LatLng>> = {
   Komatipoort: [-25.4333, 31.95],
   Nelspruit: [-25.4753, 30.9694],
   eMalahleni: [-25.8713, 29.2332],
-  'Pretória': [-25.7479, 28.2293],
+  Pretória: [-25.7479, 28.2293],
   Joanesburgo: [-26.2041, 28.0473],
   Durban: [-29.8587, 31.0218],
   Mbabane: [-26.3054, 31.1367],
@@ -133,12 +133,7 @@ const ALIASES: Readonly<Record<string, string>> = {
 };
 
 function normalise(name: string): string {
-  return name
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .toLowerCase();
+  return name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
 const BY_NORMALISED_NAME: ReadonlyMap<string, string> = new Map([

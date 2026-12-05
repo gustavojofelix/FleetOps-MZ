@@ -2,7 +2,7 @@
   <div class="donut__figure" [style.width.px]="size()" [style.height.px]="size()">
     <svg [attr.viewBox]="'0 0 ' + size() + ' ' + size()" role="img" [attr.aria-label]="ariaLabel()" [attr.aria-describedby]="id + '-list'">
       @if (!arcs().length) {
-        <circle class="donut__empty" [attr.cx]="size() / 2" [attr.cy]="size() / 2" [attr.r]="size() / 2 - size() * 0.17 / 2" />
+        <circle class="donut__empty" [attr.cx]="size() / 2" [attr.cy]="size() / 2" [attr.r]="size() / 2 - (size() * 0.17) / 2" />
       }
       @for (arc of arcs(); track arc.key) {
         <path

@@ -27,12 +27,7 @@ function interpolate(message: string, params: TranslationParams | undefined): st
  * Resolves a dotted key against a dictionary. Plural nodes ({ one, other }) are selected
  * with Intl.PluralRules using `params.count`. Returns null when the key is missing.
  */
-export function resolveTranslation(
-  tree: TranslationTree,
-  key: string,
-  params: TranslationParams | undefined,
-  locale: string,
-): string | null {
+export function resolveTranslation(tree: TranslationTree, key: string, params: TranslationParams | undefined, locale: string): string | null {
   const node = lookup(tree, key);
   if (node === undefined) return null;
   if (typeof node === 'string') return interpolate(node, params);

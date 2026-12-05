@@ -49,9 +49,7 @@ export class TripStatusDialog {
     try {
       const reason = this.needsReason() ? this.delayReason().trim() : null;
       const updated = await this.workflow.changeStatus(trip.id, status, this.note().trim(), reason);
-      this.toast.success(
-        this.i18n.t('trips.toasts.statusChanged', { reference: trip.reference, status: this.i18n.t('trips.status.' + status) }),
-      );
+      this.toast.success(this.i18n.t('trips.toasts.statusChanged', { reference: trip.reference, status: this.i18n.t('trips.status.' + status) }));
       this.changed.emit(updated);
       this.closed.emit();
     } catch {

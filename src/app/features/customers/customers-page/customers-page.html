@@ -133,7 +133,9 @@
                     <app-icon [name]="list.sortIcon('status')" [size]="14" />
                   </button>
                 </th>
-                <th scope="col" class="data-table__actions"><span class="visually-hidden">{{ 'common.labels.actions' | t }}</span></th>
+                <th scope="col" class="data-table__actions">
+                  <span class="visually-hidden">{{ 'common.labels.actions' | t }}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -142,7 +144,9 @@
                 <tr>
                   <td class="data-table__primary">
                     <a class="cell-link" [routerLink]="['/customers', c.id]">{{ c.name }}</a>
-                    <span class="cell-sub"><span class="mono">{{ c.code }}</span> · {{ c.legalName }}</span>
+                    <span class="cell-sub"
+                      ><span class="mono">{{ c.code }}</span> · {{ c.legalName }}</span
+                    >
                   </td>
                   <td [attr.data-label]="'customers.columns.segment' | t">{{ 'customers.segments.' + c.segment | t }}</td>
                   <td [attr.data-label]="'customers.columns.location' | t">

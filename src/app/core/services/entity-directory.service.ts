@@ -1,22 +1,7 @@
 import { Injectable, Signal, computed, inject } from '@angular/core';
 import { createQuery } from '../data-access/query';
-import {
-  CustomerRepository,
-  DriverRepository,
-  RouteRepository,
-  TrailerRepository,
-  UserRepository,
-  VehicleRepository,
-} from '../data-access/repositories';
-import {
-  AppUser,
-  Customer,
-  Driver,
-  RouteDefinition,
-  Trailer,
-  Trip,
-  Vehicle,
-} from '../models';
+import { CustomerRepository, DriverRepository, RouteRepository, TrailerRepository, UserRepository, VehicleRepository } from '../data-access/repositories';
+import { AppUser, Customer, Driver, RouteDefinition, Trailer, Trip, Vehicle } from '../models';
 import { TripLookup } from './trip-lookup.service';
 
 function indexById<T extends { id: string }>(items: readonly T[] | undefined): Map<string, T> {
@@ -39,12 +24,30 @@ export class EntityDirectory {
   private readonly userRepo = inject(UserRepository);
   private readonly routeRepo = inject(RouteRepository);
 
-  private readonly vehiclesQuery = createQuery(() => this.vehicleRepo.changes(), () => this.vehicleRepo.all());
-  private readonly driversQuery = createQuery(() => this.driverRepo.changes(), () => this.driverRepo.all());
-  private readonly trailersQuery = createQuery(() => this.trailerRepo.changes(), () => this.trailerRepo.all());
-  private readonly customersQuery = createQuery(() => this.customerRepo.changes(), () => this.customerRepo.all());
-  private readonly usersQuery = createQuery(() => this.userRepo.changes(), () => this.userRepo.all());
-  private readonly routesQuery = createQuery(() => 0, () => this.routeRepo.all());
+  private readonly vehiclesQuery = createQuery(
+    () => this.vehicleRepo.changes(),
+    () => this.vehicleRepo.all(),
+  );
+  private readonly driversQuery = createQuery(
+    () => this.driverRepo.changes(),
+    () => this.driverRepo.all(),
+  );
+  private readonly trailersQuery = createQuery(
+    () => this.trailerRepo.changes(),
+    () => this.trailerRepo.all(),
+  );
+  private readonly customersQuery = createQuery(
+    () => this.customerRepo.changes(),
+    () => this.customerRepo.all(),
+  );
+  private readonly usersQuery = createQuery(
+    () => this.userRepo.changes(),
+    () => this.userRepo.all(),
+  );
+  private readonly routesQuery = createQuery(
+    () => 0,
+    () => this.routeRepo.all(),
+  );
 
   readonly vehicles: Signal<Vehicle[]> = computed(() => this.vehiclesQuery.value() ?? []);
   readonly drivers: Signal<Driver[]> = computed(() => this.driversQuery.value() ?? []);
@@ -55,14 +58,7 @@ export class EntityDirectory {
 
   /** True until every collection has loaded once. */
   readonly loading = computed(() =>
-    [
-      this.vehiclesQuery,
-      this.driversQuery,
-      this.trailersQuery,
-      this.customersQuery,
-      this.usersQuery,
-      this.routesQuery,
-    ].some((query) => query.initialLoading()),
+    [this.vehiclesQuery, this.driversQuery, this.trailersQuery, this.customersQuery, this.usersQuery, this.routesQuery].some((query) => query.initialLoading()),
   );
 
   readonly vehicleById = computed(() => indexById(this.vehicles()));

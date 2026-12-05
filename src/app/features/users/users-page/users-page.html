@@ -132,7 +132,9 @@
                       <app-icon [name]="list.sortIcon('lastActiveAt')" [size]="14" />
                     </button>
                   </th>
-                  <th scope="col" class="data-table__actions"><span class="visually-hidden">{{ 'common.labels.actions' | t }}</span></th>
+                  <th scope="col" class="data-table__actions">
+                    <span class="visually-hidden">{{ 'common.labels.actions' | t }}</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -170,7 +172,9 @@
                     <td [attr.data-label]="'users.columns.status' | t"><app-status-badge kind="user" [value]="user.status" /></td>
                     <td [attr.data-label]="'users.columns.lastActive' | t">
                       @if (user.status === 'invited' && user.invitedAt) {
-                        <span class="muted" [appTooltip]="user.invitedAt | fmtDate: 'datetime'">{{ 'users.invitedAgo' | t: { time: (user.invitedAt | relativeTime) } }}</span>
+                        <span class="muted" [appTooltip]="user.invitedAt | fmtDate: 'datetime'">{{
+                          'users.invitedAgo' | t: { time: (user.invitedAt | relativeTime) }
+                        }}</span>
                       } @else if (user.lastActiveAt) {
                         <span [appTooltip]="user.lastActiveAt | fmtDate: 'datetime'">{{ user.lastActiveAt | relativeTime }}</span>
                       } @else {
@@ -180,7 +184,12 @@
                     <td class="data-table__actions">
                       @if (isProtected(user)) {
                         <app-dropdown align="end">
-                          <button dropdownTrigger type="button" class="btn btn--ghost btn--icon btn--sm" [attr.aria-label]="('common.actions.more' | t) + ' — ' + user.fullName">
+                          <button
+                            dropdownTrigger
+                            type="button"
+                            class="btn btn--ghost btn--icon btn--sm"
+                            [attr.aria-label]="('common.actions.more' | t) + ' — ' + user.fullName"
+                          >
                             <app-icon name="ellipsis" [size]="16" />
                           </button>
                           <div dropdownMenu>
@@ -197,7 +206,12 @@
                       } @else {
                         <ng-container *appCan="'users.manage'">
                           <app-dropdown align="end">
-                            <button dropdownTrigger type="button" class="btn btn--ghost btn--icon btn--sm" [attr.aria-label]="('common.actions.more' | t) + ' — ' + user.fullName">
+                            <button
+                              dropdownTrigger
+                              type="button"
+                              class="btn btn--ghost btn--icon btn--sm"
+                              [attr.aria-label]="('common.actions.more' | t) + ' — ' + user.fullName"
+                            >
                               <app-icon name="ellipsis" [size]="16" />
                             </button>
                             <div dropdownMenu>

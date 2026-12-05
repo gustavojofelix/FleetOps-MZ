@@ -164,7 +164,8 @@ export const dashboard: TranslationOf<typeof source> = {
     title: 'Fleet location',
     subtitle: 'Where every on-duty driver is, according to the trips under way and their schedule',
     simulated: 'Estimated position',
-    simulatedHint: 'No GPS: positions are estimated from the trips, their planned schedule and the waypoints of the route. They may differ from where the vehicle really is.',
+    simulatedHint:
+      'No GPS: positions are estimated from the trips, their planned schedule and the waypoints of the route. They may differ from where the vehicle really is.',
     simTime: 'Simulated time',
     play: 'Start simulation',
     pause: 'Pause simulation',

@@ -133,16 +133,14 @@ export class SupabaseAnalyticsRepository implements AnalyticsRepository {
     return {
       current: periodMetricsOf((result['current'] ?? {}) as Row),
       previous: result['previous'] ? periodMetricsOf(result['previous'] as Row) : null,
-      trend: ((result['trend'] ?? []) as Row[]).map(
-        (point): MonthlyPoint => ({
-          month: point['month'] as string,
-          revenue: num(point['revenue']),
-          directCosts: num(point['directCosts']),
-          fuelLitres: num(point['fuelLitres']),
-          fuelCost: num(point['fuelCost']),
-          maintenanceCost: num(point['maintenanceCost']),
-        }),
-      ),
+      trend: ((result['trend'] ?? []) as Row[]).map((point): MonthlyPoint => ({
+        month: point['month'] as string,
+        revenue: num(point['revenue']),
+        directCosts: num(point['directCosts']),
+        fuelLitres: num(point['fuelLitres']),
+        fuelCost: num(point['fuelCost']),
+        maintenanceCost: num(point['maintenanceCost']),
+      })),
       alerts: {
         maintenanceOverdue: num(alerts['maintenanceOverdue']),
         documentsExpired: num(alerts['documentsExpired']),
@@ -197,7 +195,9 @@ export class SupabaseAnalyticsRepository implements AnalyticsRepository {
     }
     const rows: Row[] = [];
     for (let from = 0; ; from += READ_BLOCK) {
-      const { data, error } = await build().order(idColumn).range(from, from + READ_BLOCK - 1);
+      const { data, error } = await build()
+        .order(idColumn)
+        .range(from, from + READ_BLOCK - 1);
       if (error) throw toError(error);
       const block = (data ?? []) as Row[];
       rows.push(...block);

@@ -118,9 +118,7 @@ export class BarChart {
     });
   });
 
-  protected readonly labelEvery = computed(() =>
-    Math.max(1, Math.ceil(this.categories().length / Math.max(2, Math.floor(this.innerWidth() / 56)))),
-  );
+  protected readonly labelEvery = computed(() => Math.max(1, Math.ceil(this.categories().length / Math.max(2, Math.floor(this.innerWidth() / 56)))));
 
   protected readonly tooltip = computed(() => {
     const index = this.active();

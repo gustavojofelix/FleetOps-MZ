@@ -8,16 +8,7 @@ import { PERMISSIONS, Permission, UserRole } from '../models';
 export const ROLE_PERMISSIONS: Readonly<Record<UserRole, readonly Permission[]>> = {
   owner: PERMISSIONS,
   admin: PERMISSIONS,
-  fleet_manager: [
-    'fleet.view',
-    'fleet.manage',
-    'trips.view',
-    'trips.manage',
-    'costs.view',
-    'costs.manage',
-    'reports.view',
-    'documents.manage',
-  ],
+  fleet_manager: ['fleet.view', 'fleet.manage', 'trips.view', 'trips.manage', 'costs.view', 'costs.manage', 'reports.view', 'documents.manage'],
   dispatcher: ['fleet.view', 'trips.view', 'trips.manage', 'costs.view'],
   finance: ['fleet.view', 'trips.view', 'costs.view', 'costs.manage', 'costs.approve', 'reports.view'],
   viewer: ['fleet.view', 'trips.view', 'costs.view', 'reports.view'],

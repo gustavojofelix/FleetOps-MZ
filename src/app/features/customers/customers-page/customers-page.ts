@@ -134,9 +134,7 @@ export class CustomersPage {
     return { total: all.length, byStatus };
   });
 
-  protected readonly hasFilters = computed(
-    () => !!this.statusFilter() || !!this.segmentFilter() || !!this.countryFilter() || this.list.hasSearch(),
-  );
+  protected readonly hasFilters = computed(() => !!this.statusFilter() || !!this.segmentFilter() || !!this.countryFilter() || this.list.hasSearch());
 
   protected readonly subtitle = computed(() => {
     const counts = this.counts();

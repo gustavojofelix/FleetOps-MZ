@@ -9,13 +9,7 @@ import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
 import { FormatService } from '../../../core/formatting/format.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../core/i18n/translation.service';
-import {
-  MAINTENANCE_DISPLAY_STATUSES,
-  MAINTENANCE_TYPES,
-  MaintenanceDisplayStatus,
-  MaintenanceRecord,
-  MaintenanceType,
-} from '../../../core/models';
+import { MAINTENANCE_DISPLAY_STATUSES, MAINTENANCE_TYPES, MaintenanceDisplayStatus, MaintenanceRecord, MaintenanceType } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
 import { BarChart } from '../../../shared/ui/charts/bar-chart/bar-chart';
@@ -141,9 +135,7 @@ export class MaintenancePage {
     async ({ vehicleId, type }) =>
       new Map(
         await Promise.all(
-          MAINTENANCE_DISPLAY_STATUSES.map(
-            async (displayStatus) => [displayStatus, await this.repository.count({ vehicleId, type, displayStatus })] as const,
-          ),
+          MAINTENANCE_DISPLAY_STATUSES.map(async (displayStatus) => [displayStatus, await this.repository.count({ vehicleId, type, displayStatus })] as const),
         ),
       ),
   );
@@ -178,9 +170,7 @@ export class MaintenancePage {
     return { total, open, byStatus };
   });
 
-  protected readonly hasFilters = computed(
-    () => !!this.vehicleFilter() || !!this.typeFilter() || this.list.hasSearch() || this.listPeriod().preset !== 'allTime',
-  );
+  protected readonly hasFilters = computed(() => !!this.vehicleFilter() || !!this.typeFilter() || this.list.hasSearch() || this.listPeriod().preset !== 'allTime');
 
   // ---- Overview (fleet-wide) ----
 
@@ -318,9 +308,7 @@ export class MaintenancePage {
     this.busyId.set(record.id);
     try {
       const result = await this.facade.start(record);
-      this.toast.success(
-        this.i18n.t('maintenance.toasts.started', { number: record.workOrderNumber, plate: this.directory.plate(record.vehicleId) }),
-      );
+      this.toast.success(this.i18n.t('maintenance.toasts.started', { number: record.workOrderNumber, plate: this.directory.plate(record.vehicleId) }));
       this.announceVehicle(result);
     } catch (error) {
       this.handleError(error);
@@ -431,9 +419,7 @@ export class MaintenancePage {
 
   protected upcomingLabel(item: UpcomingItem): string {
     if (item.days === 0) return this.i18n.t('maintenance.upcoming.dueToday');
-    return item.days < 0
-      ? this.i18n.t('maintenance.upcoming.overdueBy', { count: -item.days })
-      : this.i18n.t('maintenance.upcoming.dueIn', { count: item.days });
+    return item.days < 0 ? this.i18n.t('maintenance.upcoming.overdueBy', { count: -item.days }) : this.i18n.t('maintenance.upcoming.dueIn', { count: item.days });
   }
 
   protected forecastLabel(forecast: ServiceForecast): string {

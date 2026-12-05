@@ -81,10 +81,7 @@ export class DriverDetailPage {
     return driver ? driverInitials(driver) : '';
   });
 
-  protected readonly breadcrumbs = computed<Breadcrumb[]>(() => [
-    { label: 'drivers.detail.backToList', link: '/drivers', translate: true },
-    { label: this.name() },
-  ]);
+  protected readonly breadcrumbs = computed<Breadcrumb[]>(() => [{ label: 'drivers.detail.backToList', link: '/drivers', translate: true }, { label: this.name() }]);
 
   /** Trips of this record, newest first. */
   private readonly tripsQuery = createQuery(
@@ -94,9 +91,7 @@ export class DriverDetailPage {
   protected readonly trips = computed(() => this.tripsQuery.value()?.items ?? []);
   protected readonly currentTrip = computed(() => this.trips().find((trip) => ACTIVE_TRIP_STATUSES.includes(trip.status)) ?? null);
 
-  protected readonly incidents = computed(() =>
-    (this.driver()?.incidents ?? []).slice().sort((a, b) => b.date.localeCompare(a.date)),
-  );
+  protected readonly incidents = computed(() => (this.driver()?.incidents ?? []).slice().sort((a, b) => b.date.localeCompare(a.date)));
 
   private readonly documentsQuery = createQuery(
     () => ({ entityId: this.id(), version: this.documentRepo.changes() }),

@@ -1,13 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { createQuery } from '../../../core/data-access/query';
-import {
-  AnalyticsRepository,
-  DocumentRepository,
-  FuelRepository,
-  MaintenanceRepository,
-  TripRepository,
-} from '../../../core/data-access/repositories';
+import { AnalyticsRepository, DocumentRepository, FuelRepository, MaintenanceRepository, TripRepository } from '../../../core/data-access/repositories';
 import { maintenanceDisplayStatus, maintenanceTotalCost } from '../../../core/domain/maintenance-rules';
 import { CurrencyService } from '../../../core/formatting/currency.service';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
@@ -117,13 +111,16 @@ export class VehicleDetailPage {
   /** Revenue of the vehicle's finished trips, in the reporting currency. */
   private readonly revenueQuery = createQuery(
     () => ({ vehicleId: this.id(), version: this.tripRepo.changes() }),
-    async ({ vehicleId }) =>
-      (await this.analytics.tripProfitability({ vehicleId, statuses: FINISHED_TRIP_STATUSES })).reduce((sum, trip) => sum + trip.revenue, 0),
+    async ({ vehicleId }) => (await this.analytics.tripProfitability({ vehicleId, statuses: FINISHED_TRIP_STATUSES })).reduce((sum, trip) => sum + trip.revenue, 0),
   );
 
   protected readonly maintenance = computed(() => {
     const today = this.clock.today();
-    return (this.maintenanceQuery.value()?.items ?? []).map((record) => ({ record, status: maintenanceDisplayStatus(record, today), total: maintenanceTotalCost(record) }));
+    return (this.maintenanceQuery.value()?.items ?? []).map((record) => ({
+      record,
+      status: maintenanceDisplayStatus(record, today),
+      total: maintenanceTotalCost(record),
+    }));
   });
 
   private readonly documentsQuery = createQuery(
@@ -150,9 +147,7 @@ export class VehicleDetailPage {
       .map((analysis) => analysis!.consumptionL100km!);
     const consumption = readings.length ? readings.reduce((a, b) => a + b, 0) / readings.length : null;
     const completedMaintenance = this.maintenance().filter((m) => m.record.status === 'completed');
-    const maintenanceCost = this.currency.sumToReporting(
-      completedMaintenance.map((m) => ({ amount: m.total, currency: m.record.currency })),
-    );
+    const maintenanceCost = this.currency.sumToReporting(completedMaintenance.map((m) => ({ amount: m.total, currency: m.record.currency })));
     return {
       finished: finished.length,
       active: active.length,

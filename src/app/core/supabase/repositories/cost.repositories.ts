@@ -1,13 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { SortSpec } from '../../data-access/query.model';
-import {
-  ExpenseQuery,
-  ExpenseRepository,
-  FuelQuery,
-  FuelRepository,
-  MaintenanceQuery,
-  MaintenanceRepository,
-} from '../../data-access/repositories';
+import { ExpenseQuery, ExpenseRepository, FuelQuery, FuelRepository, MaintenanceQuery, MaintenanceRepository } from '../../data-access/repositories';
 import { ApprovalStatus, Expense, FuelRecord, MaintenanceRecord } from '../../models';
 import { ClockService } from '../../services/clock.service';
 import { FilterBuilder, SupabaseCollection, dateRange, eqIf, timestampRange } from '../supabase-collection';

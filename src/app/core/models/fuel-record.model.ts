@@ -18,12 +18,7 @@ export interface FuelRecord extends TenantScoped, AuditStamps {
   notes: string;
 }
 
-export type FuelWarningCode =
-  | 'odometer_regression'
-  | 'exceeds_tank_capacity'
-  | 'high_consumption'
-  | 'low_consumption'
-  | 'total_mismatch';
+export type FuelWarningCode = 'odometer_regression' | 'exceeds_tank_capacity' | 'high_consumption' | 'low_consumption' | 'total_mismatch';
 
 export interface FuelWarning {
   code: FuelWarningCode;

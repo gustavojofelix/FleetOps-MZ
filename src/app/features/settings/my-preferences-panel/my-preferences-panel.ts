@@ -45,9 +45,7 @@ export class MyPreferencesPanel {
   /** Announced politely after each change, since there is no explicit save. */
   protected readonly status = signal('');
 
-  protected readonly companyLanguageName = computed(
-    () => findLanguage(this.organization().defaultLanguage)?.nativeName ?? this.organization().defaultLanguage,
-  );
+  protected readonly companyLanguageName = computed(() => findLanguage(this.organization().defaultLanguage)?.nativeName ?? this.organization().defaultLanguage);
 
   protected setTheme(value: ThemePreference): void {
     this.theme.setPreference(value);

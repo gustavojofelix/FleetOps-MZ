@@ -161,7 +161,8 @@ export const dashboard = {
     title: 'Localização da frota',
     subtitle: 'Onde está cada motorista em serviço, segundo as viagens em curso e o seu horário',
     simulated: 'Posição estimada',
-    simulatedHint: 'Sem GPS: as posições são estimadas a partir das viagens, do horário previsto e dos pontos de passagem da rota. Podem não coincidir com a posição real da viatura.',
+    simulatedHint:
+      'Sem GPS: as posições são estimadas a partir das viagens, do horário previsto e dos pontos de passagem da rota. Podem não coincidir com a posição real da viatura.',
     simTime: 'Hora simulada',
     play: 'Iniciar simulação',
     pause: 'Pausar simulação',

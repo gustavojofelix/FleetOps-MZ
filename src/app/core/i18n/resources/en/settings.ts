@@ -32,7 +32,8 @@ export const settings: TranslationOf<typeof source> = {
     },
     load: 'Load demo data',
     ownerOnly: 'Only the owner or an administrator can load demo data.',
-    hasData: 'This company already has data (vehicles, drivers, customers or trips). Demo data can only be loaded into an empty company, so it never mixes with real data.',
+    hasData:
+      'This company already has data (vehicles, drivers, customers or trips). Demo data can only be loaded into an empty company, so it never mixes with real data.',
     confirmTitle: 'Load demo data?',
     confirmMessage: 'The company will get a complete fictional scenario. Use it to explore the app before entering your own data.',
     loaded: 'Demo data loaded ({count} records).',
@@ -144,7 +145,8 @@ export const settings: TranslationOf<typeof source> = {
       timeZone: 'Used to display event dates and times.',
     },
     currencyWarningTitle: 'Changing the reporting currency',
-    currencyWarning: 'Historical transactions keep their original currency. Reports and totals will be converted to {currency} using the recorded indicative rates (not market rates).',
+    currencyWarning:
+      'Historical transactions keep their original currency. Reports and totals will be converted to {currency} using the recorded indicative rates (not market rates).',
     example: 'Example: {value}',
     exampleToday: 'Today: {value}',
     timeZones: {
@@ -206,7 +208,8 @@ export const settings: TranslationOf<typeof source> = {
     language: 'Language',
     companyDefaultLanguage: 'Company default ({language})',
     displayCurrency: 'Display currency',
-    displayCurrencyHint: 'Totals are calculated in {reporting} (reporting currency) and can be shown in another currency through an indicative conversion. Transactions always keep their original currency.',
+    displayCurrencyHint:
+      'Totals are calculated in {reporting} (reporting currency) and can be shown in another currency through an indicative conversion. Transactions always keep their original currency.',
     reportingBadge: 'Reporting currency',
     ratesTitle: 'Rates used for conversion',
     ratesLabel: 'Rates set by the company, not market rates',

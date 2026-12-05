@@ -7,7 +7,15 @@ import { addDays } from '../../../core/formatting/date-utils';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../core/i18n/translation.service';
-import { CurrencyCode, SUBSCRIPTION_PAYMENT_METHODS, SubscriptionPaymentMethod, Plan, PlatformOrganization, SUBSCRIPTION_STATUSES, SubscriptionStatus } from '../../../core/models';
+import {
+  CurrencyCode,
+  SUBSCRIPTION_PAYMENT_METHODS,
+  SubscriptionPaymentMethod,
+  Plan,
+  PlatformOrganization,
+  SUBSCRIPTION_STATUSES,
+  SubscriptionStatus,
+} from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { ErrorLogService } from '../../../core/services/error-log.service';
 import { FieldError } from '../../../shared/ui/field-error/field-error';

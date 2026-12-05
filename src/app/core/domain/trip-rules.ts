@@ -1,15 +1,4 @@
-import {
-  ACTIVE_TRIP_STATUSES,
-  CargoType,
-  Driver,
-  IsoDate,
-  IsoDateTime,
-  Trailer,
-  TrailerType,
-  Trip,
-  TripStatus,
-  Vehicle,
-} from '../models';
+import { ACTIVE_TRIP_STATUSES, CargoType, Driver, IsoDate, IsoDateTime, Trailer, TrailerType, Trip, TripStatus, Vehicle } from '../models';
 import { daysBetween, dateOfTimestamp } from '../formatting/date-utils';
 
 /** Allowed manual status transitions (dispatch board, trip detail). */

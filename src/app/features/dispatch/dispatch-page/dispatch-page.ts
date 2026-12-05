@@ -23,18 +23,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { createListState } from '../../../shared/utils/list-state';
 import { DelayReasonDialog } from '../delay-reason-dialog/delay-reason-dialog';
 import { DispatchCard } from '../dispatch-card/dispatch-card';
-import {
-  BOARD_COLUMNS,
-  BoardColumn,
-  CORRIDORS,
-  Corridor,
-  columnOf,
-  columnStatus,
-  compareInColumn,
-  corridorOf,
-  dispatchSummary,
-  dropTargets,
-} from '../dispatch-board';
+import { BOARD_COLUMNS, BoardColumn, CORRIDORS, Corridor, columnOf, columnStatus, compareInColumn, corridorOf, dispatchSummary, dropTargets } from '../dispatch-board';
 import { addDays } from '../../../core/formatting/date-utils';
 
 /** Closed trips are read only when they left in the last days: older ones are no longer on the board. */
@@ -112,9 +101,7 @@ export class DispatchPage {
       .sort((a, b) => a.label.localeCompare(b.label)),
   );
 
-  protected readonly hasFilters = computed(
-    () => this.list.hasSearch() || !!this.customerFilter() || !!this.vehicleTypeFilter() || !!this.corridorFilter(),
-  );
+  protected readonly hasFilters = computed(() => this.list.hasSearch() || !!this.customerFilter() || !!this.vehicleTypeFilter() || !!this.corridorFilter());
 
   private readonly filteredTrips = computed(() => {
     const search = this.list.search();

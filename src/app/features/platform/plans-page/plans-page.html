@@ -25,13 +25,17 @@
               <th scope="col">{{ 'platform.plans.fields.vehicleLimit' | t }}</th>
               <th scope="col" class="num">{{ 'platform.plans.fields.price' | t }}</th>
               <th scope="col">{{ 'platform.plans.fields.active' | t }}</th>
-              <th scope="col" class="data-table__actions"><span class="visually-hidden">{{ 'common.labels.actions' | t }}</span></th>
+              <th scope="col" class="data-table__actions">
+                <span class="visually-hidden">{{ 'common.labels.actions' | t }}</span>
+              </th>
             </tr>
           </thead>
           <tbody>
             @for (plan of query.value(); track plan.code) {
               <tr>
-                <td class="data-table__primary"><span class="strong">{{ plan.name }}</span></td>
+                <td class="data-table__primary">
+                  <span class="strong">{{ plan.name }}</span>
+                </td>
                 <td class="mono" [attr.data-label]="'platform.plans.fields.code' | t">{{ plan.code }}</td>
                 <td [attr.data-label]="'platform.plans.fields.vehicleLimit' | t">
                   {{ plan.vehicleLimit ? ('subscription.plans.upTo' | t: { count: plan.vehicleLimit }) : ('subscription.plans.unlimited' | t) }}
@@ -45,7 +49,12 @@
                   </span>
                 </td>
                 <td class="data-table__actions">
-                  <button type="button" class="btn btn--ghost btn--icon btn--sm" [attr.aria-label]="'platform.plans.editLabel' | t: { name: plan.name }" (click)="edit(plan)">
+                  <button
+                    type="button"
+                    class="btn btn--ghost btn--icon btn--sm"
+                    [attr.aria-label]="'platform.plans.editLabel' | t: { name: plan.name }"
+                    (click)="edit(plan)"
+                  >
                     <app-icon name="pencil" [size]="16" />
                   </button>
                 </td>
@@ -58,12 +67,7 @@
   </section>
 </div>
 
-<app-modal
-  [open]="formOpen()"
-  [title]="(editing() ? 'platform.plans.editTitle' : 'platform.plans.add') | t"
-  [dismissible]="!saving()"
-  (closed)="formOpen.set(false)"
->
+<app-modal [open]="formOpen()" [title]="(editing() ? 'platform.plans.editTitle' : 'platform.plans.add') | t" [dismissible]="!saving()" (closed)="formOpen.set(false)">
   <form id="plan-form" class="form-grid" [formGroup]="form" (ngSubmit)="save()" novalidate>
     <div class="field">
       <label class="field__label" for="plan-name">{{ 'platform.plans.fields.name' | t }}<span class="field__required" aria-hidden="true">*</span></label>

@@ -32,11 +32,7 @@ export class SupabaseExchangeRateRepository implements ExchangeRateRepository {
   readonly changes = this.version.asReadonly();
 
   async all(): Promise<ExchangeRateEntry[]> {
-    const { data, error } = await this.client
-      .from('exchange_rates')
-      .select(COLUMNS)
-      .order('effective_date', { ascending: false })
-      .order('currency');
+    const { data, error } = await this.client.from('exchange_rates').select(COLUMNS).order('effective_date', { ascending: false }).order('currency');
     if (error) throw toError(error);
     return (data as RateRow[]).map(fromRow);
   }

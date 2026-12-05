@@ -244,11 +244,7 @@ export class TripFormPage {
       .map((t) => ({
         id: t.id,
         label: `${t.plateNumber} · ${this.i18n.t('trailers.types.' + t.type)} · ${this.format.number(t.capacityTonnes)} ${this.i18n.t('common.units.tonnes')}`,
-        note: !compatible.includes(t.type)
-          ? this.i18n.t('trips.hints.incompatible')
-          : t.status === 'available'
-            ? null
-            : this.i18n.t('trailers.status.' + t.status),
+        note: !compatible.includes(t.type) ? this.i18n.t('trips.hints.incompatible') : t.status === 'available' ? null : this.i18n.t('trailers.status.' + t.status),
       }))
       .sort((a, b) => a.label.localeCompare(b.label));
   });
@@ -260,26 +256,35 @@ export class TripFormPage {
 
   protected readonly checkReady = computed(() => !!this.vehicle() && !!this.driver() && !!this.departureIso() && !!this.arrivalIso());
 
-  private readonly issues = computed(() =>
-    sortIssues(
-      checkTripAssignment({
-        tripId: this.editing()?.id ?? null,
-        vehicle: this.vehicle(),
-        driver: this.driver(),
-        trailer: this.trailer(),
-        cargoType: this.value().cargoType,
-        weightTonnes: Number(this.value().weightTonnes ?? 0),
-        crossBorder: this.crossBorder(),
-        plannedDeparture: this.departureIso(),
-        plannedArrival: this.arrivalIso(),
-        trips: this.busyTrips.value()?.items ?? [],
-        today: this.clock.today(),
-      }),
-    ).filter((issue) => issue.code !== 'arrival_before_departure'), // shown by the schedule field instead
+  private readonly issues = computed(
+    () =>
+      sortIssues(
+        checkTripAssignment({
+          tripId: this.editing()?.id ?? null,
+          vehicle: this.vehicle(),
+          driver: this.driver(),
+          trailer: this.trailer(),
+          cargoType: this.value().cargoType,
+          weightTonnes: Number(this.value().weightTonnes ?? 0),
+          crossBorder: this.crossBorder(),
+          plannedDeparture: this.departureIso(),
+          plannedArrival: this.arrivalIso(),
+          trips: this.busyTrips.value()?.items ?? [],
+          today: this.clock.today(),
+        }),
+      ).filter((issue) => issue.code !== 'arrival_before_departure'), // shown by the schedule field instead
   );
 
-  protected readonly blocking = computed<IssueView[]>(() => this.issues().filter((i) => i.blocking).map((i) => this.view(i)));
-  protected readonly warnings = computed<IssueView[]>(() => this.issues().filter((i) => !i.blocking).map((i) => this.view(i)));
+  protected readonly blocking = computed<IssueView[]>(() =>
+    this.issues()
+      .filter((i) => i.blocking)
+      .map((i) => this.view(i)),
+  );
+  protected readonly warnings = computed<IssueView[]>(() =>
+    this.issues()
+      .filter((i) => !i.blocking)
+      .map((i) => this.view(i)),
+  );
 
   protected readonly suggestedArrival = computed(() => {
     const route = this.selectedRoute();

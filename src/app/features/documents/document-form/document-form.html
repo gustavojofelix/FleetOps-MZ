@@ -68,7 +68,9 @@
         <app-field-error [control]="form.controls.issueDate" />
       </div>
       <div class="field">
-        <label class="field__label" for="d-expiry">{{ 'documents.fields.expiryDate' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label>
+        <label class="field__label" for="d-expiry"
+          >{{ 'documents.fields.expiryDate' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label
+        >
         <input id="d-expiry" class="input" type="date" formControlName="expiryDate" [min]="form.controls.issueDate.value" aria-describedby="d-expiry-hint" />
         <p class="field__hint" id="d-expiry-hint">{{ 'documents.hints.expiryDate' | t }}</p>
         <app-field-error [control]="form.controls.expiryDate" [group]="form" groupError="dateOrder" />
@@ -94,19 +96,8 @@
         </button>
       </div>
     } @else {
-      <label
-        class="dropzone"
-        [class.dropzone--active]="dragging()"
-        (dragover)="onDragOver($event)"
-        (dragleave)="onDragLeave()"
-        (drop)="onDrop($event)"
-      >
-        <input
-          type="file"
-          class="visually-hidden"
-          accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*"
-          (change)="onFileInput($event)"
-        />
+      <label class="dropzone" [class.dropzone--active]="dragging()" (dragover)="onDragOver($event)" (dragleave)="onDragLeave()" (drop)="onDrop($event)">
+        <input type="file" class="visually-hidden" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*" (change)="onFileInput($event)" />
         <app-icon name="upload" [size]="24" />
         <span class="strong">{{ 'documents.file.dropTitle' | t }}</span>
         <span class="text-xs">{{ 'documents.file.dropHint' | t }}</span>
@@ -116,7 +107,9 @@
       <p class="field__error" role="alert"><app-icon name="circle-alert" [size]="14" /> {{ error }}</p>
     }
     <div class="field">
-      <label class="field__label" for="d-notes">{{ 'documents.fields.notes' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label>
+      <label class="field__label" for="d-notes"
+        >{{ 'documents.fields.notes' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label
+      >
       <textarea id="d-notes" class="textarea" rows="3" formControlName="notes"></textarea>
       <app-field-error [control]="form.controls.notes" />
     </div>

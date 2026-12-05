@@ -33,7 +33,9 @@
           </div>
         </div>
         <div class="field field--full">
-          <label class="field__label" for="inc-trip">{{ 'drivers.incidentForm.trip' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label>
+          <label class="field__label" for="inc-trip"
+            >{{ 'drivers.incidentForm.trip' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label
+          >
           <select id="inc-trip" class="select" formControlName="tripId">
             <option value="">{{ 'drivers.incidentForm.noTrip' | t }}</option>
             @for (option of tripOptions(); track option.id) {

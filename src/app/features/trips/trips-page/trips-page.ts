@@ -27,15 +27,7 @@ import { downloadCsv } from '../../../shared/utils/csv';
 import { createListState } from '../../../shared/utils/list-state';
 import { PeriodSelection, resolvePeriod } from '../../../shared/utils/period';
 import { TripActions } from '../trip-actions.service';
-import {
-  QUICK_FILTER_STATUSES,
-  TRIP_QUICK_FILTERS,
-  TripQuickFilter,
-  isTripEditable,
-  parseStatusList,
-  quickFilterOf,
-  serializeStatusList,
-} from '../trip-filters';
+import { QUICK_FILTER_STATUSES, TRIP_QUICK_FILTERS, TripQuickFilter, isTripEditable, parseStatusList, quickFilterOf, serializeStatusList } from '../trip-filters';
 import { TripStatusDialog } from '../trip-status-dialog/trip-status-dialog';
 import { TripStatusFilter } from '../trip-status-filter/trip-status-filter';
 import { CanDirective } from '../../../shared/ui/can/can.directive';
@@ -264,9 +256,7 @@ export class TripsPage {
     const filters = this.filters();
     const result = await this.repository.list(filters);
     // A text search cannot be repeated on the margins, so those are read by trip id.
-    const margins = this.byTrip(
-      await this.analytics.tripProfitability(filters.search?.trim() ? { tripIds: result.items.map((trip) => trip.id) } : filters),
-    );
+    const margins = this.byTrip(await this.analytics.tripProfitability(filters.search?.trim() ? { tripIds: result.items.map((trip) => trip.id) } : filters));
     const t = (key: string) => this.i18n.t(key);
     const reporting = this.settings.reportingCurrency();
     downloadCsv(

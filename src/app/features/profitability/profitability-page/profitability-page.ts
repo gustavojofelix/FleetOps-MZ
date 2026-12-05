@@ -177,9 +177,7 @@ export class ProfitabilityPage {
     return view === 'trip' ? 'customer' : view;
   });
   protected readonly focus = signal<Focus | null>(null);
-  protected readonly sort = linkedSignal<SortState>(() =>
-    this.view() === 'trip' ? { field: 'date', direction: 'desc' } : { field: 'revenue', direction: 'desc' },
-  );
+  protected readonly sort = linkedSignal<SortState>(() => (this.view() === 'trip' ? { field: 'date', direction: 'desc' } : { field: 'revenue', direction: 'desc' }));
   protected readonly page = signal(1);
   protected readonly pageSize = signal(25);
 

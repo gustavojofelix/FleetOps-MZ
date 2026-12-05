@@ -52,9 +52,7 @@ export class TrailerStatusDialog {
     try {
       const status = this.selected();
       await this.facade.changeStatus(trailer.id, status);
-      this.toast.success(
-        this.i18n.t('trailers.toasts.statusChanged', { plate: trailer.plateNumber, status: this.i18n.t('trailers.status.' + status) }),
-      );
+      this.toast.success(this.i18n.t('trailers.toasts.statusChanged', { plate: trailer.plateNumber, status: this.i18n.t('trailers.status.' + status) }));
       this.closed.emit();
     } catch {
       this.toast.error(this.i18n.t('common.toasts.error'));

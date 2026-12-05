@@ -73,9 +73,7 @@ export class SettingsPage {
   readonly tab = input<string | undefined>();
 
   protected readonly nav = NAV;
-  protected readonly activeTab = linkedSignal<SettingsTab>(() =>
-    SETTINGS_TABS.includes(this.tab() as SettingsTab) ? (this.tab() as SettingsTab) : 'company',
-  );
+  protected readonly activeTab = linkedSignal<SettingsTab>(() => (SETTINGS_TABS.includes(this.tab() as SettingsTab) ? (this.tab() as SettingsTab) : 'company'));
   private readonly reloadKey = signal(0);
   protected readonly query = createQuery(
     () => this.reloadKey(),

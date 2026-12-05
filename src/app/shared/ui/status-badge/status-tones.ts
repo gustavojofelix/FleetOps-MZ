@@ -1,16 +1,6 @@
 export type Tone = 'success' | 'warning' | 'danger' | 'info' | 'neutral' | 'accent';
 
-export type StatusKind =
-  | 'vehicle'
-  | 'driver'
-  | 'trailer'
-  | 'customer'
-  | 'trip'
-  | 'expense'
-  | 'maintenance'
-  | 'document'
-  | 'user'
-  | 'severity';
+export type StatusKind = 'vehicle' | 'driver' | 'trailer' | 'customer' | 'trip' | 'expense' | 'maintenance' | 'document' | 'user' | 'severity';
 
 interface StatusVocabulary {
   /** Translation key prefix; the status value is appended. */

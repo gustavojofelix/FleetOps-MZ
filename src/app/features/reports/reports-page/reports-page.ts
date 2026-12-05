@@ -106,7 +106,7 @@ export class ReportsPage {
       const kind = table.columns.find((column) => column.key === sort.key)?.kind;
       return {
         ...table,
-        rows: sortBy(table.rows, (row) => (kind === 'text' ? String(row.cells[sort.key]?.value ?? '') : row.cells[sort.key]?.value ?? null), sort.direction),
+        rows: sortBy(table.rows, (row) => (kind === 'text' ? String(row.cells[sort.key]?.value ?? '') : (row.cells[sort.key]?.value ?? null)), sort.direction),
       };
     });
   });
@@ -169,8 +169,7 @@ export class ReportsPage {
 
   protected toggleSort(table: ReportTable, column: ReportColumn): void {
     const current = this.sorts()[table.id] ?? table.defaultSort;
-    const direction: 'asc' | 'desc' =
-      current?.key === column.key ? (current.direction === 'asc' ? 'desc' : 'asc') : TEXT_KINDS.includes(column.kind) ? 'asc' : 'desc';
+    const direction: 'asc' | 'desc' = current?.key === column.key ? (current.direction === 'asc' ? 'desc' : 'asc') : TEXT_KINDS.includes(column.kind) ? 'asc' : 'desc';
     this.sorts.set({ ...this.sorts(), [table.id]: { key: column.key, direction } });
   }
 
@@ -320,7 +319,9 @@ export class ReportsPage {
     switch (column.kind) {
       case 'money':
       case 'moneyPrecise':
-        return target !== reporting ? [`${column.label} (${reporting})`, `${column.label} (${target}, ${t('common.money.simulated')})`] : [`${column.label} (${reporting})`];
+        return target !== reporting
+          ? [`${column.label} (${reporting})`, `${column.label} (${target}, ${t('common.money.simulated')})`]
+          : [`${column.label} (${reporting})`];
       case 'original':
         return [
           `${column.label} — ${t('common.money.original')}`,

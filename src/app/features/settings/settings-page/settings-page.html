@@ -9,12 +9,7 @@
           <ul class="settings-nav__list" [attr.aria-labelledby]="'settings-nav-' + group.key">
             @for (item of group.tabs; track item.tab) {
               <li>
-                <button
-                  type="button"
-                  class="settings-nav__item"
-                  [attr.aria-current]="activeTab() === item.tab ? 'page' : null"
-                  (click)="select(item.tab)"
-                >
+                <button type="button" class="settings-nav__item" [attr.aria-current]="activeTab() === item.tab ? 'page' : null" (click)="select(item.tab)">
                   <app-icon [name]="item.icon" [size]="16" />
                   <span>{{ 'settings.tabs.' + item.tab | t }}</span>
                 </button>

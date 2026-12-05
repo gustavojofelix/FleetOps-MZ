@@ -108,9 +108,7 @@ export class FuelPage {
   protected readonly tripFilter = linkedSignal<string | null>(() => this.tripId() || null);
   protected readonly warningsOnly = linkedSignal<boolean>(() => this.warnings() === '1' || this.warnings() === 'true');
   /** A trip context shows the whole trip, whatever its dates. */
-  protected readonly period = linkedSignal<PeriodSelection>(() =>
-    resolvePeriod(this.tripId() ? 'allTime' : 'last90Days', this.clock.today()),
-  );
+  protected readonly period = linkedSignal<PeriodSelection>(() => resolvePeriod(this.tripId() ? 'allTime' : 'last90Days', this.clock.today()));
   protected readonly chartMetric = signal<ChartMetric>('litres');
   protected readonly expanded = signal<ReadonlySet<string>>(new Set());
 
@@ -156,9 +154,7 @@ export class FuelPage {
     (params) => this.load(params),
   );
 
-  protected readonly hasFilters = computed(
-    () => !!this.vehicleFilter() || !!this.driverFilter() || !!this.tripFilter() || this.warningsOnly() || this.list.hasSearch(),
-  );
+  protected readonly hasFilters = computed(() => !!this.vehicleFilter() || !!this.driverFilter() || !!this.tripFilter() || this.warningsOnly() || this.list.hasSearch());
 
   /** KPI link: same filters with the "to review" toggle flipped. */
   protected readonly warningsLinkParams = computed<Record<string, string>>(() => {
@@ -221,9 +217,7 @@ export class FuelPage {
     }));
   });
 
-  protected readonly vehicleOptions = computed(() =>
-    [...this.directory.vehicles()].sort((a, b) => a.plateNumber.localeCompare(b.plateNumber)),
-  );
+  protected readonly vehicleOptions = computed(() => [...this.directory.vehicles()].sort((a, b) => a.plateNumber.localeCompare(b.plateNumber)));
 
   protected readonly driverOptions = computed(() =>
     this.directory
@@ -385,9 +379,7 @@ export class FuelPage {
 
   /** Translated warnings of a record, for the review badge tooltip. */
   protected warningSummary(recordId: string): string {
-    return (this.analysis().get(recordId)?.warnings ?? [])
-      .map((warning) => this.i18n.t(`fuel.warnings.${warning.code}`, warning.params))
-      .join(' • ');
+    return (this.analysis().get(recordId)?.warnings ?? []).map((warning) => this.i18n.t(`fuel.warnings.${warning.code}`, warning.params)).join(' • ');
   }
 
   protected consumptionText(value: number | null): string {

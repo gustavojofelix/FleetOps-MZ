@@ -1,15 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  ElementRef,
-  afterRenderEffect,
-  computed,
-  effect,
-  inject,
-  signal,
-  untracked,
-  viewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { createQuery } from '../../core/data-access/query';
 import { normalizeSearch } from '../../core/data-access/query-utils';
@@ -163,7 +152,10 @@ export class GlobalSearch {
   private scrollActiveIntoView(): void {
     queueMicrotask(() => {
       const result = this.flat()[this.activeIndex()];
-      if (result) this.dialog().nativeElement.querySelector(`#${this.optionId(result)}`)?.scrollIntoView({ block: 'nearest' });
+      if (result)
+        this.dialog()
+          .nativeElement.querySelector(`#${this.optionId(result)}`)
+          ?.scrollIntoView({ block: 'nearest' });
     });
   }
 }

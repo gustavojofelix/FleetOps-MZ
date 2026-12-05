@@ -3,16 +3,7 @@ import { addDays } from '../../core/formatting/date-utils';
 
 export type PeriodPreset = 'last30Days' | 'last90Days' | 'thisMonth' | 'lastMonth' | 'last6Months' | 'yearToDate' | 'allTime' | 'custom';
 
-export const PERIOD_PRESETS: readonly PeriodPreset[] = [
-  'last30Days',
-  'last90Days',
-  'thisMonth',
-  'lastMonth',
-  'last6Months',
-  'yearToDate',
-  'allTime',
-  'custom',
-];
+export const PERIOD_PRESETS: readonly PeriodPreset[] = ['last30Days', 'last90Days', 'thisMonth', 'lastMonth', 'last6Months', 'yearToDate', 'allTime', 'custom'];
 
 export interface PeriodSelection {
   preset: PeriodPreset;

@@ -18,7 +18,9 @@ export const positiveNumber: ValidatorFn = (control: AbstractControl): Validatio
 
 /** Mozambican registration plate (fictional data): AAA-123-SF. */
 export const plateNumber: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
-  const value = String(control.value ?? '').trim().toUpperCase();
+  const value = String(control.value ?? '')
+    .trim()
+    .toUpperCase();
   if (!value) return null;
   return /^[A-Z]{3}-\d{3}-[A-Z]{2}$/.test(value) || /^[A-Z]{2}-\d{4}-[A-Z]{2}$/.test(value) ? null : { plate: true };
 };

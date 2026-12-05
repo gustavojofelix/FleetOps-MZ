@@ -11,9 +11,7 @@ export const CURRENCIES: Readonly<Record<CurrencyCode, CurrencyMeta>> = {
 };
 
 /** Currencies offered for new transactions and preferences. */
-export const ACTIVE_CURRENCIES: readonly CurrencyCode[] = (Object.keys(CURRENCIES) as CurrencyCode[]).filter(
-  (code) => !CURRENCIES[code].historical,
-);
+export const ACTIVE_CURRENCIES: readonly CurrencyCode[] = (Object.keys(CURRENCIES) as CurrencyCode[]).filter((code) => !CURRENCIES[code].historical);
 
 /**
  * Starting rates in MZN per unit, used until the rates of the signed-in company are loaded.

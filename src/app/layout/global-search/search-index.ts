@@ -38,7 +38,10 @@ export const MAX_PER_GROUP = 5;
 export function searchEverything(term: string, sources: SearchSources): SearchGroup[] {
   if (normalizeSearch(term).length < 2) return [];
   const take = <T>(items: readonly T[], fields: (item: T) => (string | null | undefined)[], map: (item: T) => SearchResult) =>
-    items.filter((item) => matchesSearch(term, fields(item))).slice(0, MAX_PER_GROUP).map(map);
+    items
+      .filter((item) => matchesSearch(term, fields(item)))
+      .slice(0, MAX_PER_GROUP)
+      .map(map);
 
   const groups: SearchGroup[] = [
     {
@@ -54,7 +57,14 @@ export function searchEverything(term: string, sources: SearchSources): SearchGr
       results: take(
         sources.drivers,
         (d) => [`${d.firstName} ${d.lastName}`, d.employeeNumber, d.phone, d.licenceNumber],
-        (d) => ({ id: d.id, group: 'drivers', icon: 'id-card', title: `${d.firstName} ${d.lastName}`, subtitle: `${d.employeeNumber} · ${d.phone}`, link: ['/drivers', d.id] }),
+        (d) => ({
+          id: d.id,
+          group: 'drivers',
+          icon: 'id-card',
+          title: `${d.firstName} ${d.lastName}`,
+          subtitle: `${d.employeeNumber} · ${d.phone}`,
+          link: ['/drivers', d.id],
+        }),
       ),
     },
     {

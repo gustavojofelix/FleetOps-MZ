@@ -177,9 +177,7 @@ export function fuelByVehicle(records: readonly FuelRecord[], reporting: Currenc
     row.cost = round2(row.cost + toReporting(record.totalAmount, reporting));
     map.set(record.vehicleId, row);
   }
-  return [...map.values()]
-    .map((row) => ({ ...row, pricePerLitre: row.litres > 0 ? round2(row.cost / row.litres) : null }))
-    .sort((a, b) => b.cost - a.cost);
+  return [...map.values()].map((row) => ({ ...row, pricePerLitre: row.litres > 0 ? round2(row.cost / row.litres) : null })).sort((a, b) => b.cost - a.cost);
 }
 
 const CURRENCY_HOME: Partial<Record<CurrencyCode, string>> = { MZN: 'MZ', ZAR: 'ZA' };

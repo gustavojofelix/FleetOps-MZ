@@ -36,13 +36,7 @@
 
     @if (canLoad() && !readOnly()) {
       <div class="cluster">
-        <button
-          type="button"
-          class="btn btn--primary"
-          [class.btn--loading]="loading()"
-          [disabled]="loading() || checking() || hasData()"
-          (click)="load()"
-        >
+        <button type="button" class="btn btn--primary" [class.btn--loading]="loading()" [disabled]="loading() || checking() || hasData()" (click)="load()">
           <app-icon name="archive" [size]="16" />
           {{ 'settings.demoData.load' | t }}
         </button>

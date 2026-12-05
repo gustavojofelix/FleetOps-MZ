@@ -109,4 +109,3 @@ export class SupabaseNotificationRepository extends SupabaseCollection<AppNotifi
     return this.refreshed;
   }
 }
-

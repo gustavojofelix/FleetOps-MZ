@@ -117,8 +117,7 @@ export class FuelForm {
   /** The most recent trips of the selected vehicle. */
   private readonly vehicleTripsQuery = createQuery(
     () => ({ vehicleId: this.value().vehicleId, version: this.tripRepo.changes() }),
-    async ({ vehicleId }) =>
-      vehicleId ? (await this.tripRepo.list({ vehicleId, page: 1, pageSize: TRIP_OPTIONS_LIMIT, withTimeline: false })).items : [],
+    async ({ vehicleId }) => (vehicleId ? (await this.tripRepo.list({ vehicleId, page: 1, pageSize: TRIP_OPTIONS_LIMIT, withTimeline: false })).items : []),
   );
 
   /** Trips of the selected vehicle (plus the trip already on the record), most recent first. */
@@ -133,11 +132,11 @@ export class FuelForm {
 
   protected readonly tripOptions = computed(() =>
     this.vehicleTrips().map((trip) => ({
-        id: trip.id,
-        reference: trip.reference,
-        route: this.directory.routeLabel(trip),
-        departure: trip.plannedDeparture,
-      })),
+      id: trip.id,
+      reference: trip.reference,
+      route: this.directory.routeLabel(trip),
+      departure: trip.plannedDeparture,
+    })),
   );
 
   private readonly timestampIso = computed(() => fromDateTimeLocalValue(this.value().timestamp));
@@ -149,9 +148,7 @@ export class FuelForm {
       return { vehicleId: this.value().vehicleId, day: timestamp ? dateOfTimestamp(timestamp) : null, version: this.fuelRepo.changes() };
     },
     async ({ vehicleId, day }) =>
-      vehicleId && day
-        ? (await this.fuelRepo.list({ vehicleId, to: day, sort: { field: 'timestamp', direction: 'desc' }, page: 1, pageSize: 10 })).items
-        : [],
+      vehicleId && day ? (await this.fuelRepo.list({ vehicleId, to: day, sort: { field: 'timestamp', direction: 'desc' }, page: 1, pageSize: 10 })).items : [],
   );
 
   private readonly previous = computed(() => {

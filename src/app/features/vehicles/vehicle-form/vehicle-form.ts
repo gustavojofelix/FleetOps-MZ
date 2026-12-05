@@ -156,7 +156,9 @@ export class VehicleForm {
   }
 
   private unique(control: AbstractControl, field: 'plateNumber' | 'fleetNumber'): ValidationErrors | null {
-    const value = String(control.value ?? '').trim().toUpperCase();
+    const value = String(control.value ?? '')
+      .trim()
+      .toUpperCase();
     if (!value) return null;
     const clash = this.directory.vehicles().some((v) => v.id !== this.vehicle()?.id && v[field].toUpperCase() === value);
     if (!clash) return null;

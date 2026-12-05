@@ -468,7 +468,19 @@ export class ReportsFacade {
           title: t('reports.charts.litresByMonth'),
           kind: 'litres',
           categories: this.monthLabels(months),
-          series: [{ key: 'litres', label: t('reports.stats.litres'), values: monthlySum(records, months, (r) => r.timestamp, (r) => r.litres), color: MEASURE_COLORS.fuel }],
+          series: [
+            {
+              key: 'litres',
+              label: t('reports.stats.litres'),
+              values: monthlySum(
+                records,
+                months,
+                (r) => r.timestamp,
+                (r) => r.litres,
+              ),
+              color: MEASURE_COLORS.fuel,
+            },
+          ],
         }),
         barChart({
           id: 'fuel-cost',
@@ -476,7 +488,17 @@ export class ReportsFacade {
           kind: 'money',
           categories: this.monthLabels(months),
           series: [
-            { key: 'cost', label: t('reports.stats.fuelCost'), values: monthlySum(records, months, (r) => r.timestamp, (r) => toReporting(r.totalAmount)), color: MEASURE_COLORS.fuel },
+            {
+              key: 'cost',
+              label: t('reports.stats.fuelCost'),
+              values: monthlySum(
+                records,
+                months,
+                (r) => r.timestamp,
+                (r) => toReporting(r.totalAmount),
+              ),
+              color: MEASURE_COLORS.fuel,
+            },
           ],
         }),
       ],
@@ -588,7 +610,12 @@ export class ReportsFacade {
           kind: 'money',
           categories: MAINTENANCE_TYPES.map((type) => t(`maintenance.types.${type}`)),
           series: [
-            { key: 'maintenance', label: t('reports.stats.maintenanceCost'), values: MAINTENANCE_TYPES.map((type) => typeCost.get(type) ?? 0), color: MEASURE_COLORS.maintenance },
+            {
+              key: 'maintenance',
+              label: t('reports.stats.maintenanceCost'),
+              values: MAINTENANCE_TYPES.map((type) => typeCost.get(type) ?? 0),
+              color: MEASURE_COLORS.maintenance,
+            },
           ],
         }),
       ],
@@ -669,7 +696,10 @@ export class ReportsFacade {
     const total = round2(fuel + expenses + maintenance);
     const km = sum((r) => r.distanceKm);
     const top = rows.slice(0, TOP_N);
-    const perKm = rows.filter((row) => row.costPerKm !== null).sort((a, b) => (b.costPerKm ?? 0) - (a.costPerKm ?? 0)).slice(0, TOP_N);
+    const perKm = rows
+      .filter((row) => row.costPerKm !== null)
+      .sort((a, b) => (b.costPerKm ?? 0) - (a.costPerKm ?? 0))
+      .slice(0, TOP_N);
     const fleetNo = (id: string) => this.directory.vehicle(id)?.fleetNumber ?? this.directory.plate(id);
 
     return {

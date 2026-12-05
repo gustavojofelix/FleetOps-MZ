@@ -92,10 +92,7 @@ export class CustomerDetailPage {
   private readonly history = createQuery(
     () => ({ customerId: this.id(), version: this.tripRepo.changes() }),
     async ({ customerId }) => {
-      const [trips, profitability] = await Promise.all([
-        this.tripRepo.list({ customerId, withTimeline: false }),
-        this.analytics.tripProfitability({ customerId }),
-      ]);
+      const [trips, profitability] = await Promise.all([this.tripRepo.list({ customerId, withTimeline: false }), this.analytics.tripProfitability({ customerId })]);
       return { trips: trips.items, profitability: new Map(profitability.map((figures) => [figures.tripId, figures])) };
     },
   );

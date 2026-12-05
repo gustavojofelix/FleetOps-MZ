@@ -62,8 +62,12 @@
         >
           {{ 'trailers.detail.tabs.' + tab | t }}
           @switch (tab) {
-            @case ('trips') { <span class="tab__count">{{ trips().length }}</span> }
-            @case ('documents') { <span class="tab__count">{{ documents().length }}</span> }
+            @case ('trips') {
+              <span class="tab__count">{{ trips().length }}</span>
+            }
+            @case ('documents') {
+              <span class="tab__count">{{ documents().length }}</span>
+            }
           }
         </button>
       }
@@ -74,20 +78,46 @@
         @case ('overview') {
           <div class="grid grid--main-side">
             <section class="card">
-              <header class="card__header"><h2 class="card__title">{{ 'trailers.detail.specifications' | t }}</h2></header>
+              <header class="card__header">
+                <h2 class="card__title">{{ 'trailers.detail.specifications' | t }}</h2>
+              </header>
               <div class="card__body">
                 <dl class="dl dl--3">
-                  <div><dt>{{ 'trailers.fields.type' | t }}</dt><dd>{{ 'trailers.types.' + tr.type | t }}</dd></div>
-                  <div><dt>{{ 'trailers.fields.make' | t }}</dt><dd>{{ tr.make }}</dd></div>
-                  <div><dt>{{ 'trailers.fields.year' | t }}</dt><dd>{{ tr.year }}</dd></div>
-                  <div><dt>{{ 'trailers.fields.fleetNumber' | t }}</dt><dd class="mono">{{ tr.fleetNumber }}</dd></div>
-                  <div><dt>{{ 'trailers.fields.axles' | t }}</dt><dd>{{ 'trailers.detail.axlesValue' | t: { count: tr.axles } }}</dd></div>
-                  <div><dt>{{ 'trailers.fields.capacityTonnes' | t }}</dt><dd>{{ tr.capacityTonnes | num: 1 }} {{ 'common.units.tonnes' | t }}</dd></div>
+                  <div>
+                    <dt>{{ 'trailers.fields.type' | t }}</dt>
+                    <dd>{{ 'trailers.types.' + tr.type | t }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'trailers.fields.make' | t }}</dt>
+                    <dd>{{ tr.make }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'trailers.fields.year' | t }}</dt>
+                    <dd>{{ tr.year }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'trailers.fields.fleetNumber' | t }}</dt>
+                    <dd class="mono">{{ tr.fleetNumber }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'trailers.fields.axles' | t }}</dt>
+                    <dd>{{ 'trailers.detail.axlesValue' | t: { count: tr.axles } }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'trailers.fields.capacityTonnes' | t }}</dt>
+                    <dd>{{ tr.capacityTonnes | num: 1 }} {{ 'common.units.tonnes' | t }}</dd>
+                  </div>
                   @if (tr.capacityLitres) {
-                    <div><dt>{{ 'trailers.fields.capacityLitres' | t }}</dt><dd>{{ tr.capacityLitres | volume: 0 }}</dd></div>
+                    <div>
+                      <dt>{{ 'trailers.fields.capacityLitres' | t }}</dt>
+                      <dd>{{ tr.capacityLitres | volume: 0 }}</dd>
+                    </div>
                   }
                   @if (tr.notes) {
-                    <div class="span-full"><dt>{{ 'trailers.fields.notes' | t }}</dt><dd>{{ tr.notes }}</dd></div>
+                    <div class="span-full">
+                      <dt>{{ 'trailers.fields.notes' | t }}</dt>
+                      <dd>{{ tr.notes }}</dd>
+                    </div>
                   }
                 </dl>
               </div>
@@ -101,14 +131,22 @@
                 </header>
                 <div class="card__body">
                   <dl class="dl dl--1">
-                    <div><dt>{{ 'trailers.fields.lastInspectionDate' | t }}</dt><dd>{{ tr.lastInspectionDate | fmtDate: 'long' }}</dd></div>
-                    <div><dt>{{ 'trailers.fields.inspectionExpiry' | t }}</dt><dd>{{ tr.inspectionExpiry | fmtDate: 'long' }}</dd></div>
+                    <div>
+                      <dt>{{ 'trailers.fields.lastInspectionDate' | t }}</dt>
+                      <dd>{{ tr.lastInspectionDate | fmtDate: 'long' }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'trailers.fields.inspectionExpiry' | t }}</dt>
+                      <dd>{{ tr.inspectionExpiry | fmtDate: 'long' }}</dd>
+                    </div>
                   </dl>
                 </div>
               </section>
 
               <section class="card">
-                <header class="card__header"><h2 class="card__title">{{ 'trailers.detail.assignment' | t }}</h2></header>
+                <header class="card__header">
+                  <h2 class="card__title">{{ 'trailers.detail.assignment' | t }}</h2>
+                </header>
                 <ul class="list assignment-list">
                   <li>
                     @if (vehicle(); as v) {
@@ -123,8 +161,12 @@
                     } @else {
                       <div class="list-row">
                         <span class="avatar"><app-icon name="truck" [size]="16" /></span>
-                        <span class="list-row__main"><span class="list-row__meta">{{ 'trailers.noVehicle' | t }}</span></span>
-                        <button *appCan="'fleet.manage'" type="button" class="btn btn--ghost btn--sm" (click)="editOpen.set(true)">{{ 'common.actions.edit' | t }}</button>
+                        <span class="list-row__main"
+                          ><span class="list-row__meta">{{ 'trailers.noVehicle' | t }}</span></span
+                        >
+                        <button *appCan="'fleet.manage'" type="button" class="btn btn--ghost btn--sm" (click)="editOpen.set(true)">
+                          {{ 'common.actions.edit' | t }}
+                        </button>
                       </div>
                     }
                   </li>
@@ -177,7 +219,9 @@
                   <tbody>
                     @for (trip of trips(); track trip.id) {
                       <tr>
-                        <td class="data-table__primary"><a class="cell-link mono" [routerLink]="['/trips', trip.id]">{{ trip.reference }}</a></td>
+                        <td class="data-table__primary">
+                          <a class="cell-link mono" [routerLink]="['/trips', trip.id]">{{ trip.reference }}</a>
+                        </td>
                         <td [attr.data-label]="'common.labels.route' | t">{{ directory.routeLabel(trip) }}</td>
                         <td [attr.data-label]="'common.labels.customer' | t">{{ directory.customerName(trip.customerId) }}</td>
                         <td [attr.data-label]="'common.labels.vehicle' | t">

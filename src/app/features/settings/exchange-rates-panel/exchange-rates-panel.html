@@ -62,43 +62,45 @@
       </div>
 
       @if (canManage()) {
-      <form class="form-section" [formGroup]="form" (ngSubmit)="add()" novalidate>
-        <fieldset class="form-reset" [disabled]="saving()">
-          <legend class="form-section__title">{{ 'settings.rates.add.title' | t }}</legend>
-          <div class="form-grid form-grid--3">
-            <div class="field">
-              <label class="field__label" for="rate-currency">{{ 'settings.rates.columns.currency' | t }}<span class="field__required" aria-hidden="true">*</span></label>
-              <select id="rate-currency" class="select" formControlName="currency">
-                @for (code of currencies; track code) {
-                  <option [value]="code">{{ code }} · {{ currencyMeta[code].nameKey | t }}</option>
-                }
-              </select>
-            </div>
-            <div class="field">
-              <label class="field__label" for="rate-date">{{ 'settings.rates.add.effectiveDate' | t }}<span class="field__required" aria-hidden="true">*</span></label>
-              <input id="rate-date" class="input" type="date" formControlName="effectiveDate" aria-describedby="rate-date-hint" />
-              <p class="field__hint" id="rate-date-hint">{{ 'settings.rates.add.effectiveDateHint' | t }}</p>
-              <app-field-error [control]="form.controls.effectiveDate" />
-            </div>
-            <div class="field">
-              <label class="field__label" for="rate-value">
-                {{ 'settings.rates.add.rate' | t: { currency: form.controls.currency.value } }}<span class="field__required" aria-hidden="true">*</span>
-              </label>
-              <div class="input-group">
-                <input id="rate-value" class="input" type="number" inputmode="decimal" min="0" step="any" formControlName="rateToMzn" />
-                <span class="input-group__suffix">MZN</span>
+        <form class="form-section" [formGroup]="form" (ngSubmit)="add()" novalidate>
+          <fieldset class="form-reset" [disabled]="saving()">
+            <legend class="form-section__title">{{ 'settings.rates.add.title' | t }}</legend>
+            <div class="form-grid form-grid--3">
+              <div class="field">
+                <label class="field__label" for="rate-currency"
+                  >{{ 'settings.rates.columns.currency' | t }}<span class="field__required" aria-hidden="true">*</span></label
+                >
+                <select id="rate-currency" class="select" formControlName="currency">
+                  @for (code of currencies; track code) {
+                    <option [value]="code">{{ code }} · {{ currencyMeta[code].nameKey | t }}</option>
+                  }
+                </select>
               </div>
-              <app-field-error [control]="form.controls.rateToMzn" />
+              <div class="field">
+                <label class="field__label" for="rate-date">{{ 'settings.rates.add.effectiveDate' | t }}<span class="field__required" aria-hidden="true">*</span></label>
+                <input id="rate-date" class="input" type="date" formControlName="effectiveDate" aria-describedby="rate-date-hint" />
+                <p class="field__hint" id="rate-date-hint">{{ 'settings.rates.add.effectiveDateHint' | t }}</p>
+                <app-field-error [control]="form.controls.effectiveDate" />
+              </div>
+              <div class="field">
+                <label class="field__label" for="rate-value">
+                  {{ 'settings.rates.add.rate' | t: { currency: form.controls.currency.value } }}<span class="field__required" aria-hidden="true">*</span>
+                </label>
+                <div class="input-group">
+                  <input id="rate-value" class="input" type="number" inputmode="decimal" min="0" step="any" formControlName="rateToMzn" />
+                  <span class="input-group__suffix">MZN</span>
+                </div>
+                <app-field-error [control]="form.controls.rateToMzn" />
+              </div>
             </div>
-          </div>
-          <div class="cluster rates-actions">
-            <button type="submit" class="btn btn--primary" [class.btn--loading]="saving()">
-              <app-icon name="plus" [size]="16" />
-              {{ 'settings.rates.add.submit' | t }}
-            </button>
-          </div>
-        </fieldset>
-      </form>
+            <div class="cluster rates-actions">
+              <button type="submit" class="btn btn--primary" [class.btn--loading]="saving()">
+                <app-icon name="plus" [size]="16" />
+                {{ 'settings.rates.add.submit' | t }}
+              </button>
+            </div>
+          </fieldset>
+        </form>
       }
 
       <div class="form-section">
@@ -111,7 +113,9 @@
                 <th scope="col">{{ 'settings.rates.columns.currency' | t }}</th>
                 <th scope="col" class="num">{{ 'settings.rates.columns.rate' | t }}</th>
                 <th scope="col">{{ 'settings.rates.columns.source' | t }}</th>
-                <th scope="col" class="data-table__actions"><span class="visually-hidden">{{ 'common.labels.actions' | t }}</span></th>
+                <th scope="col" class="data-table__actions">
+                  <span class="visually-hidden">{{ 'common.labels.actions' | t }}</span>
+                </th>
               </tr>
             </thead>
             <tbody>

@@ -34,9 +34,12 @@ export class SupabaseVehicleRepository extends SupabaseCollection<Vehicle, Vehic
     const { vehicle_status_changes: embedded, ...columns } = row;
     const changes = (embedded ?? []) as Record<string, string>[];
     const vehicle = super.fromRow(columns);
-    vehicle.statusHistory = changes.map(
-      (c): VehicleStatusChange => ({ date: c['changed_on'], from: c['from_status'] as VehicleStatus, to: c['to_status'] as VehicleStatus, reason: c['reason'] }),
-    );
+    vehicle.statusHistory = changes.map((c): VehicleStatusChange => ({
+      date: c['changed_on'],
+      from: c['from_status'] as VehicleStatus,
+      to: c['to_status'] as VehicleStatus,
+      reason: c['reason'],
+    }));
     return vehicle;
   }
 
@@ -104,8 +107,6 @@ export class SupabaseRouteRepository extends SupabaseCollection<RouteDefinition>
     const data = await this.readAll(() =>
       this.client.from('routes').select('id, origin, destination, distance_km, typical_duration_hours, cross_border, border_post, waypoints').order('id'),
     );
-    return data.map(
-      (row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [toCamel(k), v])) as unknown as RouteDefinition,
-    );
+    return data.map((row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [toCamel(k), v])) as unknown as RouteDefinition);
   }
 }

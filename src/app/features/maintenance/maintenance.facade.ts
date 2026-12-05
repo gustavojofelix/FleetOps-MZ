@@ -189,25 +189,15 @@ export class MaintenanceFacade {
   private async enterWorkshop(record: MaintenanceRecord): Promise<Vehicle | null> {
     const vehicle = await this.vehicles.getById(record.vehicleId);
     if (!vehicle || vehicle.status === 'maintenance' || vehicle.status === 'inactive') return null;
-    return this.vehicles.changeStatus(
-      vehicle.id,
-      'maintenance',
-      this.i18n.t('maintenance.statusReason.started', { number: record.workOrderNumber }),
-    );
+    return this.vehicles.changeStatus(vehicle.id, 'maintenance', this.i18n.t('maintenance.statusReason.started', { number: record.workOrderNumber }));
   }
 
   /** Back to available when the vehicle is in maintenance and no other order is still in progress. */
   private async releaseVehicle(vehicleId: string, record: MaintenanceRecord): Promise<Vehicle | null> {
     const vehicle = await this.vehicles.getById(vehicleId);
     if (!vehicle || vehicle.status !== 'maintenance') return null;
-    const stillOpen = (await this.repository.list({ vehicleId, displayStatus: 'in_progress' })).items.some(
-      (m) => m.id !== record.id,
-    );
+    const stillOpen = (await this.repository.list({ vehicleId, displayStatus: 'in_progress' })).items.some((m) => m.id !== record.id);
     if (stillOpen) return null;
-    return this.vehicles.changeStatus(
-      vehicle.id,
-      'available',
-      this.i18n.t('maintenance.statusReason.released', { number: record.workOrderNumber }),
-    );
+    return this.vehicles.changeStatus(vehicle.id, 'available', this.i18n.t('maintenance.statusReason.released', { number: record.workOrderNumber }));
   }
 }
