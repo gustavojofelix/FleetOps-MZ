@@ -65,6 +65,17 @@
               "extractLicenses": false,
               "sourceMap": true
             },
+            "e2e": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.e2e.ts"
+                }
+              ]
+            },
             "staging": {
               "budgets": [
                 {
@@ -97,6 +108,9 @@
             },
             "development": {
               "buildTarget": "fleetops-mz:build:development"
+            },
+            "e2e": {
+              "buildTarget": "fleetops-mz:build:e2e"
             }
           },
           "defaultConfiguration": "development"

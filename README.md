@@ -28,10 +28,11 @@ npx supabase db push --remote      # CLI v3: without --remote it targets a local
 
 | Area | Modules |
 |---|---|
-| Overview | Executive dashboard, fleet map (positions are simulated until telematics are connected) |
+| Overview | Executive dashboard, fleet map (positions are estimated from the trips until telematics are connected) |
 | Fleet operations | Vehicles, Drivers, Trailers, Trips (create / edit / detail / timeline), Dispatch board, Customers |
 | Fleet costs | Fuel (consistency checks), Expenses (approval by owner / admin / finance), Maintenance work orders, Trip profitability, Financial reports (CSV export) |
-| Administration | Documents (expiry tracking, file storage), Notifications, Users & permissions (invitations, roles), Company settings |
+| Administration | Documents (expiry tracking, file storage), Notifications, Users & permissions (invitations, roles), Audit trail, Company settings (exchange rates, subscription) |
+| Platform (FleetOps team only) | Companies and their subscriptions, plans, application error log |
 
 Cross-cutting: sign-in and company onboarding (optionally with a complete demo scenario), role-based actions, global search (Ctrl/⌘ K),
 light/dark/system themes, Portuguese (Mozambique) and English, locale-aware formatting,
@@ -46,8 +47,9 @@ src/app/layout     application shell, sidebar, top bar, global search
 src/app/features   one lazy-loaded folder per module (+ auth: sign-in and onboarding)
 src/styles         design tokens (light/dark) and the global CSS vocabulary
 supabase/          CLI config and SQL migrations (schema, RLS, triggers, RPCs, storage policies)
-tools/             demo-data generator (tools/demo-data, used by tests and the demo seed), demo-video recorder
-docs/              backend notes and frontend conventions
+tools/             demo-data generator (tools/demo-data, used by tests and the demo seed), database tests (tools/db-tests), demo-video recorder
+e2e/               Playwright end-to-end tests (local Supabase)
+docs/              backend notes, frontend conventions, deployment and operations
 ```
 
 - Pages depend on **abstract repositories** (`core/data-access/repositories.ts`); `provideBackend()`
@@ -60,15 +62,27 @@ docs/              backend notes and frontend conventions
   type-checked against the Portuguese source so missing keys fail compilation.
 
 Details: [docs/BACKEND_INTEGRATION.md](docs/BACKEND_INTEGRATION.md) · rules for UI work:
-[docs/FRONTEND_CONVENTIONS.md](docs/FRONTEND_CONVENTIONS.md).
+[docs/FRONTEND_CONVENTIONS.md](docs/FRONTEND_CONVENTIONS.md) · environments, backups, subscriptions and
+tests: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Tests
+
+```bash
+npm run test:ci     # unit tests
+npm run test:db     # migrations, RLS, triggers and SQL totals on an in-process Postgres
+npm run test:e2e    # Playwright, against a local Supabase (see docs/DEPLOYMENT.md)
+```
 
 ## Not available yet
 
 - Invitation and digest e-mails are not sent: an invited person creates an account with the invited
-  address and the invitation is accepted automatically on sign-in.
-- Exchange rates are indicative values from the `exchange_rates` table (no live market feed).
+  address and the invitation is accepted automatically on sign-in. Password recovery by e-mail is
+  not available for the same reason.
+- Exchange rates are entered by each company (no live market feed) and conversions are indicative.
 - Outstanding customer balances need an invoicing module.
-- Fleet-map positions are simulated from active trips (no GPS / telematics feed yet).
+- Fleet-map positions are estimated from active trips and the waypoints of their route (no GPS).
+- Plans are activated by hand after a payment: there is no payment gateway.
+- The terms of use and the privacy policy are a base text that must be reviewed by a lawyer.
 
 ## Contribution margin
 

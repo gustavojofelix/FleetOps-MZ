@@ -8,6 +8,7 @@ The Supabase project the app talks to is chosen at build time (`src/environments
 |---|---|---|
 | `ng build` / `ng serve` | `environment.ts` | production (`wvyibznxvicorywiapgu`) |
 | `ng build --configuration staging` | `environment.staging.ts` | staging (not created yet) |
+| `ng serve --configuration e2e` | `environment.e2e.ts` | local (`supabase start`), for the end-to-end tests |
 
 Only the project URL and the anon (publishable) key go in these files. The `service_role` key
 never leaves the Supabase dashboard / CLI.
@@ -84,3 +85,35 @@ When the trial or the paid period ends the company becomes read-only: restrictiv
 (`private.org_writable`) refuse inserts, updates and deletes on the business tables, while the
 company profile, its users and the subscription screen keep working. The vehicle limit counts
 vehicles in service (every status but inactive) and is enforced by a trigger on `vehicles`.
+
+## Scheduled jobs
+
+Migration `…170000_scheduled_jobs` enables `pg_cron` and schedules two daily jobs: the
+notifications of every company (04:00 UTC) and the retention clean-up (03:30 UTC: application
+errors older than 90 days, notifications older than 180 days). Check them in the SQL editor:
+
+```sql
+select jobname, schedule, active from cron.job;
+select jobname, status, start_time, return_message
+  from cron.job_run_details d join cron.job j using (jobid)
+ order by start_time desc limit 10;
+```
+
+If `cron.job` does not exist, enable the extension in Database → Extensions and run the `do $$ … $$`
+block at the end of that migration again.
+
+## End-to-end tests
+
+`e2e/journey.spec.ts` (Playwright) signs up a new user, creates a company with the demo scenario,
+opens every module, records a vehicle and an exchange rate, and checks that an expired company is
+read-only. It needs a local Supabase, which needs Docker:
+
+```bash
+npx supabase start             # applies every migration to a local database
+npx playwright install chromium
+npm run test:e2e               # starts `ng serve --configuration e2e` by itself
+npx supabase stop
+```
+
+The tests create companies and change subscriptions with the local `service_role` key: they refuse
+to run against anything but `127.0.0.1` / `localhost`. CI runs them in the `e2e` job.

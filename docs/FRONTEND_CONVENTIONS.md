@@ -27,10 +27,10 @@ src/app/
     data-access/       repository contracts (repositories.ts), query helpers, createQuery()
     backend/           provideBackend() and backend-neutral contracts (AuthSession, FileStorage)
     supabase/          Supabase client, auth, guards, repositories (SupabaseCollection base)
-    services/          EntityDirectory, FleetAnalytics, TripWorkflowService, NotificationCenterService,
-                       PermissionService, ClockService
-    domain/            profitability, fuel analysis, trip rules, expiry & maintenance status
-    formatting/        Intl formatters, currency (simulated rates), FormatService, pipes
+    services/          EntityDirectory, TripLookup, TripMargins, TripWorkflowService, NotificationCenterService,
+                       PermissionService, SubscriptionService, ErrorLogService, ClockService
+    domain/            profitability, fuel analysis, trip rules, expiry & maintenance status, places
+    formatting/        Intl formatters, currency (rates per company and day), FormatService, pipes
     i18n/              TranslationService, `t` pipe, resources/<lang>/<feature>.ts
     state/             preferences, theme, company settings
   shared/
@@ -46,9 +46,17 @@ src/app/
   never JSON imports in components.
 - Paged lists: `createQuery(() => ({ …filters, version: repo.changes() }), (q) => repo.list(q))`.
   `query.initialLoading()` → skeleton, `query.error()` → error state with retry, `query.loading()` → `.is-refreshing`.
-- Cross-entity lookups / aggregates: `EntityDirectory` (all collections as signals, `plate()`, `driverName()`,
-  `customerName()`, `routeLabel()`, `entityLabel()`, `entityLink()`), and `FleetAnalytics`
-  (`tripProfitability()`, `profitabilityOf(id)`, `fuelAnalysis()`, `maintenanceCostPerKm()`).
+- Master data lookups: `EntityDirectory` (vehicles, drivers, trailers, customers, users and routes as
+  signals; `plate()`, `driverName()`, `customerName()`, `routeLabel()`, `entityLabel()`, `entityLink()`).
+  It does not hold trips, costs or documents: ask the repository for the rows the page shows
+  (filters, `ids`, `count()`), and use `TripLookup` for trip references in lists.
+- Totals and derived figures come from the database through `AnalyticsRepository`
+  (`tripProfitability()`, `fuelAnalysis()`, `dashboard()`, `customerMetrics()`). Never load a whole
+  collection to add it up in the browser.
+- Errors: `inject(ErrorLogService).report(error, 'feature.action')` where a failure is handled with a
+  message; never `console.error`. Uncaught errors are reported by the application's `ErrorHandler`.
+- Read-only companies: `PermissionService.can()` already denies the write permissions when the
+  subscription has ended, so `*appCan` hides the actions. Do not add separate checks.
 - Mutations go through the repository or a facade; repositories bump `changes()` so every query refreshes.
 - Trip status changes MUST use `TripWorkflowService.changeStatus()` (syncs vehicle/driver/trailer status);
   creation/updates via `TripWorkflowService.create()/update()`.
@@ -61,9 +69,10 @@ src/app/
   currency → shown in the user's display currency), `fmtDate: 'short'|'medium'|'long'|'datetime'|'time'|'monthYear'|'month'|'dayMonth'`,
   `relativeTime`, `num: maxDigits`, `pct` (ratio → %), `distance` (km), `volume` (litres). Import `...FORMAT_PIPES`.
 - Transactions are always displayed in their **original currency** (`<app-money [value]="x.amount" showConverted />`
-  adds the simulated reporting equivalent with its rate in a tooltip).
-- Aggregates across currencies: convert with `CurrencyService.sumToReporting()` / `toReporting()` or use
-  FleetAnalytics (already in reporting currency), display with `| reporting`, and put
+  adds the indicative reporting equivalent with its rate in a tooltip).
+- Aggregates across currencies: use the figures of `AnalyticsRepository` (already in the reporting currency,
+  each amount at the rate of its day) or convert with `CurrencyService.sumToReporting()` / `toReporting()`,
+  display with `| reporting`, and put
   `<app-simulated-notice />` next to them (`always` when the aggregate itself mixes currencies).
 - Calendar dates are `YYYY-MM-DD` strings; timestamps are ISO with offset. Use `core/formatting/date-utils.ts`.
 
@@ -131,7 +140,7 @@ Component SCSS: `@use 'mixins' as *;` → `up(md)`, `down(md)` (sm 480, md 768, 
 - Forms in drawers (`app-modal variant="drawer"`) unless the workflow is long (trip creation is a full page).
 - Deleting asks for confirmation; success and failure give a toast.
 - Status is never colour-only (badges carry text). Interactive elements are keyboard reachable with visible focus.
-- Fuel warnings are "to review", never accusations of fraud. Simulated currency conversions are always labelled.
+- Fuel warnings are "to review", never accusations of fraud. Currency conversions are indicative and always labelled; map positions are estimates and labelled as such.
 - Contribution margin ≠ net profit; label actual / estimated / allocated values explicitly.
 
 ## Query-param conventions (deep links from dashboard, notifications, search)
