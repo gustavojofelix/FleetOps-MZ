@@ -1,0 +1,47 @@
+<section class="card" aria-labelledby="demo-panel-title">
+  <header class="card__header card__header--bordered panel-header">
+    <div>
+      <h2 class="card__title" id="demo-panel-title">{{ 'settings.demoData.title' | t }}</h2>
+      <p class="card__subtitle">{{ 'settings.demoData.subtitle' | t }}</p>
+    </div>
+    <app-settings-scope scope="company" />
+  </header>
+
+  <div class="card__body panel-body">
+    <p>{{ 'settings.demoData.description' | t }}</p>
+    <ul class="demo-list">
+      <li><app-icon name="truck" [size]="16" /> {{ 'settings.demoData.items.fleet' | t }}</li>
+      <li><app-icon name="route" [size]="16" /> {{ 'settings.demoData.items.trips' | t }}</li>
+      <li><app-icon name="receipt" [size]="16" /> {{ 'settings.demoData.items.costs' | t }}</li>
+      <li><app-icon name="file-text" [size]="16" /> {{ 'settings.demoData.items.documents' | t }}</li>
+      <li><app-icon name="users" [size]="16" /> {{ 'settings.demoData.items.users' | t }}</li>
+    </ul>
+
+    @if (!canLoad()) {
+      <p class="alert alert--info">
+        <app-icon name="lock" [size]="16" />
+        <span>{{ 'settings.demoData.ownerOnly' | t }}</span>
+      </p>
+    } @else if (!checking() && hasData()) {
+      <p class="alert alert--warning">
+        <app-icon name="info" [size]="16" />
+        <span>{{ 'settings.demoData.hasData' | t }}</span>
+      </p>
+    }
+
+    @if (canLoad()) {
+      <div class="cluster">
+        <button
+          type="button"
+          class="btn btn--primary"
+          [class.btn--loading]="loading()"
+          [disabled]="loading() || checking() || hasData()"
+          (click)="load()"
+        >
+          <app-icon name="archive" [size]="16" />
+          {{ 'settings.demoData.load' | t }}
+        </button>
+      </div>
+    }
+  </div>
+</section>
