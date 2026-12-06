@@ -1,6 +1,7 @@
 import { daysUntilExpiry, expiryStatus } from '../../core/domain/document-status';
 import { FuelAnalysis } from '../../core/domain/fuel-analysis';
 import { maintenanceDisplayStatus, maintenanceTotalCost } from '../../core/domain/maintenance-rules';
+import { AlertCounts, MonthlyPoint, OPERATING_COST_BUCKETS, OperatingCostBucket, PeriodMetrics, emptyOperatingBreakdown } from '../../core/domain/operating-metrics';
 import { TripProfitability, costBucketOf, marginRatio } from '../../core/domain/profitability';
 import { convertMoney } from '../../core/formatting/currency';
 import { addDays, dateOfTimestamp, isWithinRange, monthKey } from '../../core/formatting/date-utils';
@@ -35,13 +36,13 @@ import {
  * include costs not linked to a trip. Contribution margin is not net profit.
  */
 
+export { OPERATING_COST_BUCKETS, emptyOperatingBreakdown };
+export type { MonthlyPoint, OperatingCostBucket, PeriodMetrics };
+
 export interface DateRange {
   from: IsoDate | null;
   to: IsoDate | null;
 }
-
-export type OperatingCostBucket = 'fuel' | 'tolls_fees' | 'driver_allowance' | 'maintenance' | 'other';
-export const OPERATING_COST_BUCKETS: readonly OperatingCostBucket[] = ['fuel', 'tolls_fees', 'driver_allowance', 'maintenance', 'other'];
 
 export interface DashboardSource {
   vehicles: readonly Vehicle[];
@@ -64,8 +65,9 @@ function round2(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-function toReporting(money: Money, reporting: CurrencyCode): number {
-  return convertMoney(money, reporting).converted.amount;
+/** Converted at the rate in force on the day of the transaction. */
+function toReporting(money: Money, reporting: CurrencyCode, on: string): number {
+  return convertMoney(money, reporting, on).converted.amount;
 }
 
 /** Date that attributes a maintenance record to a period. */
@@ -130,28 +132,6 @@ export function fleetSnapshot(vehicles: readonly Vehicle[]): FleetSnapshot {
 
 // ---------------------------------------------------------------- period figures
 
-export interface PeriodMetrics {
-  finishedTrips: number;
-  revenue: number;
-  directCosts: number;
-  contributionMargin: number;
-  /** Ratio (0.25 = 25 %); null when revenue is zero. */
-  marginRatio: number | null;
-  operatingExpenses: number;
-  costBreakdown: Record<OperatingCostBucket, number>;
-  fuelLitres: number;
-  fuelCost: number;
-  maintenanceCost: number;
-  /** Fuel readings in the period flagged for review. */
-  fuelWarnings: number;
-  /** True when any amount behind these figures was converted from another currency. */
-  mixedCurrencies: boolean;
-}
-
-export function emptyOperatingBreakdown(): Record<OperatingCostBucket, number> {
-  return { fuel: 0, tolls_fees: 0, driver_allowance: 0, maintenance: 0, other: 0 };
-}
-
 export function periodMetrics(source: DashboardSource, range: DateRange): PeriodMetrics {
   const { reporting } = source;
   const inRange = (value: string) => isWithinRange(value, range.from, range.to);
@@ -176,18 +156,18 @@ export function periodMetrics(source: DashboardSource, range: DateRange): Period
   for (const record of source.fuel) {
     if (!inRange(record.timestamp)) continue;
     fuelLitres += record.litres;
-    breakdown.fuel += toReporting(record.totalAmount, reporting);
+    breakdown.fuel += toReporting(record.totalAmount, reporting, record.timestamp);
     mixed ||= record.totalAmount.currency !== reporting;
     if (source.fuelAnalysis.get(record.id)?.warnings.length) fuelWarnings += 1;
   }
   for (const expense of source.expenses) {
     if (expense.approvalStatus === 'rejected' || !inRange(expense.date)) continue;
-    breakdown[costBucketOf(expense.category)] += toReporting(expense.amount, reporting);
+    breakdown[costBucketOf(expense.category)] += toReporting(expense.amount, reporting, expense.date);
     mixed ||= expense.amount.currency !== reporting;
   }
   for (const record of source.maintenance) {
     if (record.status !== 'completed' || !inRange(maintenanceDate(record))) continue;
-    breakdown.maintenance += toReporting({ amount: maintenanceTotalCost(record), currency: record.currency }, reporting);
+    breakdown.maintenance += toReporting({ amount: maintenanceTotalCost(record), currency: record.currency }, reporting, maintenanceDate(record));
     mixed ||= record.currency !== reporting;
   }
   for (const bucket of OPERATING_COST_BUCKETS) breakdown[bucket] = round2(breakdown[bucket]);
@@ -211,20 +191,9 @@ export function periodMetrics(source: DashboardSource, range: DateRange): Period
 
 // ---------------------------------------------------------------- monthly trends
 
-export interface MonthlyPoint {
-  month: string;
-  revenue: number;
-  directCosts: number;
-  fuelLitres: number;
-  fuelCost: number;
-  maintenanceCost: number;
-}
-
 export function monthlyTrend(source: DashboardSource, months: readonly string[]): MonthlyPoint[] {
   const { reporting } = source;
-  const points = new Map<string, MonthlyPoint>(
-    months.map((month) => [month, { month, revenue: 0, directCosts: 0, fuelLitres: 0, fuelCost: 0, maintenanceCost: 0 }]),
-  );
+  const points = new Map<string, MonthlyPoint>(months.map((month) => [month, { month, revenue: 0, directCosts: 0, fuelLitres: 0, fuelCost: 0, maintenanceCost: 0 }]));
   for (const trip of source.trips) {
     if (!isFinishedTrip(trip)) continue;
     const point = points.get(monthKey(trip.plannedDeparture));
@@ -237,13 +206,13 @@ export function monthlyTrend(source: DashboardSource, months: readonly string[])
     const point = points.get(monthKey(record.timestamp));
     if (!point) continue;
     point.fuelLitres += record.litres;
-    point.fuelCost += toReporting(record.totalAmount, reporting);
+    point.fuelCost += toReporting(record.totalAmount, reporting, record.timestamp);
   }
   for (const record of source.maintenance) {
     if (record.status !== 'completed') continue;
     const point = points.get(monthKey(maintenanceDate(record)));
     if (!point) continue;
-    point.maintenanceCost += toReporting({ amount: maintenanceTotalCost(record), currency: record.currency }, reporting);
+    point.maintenanceCost += toReporting({ amount: maintenanceTotalCost(record), currency: record.currency }, reporting, maintenanceDate(record));
   }
   return months.map((month) => {
     const point = points.get(month)!;
@@ -274,12 +243,10 @@ export function recentTrips(trips: readonly Trip[], today: IsoDate, limit = 5): 
 
 /** Trips currently committing vehicles: delayed first, then by planned arrival. */
 export function activeTrips(trips: readonly Trip[]): Trip[] {
-  return trips
-    .filter(isActiveTrip)
-    .sort((a, b) => {
-      const delayed = Number(b.status === 'delayed') - Number(a.status === 'delayed');
-      return delayed || a.plannedArrival.localeCompare(b.plannedArrival);
-    });
+  return trips.filter(isActiveTrip).sort((a, b) => {
+    const delayed = Number(b.status === 'delayed') - Number(a.status === 'delayed');
+    return delayed || a.plannedArrival.localeCompare(b.plannedArrival);
+  });
 }
 
 export interface UpcomingMaintenance {
@@ -316,14 +283,7 @@ export function expiringDocuments(documents: readonly FleetDocument[], today: Is
 
 export type AlertSeverity = 'critical' | 'warning' | 'info';
 export type AlertKind =
-  | 'trip_delayed'
-  | 'maintenance_overdue'
-  | 'documents_expired'
-  | 'documents_expiring'
-  | 'licence_expired'
-  | 'licence_expiring'
-  | 'fuel_warnings'
-  | 'expenses_pending';
+  'trip_delayed' | 'maintenance_overdue' | 'documents_expired' | 'documents_expiring' | 'licence_expired' | 'licence_expiring' | 'fuel_warnings' | 'expenses_pending';
 
 export interface DashboardAlert {
   id: string;
@@ -337,6 +297,27 @@ export interface DashboardAlert {
 
 const SEVERITY_ORDER: Record<AlertSeverity, number> = { critical: 0, warning: 1, info: 2 };
 
+/** What the alerts are built from: the delayed trips, the drivers and the counts of the database. */
+export interface AlertSource {
+  trips: readonly Trip[];
+  drivers: readonly Driver[];
+  counts: AlertCounts;
+  today: IsoDate;
+  expiryWarningDays: number;
+}
+
+/** The counts behind the alerts, from the records themselves (the database returns the same in dashboard_metrics()). */
+export function alertCounts(source: Pick<DashboardSource, 'maintenance' | 'documents' | 'expenses' | 'today' | 'expiryWarningDays'>): AlertCounts {
+  const { today, expiryWarningDays } = source;
+  const documentStatuses = source.documents.map((document) => expiryStatus(document.expiryDate, today, expiryWarningDays));
+  return {
+    maintenanceOverdue: source.maintenance.filter((record) => maintenanceDisplayStatus(record, today) === 'overdue').length,
+    documentsExpired: documentStatuses.filter((status) => status === 'expired').length,
+    documentsExpiring: documentStatuses.filter((status) => status === 'expiring').length,
+    expensesPending: source.expenses.filter((expense) => expense.approvalStatus === 'pending').length,
+  };
+}
+
 export interface AlertContext {
   /** Number of fuel readings flagged in the selected period. */
   fuelWarnings: number;
@@ -345,7 +326,7 @@ export interface AlertContext {
 }
 
 /** Operational alerts derived from the data, most severe first. */
-export function buildAlerts(source: DashboardSource, context: AlertContext): DashboardAlert[] {
+export function buildAlerts(source: AlertSource, context: AlertContext): DashboardAlert[] {
   const { today, expiryWarningDays } = source;
   const alerts: DashboardAlert[] = [];
 
@@ -359,19 +340,37 @@ export function buildAlerts(source: DashboardSource, context: AlertContext): Das
     });
   }
 
-  const overdue = source.maintenance.filter((record) => maintenanceDisplayStatus(record, today) === 'overdue').length;
+  const { maintenanceOverdue: overdue, documentsExpired: expired, documentsExpiring: expiring, expensesPending: pending } = source.counts;
   if (overdue) {
-    alerts.push({ id: 'maintenance-overdue', kind: 'maintenance_overdue', severity: 'critical', params: { count: overdue }, link: '/maintenance', queryParams: { status: 'overdue' } });
+    alerts.push({
+      id: 'maintenance-overdue',
+      kind: 'maintenance_overdue',
+      severity: 'critical',
+      params: { count: overdue },
+      link: '/maintenance',
+      queryParams: { status: 'overdue' },
+    });
   }
 
-  const documentStatuses = source.documents.map((document) => expiryStatus(document.expiryDate, today, expiryWarningDays));
-  const expired = documentStatuses.filter((status) => status === 'expired').length;
-  const expiring = documentStatuses.filter((status) => status === 'expiring').length;
   if (expired) {
-    alerts.push({ id: 'documents-expired', kind: 'documents_expired', severity: 'critical', params: { count: expired }, link: '/documents', queryParams: { status: 'expired' } });
+    alerts.push({
+      id: 'documents-expired',
+      kind: 'documents_expired',
+      severity: 'critical',
+      params: { count: expired },
+      link: '/documents',
+      queryParams: { status: 'expired' },
+    });
   }
   if (expiring) {
-    alerts.push({ id: 'documents-expiring', kind: 'documents_expiring', severity: 'warning', params: { count: expiring }, link: '/documents', queryParams: { status: 'expiring' } });
+    alerts.push({
+      id: 'documents-expiring',
+      kind: 'documents_expiring',
+      severity: 'warning',
+      params: { count: expiring },
+      link: '/documents',
+      queryParams: { status: 'expiring' },
+    });
   }
 
   for (const driver of source.drivers) {
@@ -389,12 +388,25 @@ export function buildAlerts(source: DashboardSource, context: AlertContext): Das
   }
 
   if (context.fuelWarnings) {
-    alerts.push({ id: 'fuel-warnings', kind: 'fuel_warnings', severity: 'warning', params: { count: context.fuelWarnings }, link: '/fuel', queryParams: { warnings: '1' } });
+    alerts.push({
+      id: 'fuel-warnings',
+      kind: 'fuel_warnings',
+      severity: 'warning',
+      params: { count: context.fuelWarnings },
+      link: '/fuel',
+      queryParams: { warnings: '1' },
+    });
   }
 
-  const pending = source.expenses.filter((expense) => expense.approvalStatus === 'pending').length;
   if (pending) {
-    alerts.push({ id: 'expenses-pending', kind: 'expenses_pending', severity: 'info', params: { count: pending }, link: '/expenses', queryParams: { approval: 'pending' } });
+    alerts.push({
+      id: 'expenses-pending',
+      kind: 'expenses_pending',
+      severity: 'info',
+      params: { count: pending },
+      link: '/expenses',
+      queryParams: { approval: 'pending' },
+    });
   }
 
   // Stable sort keeps the insertion order inside each severity.

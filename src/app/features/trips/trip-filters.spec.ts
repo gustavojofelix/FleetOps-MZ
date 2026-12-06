@@ -1,11 +1,4 @@
-import {
-  isTripDeletable,
-  isTripEditable,
-  parseStatusList,
-  quickFilterOf,
-  serializeStatusList,
-  toggleStatus,
-} from './trip-filters';
+import { isTripDeletable, isTripEditable, parseStatusList, quickFilterOf, serializeStatusList, toggleStatus } from './trip-filters';
 
 describe('trip list filters', () => {
   it('parses status lists from query params', () => {

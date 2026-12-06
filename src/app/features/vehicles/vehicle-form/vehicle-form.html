@@ -60,7 +60,9 @@
         </div>
       }
       <div class="field">
-        <label class="field__label" for="v-vin">{{ 'vehicles.fields.vin' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label>
+        <label class="field__label" for="v-vin"
+          >{{ 'vehicles.fields.vin' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label
+        >
         <input id="v-vin" class="input mono" formControlName="vin" autocomplete="off" />
         <app-field-error [control]="form.controls.vin" />
       </div>
@@ -112,7 +114,9 @@
         <app-field-error [control]="form.controls.payloadTonnes" />
       </div>
       <div class="field">
-        <label class="field__label" for="v-acq">{{ 'vehicles.fields.acquisitionDate' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label>
+        <label class="field__label" for="v-acq"
+          >{{ 'vehicles.fields.acquisitionDate' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label
+        >
         <input id="v-acq" class="input" type="date" formControlName="acquisitionDate" />
       </div>
     </div>
@@ -126,9 +130,7 @@
         <select id="v-driver" class="select" formControlName="assignedDriverId" aria-describedby="v-driver-hint">
           <option value="">{{ 'vehicles.noAssignedDriver' | t }}</option>
           @for (option of driverOptions(); track option.id) {
-            <option [value]="option.id">
-              {{ option.label }} {{ option.assignedTo ? ('vehicles.hints.alreadyAssigned' | t: { plate: option.assignedTo }) : '' }}
-            </option>
+            <option [value]="option.id">{{ option.label }} {{ option.assignedTo ? ('vehicles.hints.alreadyAssigned' | t: { plate: option.assignedTo }) : '' }}</option>
           }
         </select>
         <p class="field__hint" id="v-driver-hint">{{ 'vehicles.hints.assignedDriver' | t }}</p>
@@ -139,9 +141,7 @@
           <select id="v-trailer" class="select" formControlName="linkedTrailerId">
             <option value="">{{ 'vehicles.noTrailer' | t }}</option>
             @for (option of trailerOptions(); track option.id) {
-              <option [value]="option.id">
-                {{ option.label }} {{ option.assignedTo ? ('vehicles.hints.alreadyAssigned' | t: { plate: option.assignedTo }) : '' }}
-              </option>
+              <option [value]="option.id">{{ option.label }} {{ option.assignedTo ? ('vehicles.hints.alreadyAssigned' | t: { plate: option.assignedTo }) : '' }}</option>
             }
           </select>
         } @else {
@@ -152,7 +152,9 @@
         }
       </div>
       <div class="field field--full">
-        <label class="field__label" for="v-notes">{{ 'vehicles.fields.notes' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label>
+        <label class="field__label" for="v-notes"
+          >{{ 'vehicles.fields.notes' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label
+        >
         <textarea id="v-notes" class="textarea" formControlName="notes" rows="3"></textarea>
         <app-field-error [control]="form.controls.notes" />
       </div>

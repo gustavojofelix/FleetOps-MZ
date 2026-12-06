@@ -77,11 +77,11 @@
           </li>
         }
       </ul>
-      @if (!loading() && outsideRegion().length) {
+      @if (!loading() && unlocated()) {
         <p class="fleet-map__outside text-sm muted">
           <app-icon name="info" [size]="14" />
           <span>
-            {{ 'dashboard.map.outsideRegion' | t: { count: outsideRegion().length } }}
+            {{ 'dashboard.map.unlocated' | t: { count: unlocated() } }}
             <a class="cell-link" routerLink="/trips" [queryParams]="activeTripsQuery">{{ 'common.actions.viewAll' | t }}</a>
           </span>
         </p>

@@ -1,10 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { EntityInput, SortSpec } from '../../data-access/query.model';
 import { DriverRepository, TrailerRepository, TripQuery, TripRepository, VehicleRepository } from '../../data-access/repositories';
-import { addDays } from '../../formatting/date-utils';
 import { Trip, TripEvent, TripEventType, TripStatus } from '../../models';
 import { toError } from '../supabase-client';
-import { FilterBuilder, SupabaseCollection, eqIf } from '../supabase-collection';
+import { FilterBuilder, SupabaseCollection, eqIf, timestampRange } from '../supabase-collection';
 
 /**
  * Trips on Supabase. Status changes and creation go through RPCs (trip + timeline event in one
@@ -17,20 +16,18 @@ export class SupabaseTripRepository extends SupabaseCollection<Trip, TripQuery> 
 
   protected readonly table = 'trips';
   protected override readonly select = '*, trip_events(id, occurred_at, type, status, location, note)';
-  protected readonly searchColumns = [
-    'reference',
-    'customer_reference',
-    'origin->>city',
-    'destination->>city',
-    'cargo->>containerRef',
-    'cargo->>description',
-  ];
+  protected readonly searchColumns = ['reference', 'customer_reference', 'origin->>city', 'destination->>city', 'cargo->>containerRef', 'cargo->>description'];
   protected readonly defaultSort: SortSpec = { field: 'plannedDeparture', direction: 'desc' };
   protected override readonly sortAliases = { 'revenue.amount': 'revenue_amount' };
   protected override readonly moneyFields = ['revenue'];
   protected override readonly readOnlyFields = ['timeline'];
   protected override readonly emptyAsNull = ['trailerId', 'routeId'];
   protected override readonly embeddedOrder = [{ table: 'trip_events', column: 'occurred_at' }];
+
+  /** Lists that do not show the timeline skip the events of every trip. */
+  protected override selectFor(query: TripQuery): string {
+    return query.withTimeline === false ? '*' : this.select;
+  }
 
   protected applyFilters(request: FilterBuilder, query: TripQuery): FilterBuilder {
     if (query.statuses?.length) request = request.in('status', query.statuses);
@@ -43,24 +40,20 @@ export class SupabaseTripRepository extends SupabaseCollection<Trip, TripQuery> 
     ] as const) {
       request = eqIf(request, column, value);
     }
-    if (query.from) request = request.gte('planned_departure', query.from);
-    if (query.to) request = request.lt('planned_departure', addDays(query.to, 1));
-    return request;
+    return timestampRange(request, 'planned_departure', query.from, query.to);
   }
 
   protected override fromRow(row: Record<string, unknown>): Trip {
     const { trip_events: embedded, ...columns } = row;
     const trip = super.fromRow(columns);
-    trip.timeline = ((embedded ?? []) as Record<string, unknown>[]).map(
-      (e): TripEvent => ({
-        id: e['id'] as string,
-        timestamp: e['occurred_at'] as string,
-        type: e['type'] as TripEventType,
-        status: (e['status'] as TripStatus | null) ?? null,
-        location: (e['location'] as string) ?? '',
-        note: (e['note'] as string) ?? '',
-      }),
-    );
+    trip.timeline = ((embedded ?? []) as Record<string, unknown>[]).map((e): TripEvent => ({
+      id: e['id'] as string,
+      timestamp: e['occurred_at'] as string,
+      type: e['type'] as TripEventType,
+      status: (e['status'] as TripStatus | null) ?? null,
+      location: (e['location'] as string) ?? '',
+      note: (e['note'] as string) ?? '',
+    }));
     return trip;
   }
 

@@ -1,26 +1,10 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  ElementRef,
-  afterNextRender,
-  computed,
-  effect,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type * as Leaflet from 'leaflet';
-import {
-  MAP_REGION,
-  TrackingPhase,
-  activeTrackableTrips,
-  isInMapRegion,
-  splitPath,
-  trackFleet,
-  tripPath,
-} from '../../../core/domain/fleet-tracking';
+import { createQuery } from '../../../core/data-access/query';
+import { TripRepository } from '../../../core/data-access/repositories';
+import { TRACKED_TRIP_STATUSES, TrackingPhase, splitPath, trackFleet } from '../../../core/domain/fleet-tracking';
+import { DEFAULT_MAP_BOUNDS } from '../../../core/domain/places';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../core/i18n/translation.service';
@@ -31,8 +15,9 @@ import { Icon } from '../../../shared/ui/icon/icon';
 import { TooltipDirective } from '../../../shared/ui/tooltip/tooltip.directive';
 import { DriverPopup } from './driver-popup/driver-popup';
 import { UnitView } from './fleet-map.model';
+import { ErrorLogService } from '../../../core/services/error-log.service';
 
-/** Simulated milliseconds per real millisecond. */
+/** Clock milliseconds per real millisecond. */
 const SPEEDS = [1, 60, 600, 3600] as const;
 const TICK_MS = 200;
 
@@ -61,8 +46,9 @@ interface UnitLayers {
 }
 
 /**
- * Live map of where every on-duty driver is. Positions are simulated from the active trips
- * (see core/domain/fleet-tracking.ts) on a clock that can be paused and accelerated.
+ * Map of where every on-duty driver is. There is no GPS: positions are estimated from the active
+ * trips, their schedule and the waypoints of their route (see core/domain/fleet-tracking.ts), on
+ * a clock that can be paused and accelerated to look ahead.
  */
 @Component({
   selector: 'app-fleet-map',
@@ -72,14 +58,22 @@ interface UnitLayers {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FleetMap {
+  private readonly errors = inject(ErrorLogService);
   private readonly directory = inject(EntityDirectory);
+  private readonly tripRepo = inject(TripRepository);
   private readonly clock = inject(ClockService);
   private readonly i18n = inject(TranslationService);
   private readonly canvas = viewChild.required<ElementRef<HTMLElement>>('canvas');
 
   protected readonly speeds = SPEEDS;
   protected readonly phases = PHASE_ORDER;
-  protected readonly loading = this.directory.loading;
+  /** Only the trips a driver is committed to right now. */
+  private readonly tripsQuery = createQuery(
+    () => this.tripRepo.changes(),
+    () => this.tripRepo.list({ statuses: [...TRACKED_TRIP_STATUSES], withTimeline: false }),
+  );
+  private readonly trips = computed(() => this.tripsQuery.value()?.items ?? []);
+  protected readonly loading = computed(() => this.directory.loading() || this.tripsQuery.initialLoading());
 
   private readonly startMs = Date.parse(this.clock.now());
   protected readonly simMs = signal(this.startMs);
@@ -94,9 +88,14 @@ export class FleetMap {
 
   protected readonly simTime = computed(() => new Date(this.simMs()).toISOString());
 
+  private readonly positions = computed(() => {
+    const routes = this.directory.routeById();
+    return trackFleet(this.trips(), this.directory.drivers(), this.simMs(), (routeId) => (routeId ? routes.get(routeId)?.waypoints : undefined));
+  });
+
   protected readonly units = computed<UnitView[]>(() =>
-    trackFleet(this.directory.trips(), this.directory.drivers(), this.simMs())
-      .sort((a, b) => PHASE_ORDER.indexOf(a.phase) - PHASE_ORDER.indexOf(b.phase))
+    this.positions()
+      .units.sort((a, b) => PHASE_ORDER.indexOf(a.phase) - PHASE_ORDER.indexOf(b.phase))
       .map((unit) => {
         const driver = this.directory.driver(unit.driverId);
         return {
@@ -113,10 +112,8 @@ export class FleetMap {
   protected readonly popupView = computed(() => this.units().find((view) => view.unit.driverId === this.popupId()) ?? null);
   protected readonly followedView = computed(() => this.units().find((view) => view.unit.driverId === this.followId()) ?? null);
 
-  /** Active trips on corridors outside the mapped region (Maputo, Joanesburgo). */
-  protected readonly outsideRegion = computed(() =>
-    activeTrackableTrips(this.directory.trips()).filter((trip) => !isInMapRegion(tripPath(trip))),
-  );
+  /** Active trips and waiting drivers in places the map does not know: they are not drawn. */
+  protected readonly unlocated = computed(() => this.positions().unlocatedTrips.length + this.positions().unlocatedDrivers.length);
   protected readonly activeTripsQuery = { status: 'preparing,in_transit,delayed' };
 
   protected readonly counts = computed(() => {
@@ -126,8 +123,9 @@ export class FleetMap {
   });
 
   private leaflet: typeof Leaflet | null = null;
-  private region: Leaflet.LatLngBounds | null = null;
   private map: Leaflet.Map | null = null;
+  /** The map is fitted to the fleet once, when the first positions are known. */
+  private fitted = false;
   private readonly layers = new Map<string, UnitLayers>();
 
   constructor() {
@@ -148,28 +146,17 @@ export class FleetMap {
         .then((L) => {
           if (this.map || !this.canvas()) return;
           this.leaflet = L;
-          const region = L.latLngBounds(MAP_REGION.southWest, MAP_REGION.northEast);
-          this.region = region;
-          this.map = L.map(this.canvas().nativeElement, {
-            zoomControl: true,
-            attributionControl: true,
-            maxZoom: 13,
-            maxBounds: region.pad(0.15),
-            maxBoundsViscosity: 1,
-          });
-          L.tileLayer(TILES, { attribution: ATTRIBUTION, maxZoom: 19, bounds: region.pad(1) }).addTo(this.map);
-          this.fitRegion();
-          resize = new ResizeObserver(() => {
-            this.map?.invalidateSize();
-            this.lockZoomToRegion();
-          });
+          this.map = L.map(this.canvas().nativeElement, { zoomControl: true, attributionControl: true, minZoom: 4, maxZoom: 13 });
+          L.tileLayer(TILES, { attribution: ATTRIBUTION, maxZoom: 19 }).addTo(this.map);
+          this.map.fitBounds(L.latLngBounds(DEFAULT_MAP_BOUNDS.southWest, DEFAULT_MAP_BOUNDS.northEast));
+          resize = new ResizeObserver(() => this.map?.invalidateSize());
           resize.observe(this.canvas().nativeElement);
           // Panning by hand takes over from "follow on map".
           this.map.on('dragstart', () => this.followId.set(null));
           this.mapState.set('ready');
         })
         .catch((error: unknown) => {
-          console.error('[fleet-map] Leaflet failed to initialise', error);
+          this.errors.report(error, 'dashboard.map');
           this.mapState.set('error');
         });
       destroyRef.onDestroy(() => {
@@ -184,6 +171,10 @@ export class FleetMap {
       const selected = this.selectedId();
       if (this.mapState() !== 'ready' || this.loading()) return;
       this.syncLayers(units, selected);
+      if (!this.fitted) {
+        this.fitted = true;
+        this.fitFleet();
+      }
       const followed = this.followedView();
       if (followed) this.map?.panTo(followed.unit.position, { animate: false });
     });
@@ -227,7 +218,7 @@ export class FleetMap {
   protected fitAll(): void {
     this.selectedId.set(null);
     this.followId.set(null);
-    this.fitRegion();
+    this.fitFleet();
   }
 
   protected speedLabel(speed: number): string {
@@ -296,15 +287,13 @@ export class FleetMap {
     }
   }
 
-  /** Shows the whole region and prevents zooming out beyond it. */
-  private fitRegion(): void {
-    if (!this.map || !this.region) return;
-    this.lockZoomToRegion();
-    this.map.fitBounds(this.region, { padding: [8, 8] });
-  }
-
-  private lockZoomToRegion(): void {
-    if (this.map && this.region) this.map.setMinZoom(this.map.getBoundsZoom(this.region, false, this.leaflet?.point(8, 8)));
+  /** Shows every unit and the routes they are on; the whole country when there is nothing to show. */
+  private fitFleet(): void {
+    const L = this.leaflet;
+    if (!this.map || !L) return;
+    const points = untracked(this.units).flatMap(({ unit }) => [unit.position, ...(unit.path?.points ?? [])]);
+    const bounds = points.length ? L.latLngBounds(points) : L.latLngBounds(DEFAULT_MAP_BOUNDS.southWest, DEFAULT_MAP_BOUNDS.northEast);
+    this.map.fitBounds(bounds, { padding: [24, 24], maxZoom: 9 });
   }
 
   protected phaseLabel(phase: TrackingPhase): string {

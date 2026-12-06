@@ -15,6 +15,15 @@ the contracts in `src/app/core/data-access/repositories.ts`; `provideBackend()`
 | `…210000_documents_files_notifications` | `documents`, bucket `files` + storage policies, `notifications`, `notification_reads`, `notifications_feed` view, `refresh_my_notifications()` |
 | `20261112090000_invitations_and_logo` | `claim_invitations()`, company logo in storage |
 | `20261112120000_demo_seed` | **generated** by `tools/build-demo-seed.mjs`: demo scenario template (`private.demo_template`) and `seed_demo_data()` |
+| `20261205090000_reference_numbers` | `reference_counters`; references of trips, fuel records, expenses, work orders and documents numbered by `before insert` triggers |
+| `…100000_exchange_rates_per_organization` | rates per company and day; `private.rate_to_mzn()`, `private.convert_amount()` |
+| `…110000_analytics` | views `trip_profitability`, `fuel_analysis`; `dashboard_metrics()` |
+| `…120000_customer_metrics` | `customer_metrics()` |
+| `…130000_audit_log` | `audit_log` written by the generic trigger `private.audit()`; authors stamped on status changes and trip events |
+| `…140000_platform_and_client_errors` | `private.platform_admins`, `is_platform_admin()`, `client_errors`, `log_client_error()`, `platform_client_errors()` |
+| `…150000_plans_and_subscriptions` | `plans`, `subscriptions`, `subscription_payments`; read-only after expiry (`private.org_writable`, restrictive policies); vehicle limit trigger; `platform_*` functions |
+| `…160000_route_waypoints` | `routes.waypoints`, filled from `private.corridors` |
+| `…170000_scheduled_jobs` | `private.run_retention()`; pg_cron jobs for notifications and retention |
 
 Rules for new migrations:
 
@@ -23,8 +32,14 @@ Rules for new migrations:
   tenant tables, and `select private.apply_tenant_policies('<table>', array[<write roles>])`.
 - `SECURITY DEFINER` functions live in schema `private` (not exposed by the API) or check membership
   themselves, and always `set search_path = ''`.
-- Test RLS before pushing: the PGlite harness used so far runs each migration with a stubbed `auth`
-  and `storage` schema and checks cross-tenant and per-role access.
+- Business tables that a company must not change after its subscription ends also get
+  `select private.apply_writable_policies('<table>')` (see `…150000_plans_and_subscriptions`).
+- Tables whose changes matter to the owner get the audit trigger (see `…130000_audit_log`).
+- Avoid `alter function … set <custom setting>`: the migration role on Supabase is not a superuser.
+  Use `set_config()` inside the function instead.
+- Test before pushing: `npm run test:db` applies every migration to an in-process Postgres
+  (`tools/db-tests`, PGlite) and checks cross-tenant and per-role access, the triggers and the
+  functions. Totals computed in SQL are compared there with the TypeScript rules in `core/domain`.
 
 ## Roles and permissions
 
@@ -39,7 +54,27 @@ Rules for new migrations:
 | documents | owner, admin, fleet_manager |
 | members, company settings, logo | owner, admin |
 
-Every active member reads all data of their organization.
+Every active member reads all data of their organization. The audit log is read by owner and
+admin; subscription payments by owner, admin and finance. When the subscription has ended
+(`private.org_writable()` is false) nobody writes to the business tables; company settings and
+members stay writable.
+
+Platform administrators (`private.platform_admins`, named by SQL only) are the people of the
+company that runs FleetOps: they read the error log and manage plans and subscriptions through
+the `platform_*` functions, which check the caller. See [DEPLOYMENT.md](DEPLOYMENT.md).
+
+## Reading data
+
+- Lists are filtered, ordered and paged in the database (`list()` with `page` / `pageSize`);
+  `all()` and unpaged lists read the whole result in blocks of 1000 rows.
+- Totals and derived figures come from SQL: the views `trip_profitability` and `fuel_analysis`,
+  and the functions `dashboard_metrics()` and `customer_metrics()` (`AnalyticsRepository`).
+  They run with the caller's rights, so RLS applies.
+- `EntityDirectory` holds only master data (vehicles, drivers, trailers, customers, users,
+  routes). Trips, costs and documents are never loaded whole: pages ask for the rows they show,
+  `TripLookup` resolves trip references in batches.
+- Day boundaries use the company's time zone (`organizations.time_zone` in SQL,
+  `COMPANY_UTC_OFFSET` in date filters).
 
 ## Storage
 
@@ -57,17 +92,18 @@ by the caller and the other users added as members without login. To change the 
 
 ## Notifications
 
-`refresh_my_notifications()` (called when a member opens the app) and, if the `pg_cron` extension
-is enabled, a daily job generate one notification per fact (delays, expiring documents and licences,
+`refresh_my_notifications()` (called when a member opens the app) and a daily pg_cron job
+generate one notification per fact (delays, expiring documents and licences,
 maintenance due/overdue, pending expenses, impossible fuel readings), honouring the company settings.
-Read state is per user (`notification_reads`).
+Read state is per user (`notification_reads`). Notifications older than 180 days and application
+errors older than 90 days are deleted by the daily retention job.
 
 ## Still to do
 
 - E-mail: invitations and digests (Supabase Auth invites or a transactional e-mail provider).
-- Exchange rates: a market-rate source writing to `exchange_rates`.
-- Telematics: real vehicle positions for the fleet map.
-- Aggregates: the dashboard, reports and global search still load every collection of the organization
-  into the browser (`EntityDirectory`, `FleetAnalytics`). Move them to SQL views / RPCs before
-  organizations grow to years of data.
-- Audit log of changes (`audit_log` via triggers).
+- E-mail also blocks password recovery (needs a custom SMTP sender in Supabase Auth).
+- Exchange rates: a market-rate source writing the platform defaults to `exchange_rates`
+  (companies enter their own rates in Settings → Exchange rates).
+- Telematics: real vehicle positions for the fleet map (positions are estimated from the trips).
+- Payments: plans are activated by hand in the platform area; no payment gateway or invoices.
+- A screen to manage routes and their waypoints.

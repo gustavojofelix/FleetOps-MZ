@@ -1,6 +1,7 @@
 import { Injectable, computed, inject } from '@angular/core';
+import { createQuery } from '../../core/data-access/query';
 import { EntityInput } from '../../core/data-access/query.model';
-import { MaintenanceRepository, VehicleRepository } from '../../core/data-access/repositories';
+import { MaintenanceRepository, TripRepository, VehicleRepository } from '../../core/data-access/repositories';
 import { maintenanceDisplayStatus } from '../../core/domain/maintenance-rules';
 import { daysBetween } from '../../core/formatting/date-utils';
 import { TranslationService } from '../../core/i18n/translation.service';
@@ -56,6 +57,8 @@ export interface ServiceForecast {
 
 const FORECAST_WINDOW_DAYS = 45;
 const FORECAST_WINDOW_KM = 3000;
+/** Most recent jobs read for workshop suggestions and for service forecasts. */
+const RECENT_JOBS = 300;
 
 /**
  * Work-order workflows. Starting, finishing and cancelling a work order keeps the vehicle
@@ -65,20 +68,38 @@ const FORECAST_WINDOW_KM = 3000;
 export class MaintenanceFacade {
   private readonly repository = inject(MaintenanceRepository);
   private readonly vehicles = inject(VehicleRepository);
+  private readonly trips = inject(TripRepository);
   private readonly directory = inject(EntityDirectory);
   private readonly clock = inject(ClockService);
   private readonly i18n = inject(TranslationService);
 
   /** Workshops already used in the data, for the form's suggestions. */
+  private readonly recentQuery = createQuery(
+    () => this.repository.changes(),
+    () => this.repository.list({ page: 1, pageSize: RECENT_JOBS }),
+  );
+  /** Work that is not finished: scheduled (overdue included) or in progress. */
+  private readonly openQuery = createQuery(
+    () => this.repository.changes(),
+    () => this.repository.list({ open: true }),
+  );
+  /** The latest completed jobs that announce a next service. */
+  private readonly nextServiceQuery = createQuery(
+    () => this.repository.changes(),
+    () => this.repository.list({ withNextService: true, sort: { field: 'completedDate', direction: 'desc' }, page: 1, pageSize: RECENT_JOBS }),
+  );
+
+  readonly openRecords = computed(() => this.openQuery.value()?.items ?? []);
+
+  /** Workshops used in recent work, for the form's suggestions. */
   readonly workshops = computed(() =>
-    [...new Set(this.directory.maintenance().map((m) => m.workshop.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+    [...new Set((this.recentQuery.value()?.items ?? []).map((m) => m.workshop.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
   );
 
   /** Overdue first, then scheduled by planned date. */
   readonly upcoming = computed<UpcomingItem[]>(() => {
     const today = this.clock.today();
-    return this.directory
-      .maintenance()
+    return this.openRecords()
       .filter((m) => m.status === 'scheduled')
       .map((record) => ({ record, status: maintenanceDisplayStatus(record, today), days: daysBetween(today, record.plannedDate) }))
       .sort((a, b) => a.record.plannedDate.localeCompare(b.record.plannedDate));
@@ -90,10 +111,9 @@ export class MaintenanceFacade {
    */
   readonly forecasts = computed<ServiceForecast[]>(() => {
     const today = this.clock.today();
-    const records = this.directory.maintenance();
-    const open = new Set(records.filter((m) => m.status === 'scheduled' || m.status === 'in_progress').map((m) => m.vehicleId));
+    const open = new Set(this.openRecords().map((m) => m.vehicleId));
     const latest = new Map<string, MaintenanceRecord>();
-    for (const record of records) {
+    for (const record of this.nextServiceQuery.value()?.items ?? []) {
       if (record.status !== 'completed' || (!record.nextServiceDate && !record.nextServiceKm)) continue;
       const current = latest.get(record.vehicleId);
       if (!current || (record.completedDate ?? '') > (current.completedDate ?? '')) latest.set(record.vehicleId, record);
@@ -111,26 +131,17 @@ export class MaintenanceFacade {
     return result.sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999'));
   });
 
-  /** Next number above the highest existing one for the current year: OT-2026-0166. */
-  async nextWorkOrderNumber(): Promise<string> {
-    const year = this.clock.today().slice(0, 4);
-    const pattern = new RegExp(`^OT-${year}-(\\d+)$`);
-    const max = (await this.repository.all()).reduce((highest, record) => {
-      const match = pattern.exec(record.workOrderNumber);
-      return match ? Math.max(highest, Number(match[1])) : highest;
-    }, 0);
-    return `OT-${year}-${String(max + 1).padStart(4, '0')}`;
-  }
-
-  activeTripFor(vehicleId: string): Trip | null {
-    return this.directory.trips().find((trip) => trip.vehicleId === vehicleId && ACTIVE_TRIP_STATUSES.includes(trip.status)) ?? null;
+  /** The running trip of a vehicle, if any. */
+  async activeTripFor(vehicleId: string): Promise<Trip | null> {
+    const result = await this.trips.list({ vehicleId, statuses: [...ACTIVE_TRIP_STATUSES], page: 1, pageSize: 1, withTimeline: false });
+    return result.items[0] ?? null;
   }
 
   /** Create / update; status transitions made in the form get the same vehicle side effects. */
   async save(id: string | null, input: MaintenanceInput): Promise<MaintenanceResult> {
     const previous = id ? await this.repository.getById(id) : undefined;
     const entering = input.status === 'in_progress' && (previous?.status !== 'in_progress' || previous.vehicleId !== input.vehicleId);
-    if (entering) this.assertNoActiveTrip(input.vehicleId);
+    if (entering) await this.assertNoActiveTrip(input.vehicleId);
     const record = id ? await this.repository.update(id, input) : await this.repository.create(input);
     let vehicleInWorkshop: Vehicle | null = null;
     let vehicleReleased: Vehicle | null = null;
@@ -142,7 +153,7 @@ export class MaintenanceFacade {
   }
 
   async start(record: MaintenanceRecord): Promise<MaintenanceResult> {
-    this.assertNoActiveTrip(record.vehicleId);
+    await this.assertNoActiveTrip(record.vehicleId);
     const updated = await this.repository.update(record.id, { status: 'in_progress', startedDate: this.clock.today(), completedDate: null });
     const vehicleInWorkshop = await this.enterWorkshop(updated);
     return { record: updated, vehicleInWorkshop, vehicleReleased: null };
@@ -169,34 +180,24 @@ export class MaintenanceFacade {
     return record.status === 'in_progress' ? this.releaseVehicle(record.vehicleId, record) : null;
   }
 
-  private assertNoActiveTrip(vehicleId: string): void {
+  private async assertNoActiveTrip(vehicleId: string): Promise<void> {
     const vehicle = this.directory.vehicle(vehicleId);
-    const trip = this.activeTripFor(vehicleId);
+    const trip = await this.activeTripFor(vehicleId);
     if (vehicle && trip) throw new VehicleOnTripError(vehicle, trip);
   }
 
   private async enterWorkshop(record: MaintenanceRecord): Promise<Vehicle | null> {
     const vehicle = await this.vehicles.getById(record.vehicleId);
     if (!vehicle || vehicle.status === 'maintenance' || vehicle.status === 'inactive') return null;
-    return this.vehicles.changeStatus(
-      vehicle.id,
-      'maintenance',
-      this.i18n.t('maintenance.statusReason.started', { number: record.workOrderNumber }),
-    );
+    return this.vehicles.changeStatus(vehicle.id, 'maintenance', this.i18n.t('maintenance.statusReason.started', { number: record.workOrderNumber }));
   }
 
   /** Back to available when the vehicle is in maintenance and no other order is still in progress. */
   private async releaseVehicle(vehicleId: string, record: MaintenanceRecord): Promise<Vehicle | null> {
     const vehicle = await this.vehicles.getById(vehicleId);
     if (!vehicle || vehicle.status !== 'maintenance') return null;
-    const stillOpen = (await this.repository.list({ vehicleId, displayStatus: 'in_progress' })).items.some(
-      (m) => m.id !== record.id,
-    );
+    const stillOpen = (await this.repository.list({ vehicleId, displayStatus: 'in_progress' })).items.some((m) => m.id !== record.id);
     if (stillOpen) return null;
-    return this.vehicles.changeStatus(
-      vehicle.id,
-      'available',
-      this.i18n.t('maintenance.statusReason.released', { number: record.workOrderNumber }),
-    );
+    return this.vehicles.changeStatus(vehicle.id, 'available', this.i18n.t('maintenance.statusReason.released', { number: record.workOrderNumber }));
   }
 }

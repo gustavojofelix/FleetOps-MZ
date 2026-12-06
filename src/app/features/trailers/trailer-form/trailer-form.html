@@ -103,15 +103,15 @@
         <select id="t-vehicle" class="select" formControlName="assignedVehicleId" aria-describedby="t-vehicle-hint">
           <option value="">{{ 'trailers.noVehicle' | t }}</option>
           @for (option of vehicleOptions(); track option.id) {
-            <option [value]="option.id">
-              {{ option.label }} {{ option.linkedTo ? ('trailers.hints.alreadyLinked' | t: { plate: option.linkedTo }) : '' }}
-            </option>
+            <option [value]="option.id">{{ option.label }} {{ option.linkedTo ? ('trailers.hints.alreadyLinked' | t: { plate: option.linkedTo }) : '' }}</option>
           }
         </select>
         <p class="field__hint" id="t-vehicle-hint">{{ 'trailers.hints.assignedVehicle' | t }}</p>
       </div>
       <div class="field field--full">
-        <label class="field__label" for="t-notes">{{ 'trailers.fields.notes' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label>
+        <label class="field__label" for="t-notes"
+          >{{ 'trailers.fields.notes' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label
+        >
         <textarea id="t-notes" class="textarea" formControlName="notes" rows="3"></textarea>
         <app-field-error [control]="form.controls.notes" />
       </div>

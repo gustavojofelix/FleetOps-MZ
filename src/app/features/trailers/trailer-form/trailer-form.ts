@@ -151,7 +151,9 @@ export class TrailerForm {
   }
 
   private unique(control: AbstractControl, field: 'plateNumber' | 'fleetNumber'): ValidationErrors | null {
-    const value = String(control.value ?? '').trim().toUpperCase();
+    const value = String(control.value ?? '')
+      .trim()
+      .toUpperCase();
     if (!value) return null;
     const clash = this.directory.trailers().some((t) => t.id !== this.trailer()?.id && t[field].toUpperCase() === value);
     if (!clash) return null;

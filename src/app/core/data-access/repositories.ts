@@ -1,6 +1,17 @@
 import { Signal } from '@angular/core';
 import {
   AppNotification,
+  AuditAction,
+  AuditEntry,
+  AuditTable,
+  ClientError,
+  ClientErrorReport,
+  PaymentInput,
+  Plan,
+  PlatformOrganization,
+  SubscriptionInput,
+  SubscriptionOverview,
+  SubscriptionPayment,
   AppUser,
   ApprovalStatus,
   CurrencyCode,
@@ -12,9 +23,12 @@ import {
   Driver,
   DriverStatus,
   EntityType,
+  ExchangeRateEntry,
+  ExchangeRateInput,
   Expense,
   ExpenseCategory,
   FleetDocument,
+  IsoDate,
   FuelRecord,
   MaintenanceDisplayStatus,
   MaintenanceRecord,
@@ -34,21 +48,29 @@ import {
   VehicleStatus,
   VehicleType,
 } from '../models';
+import { CustomerMetrics } from '../domain/customer-metrics';
+import { FuelAnalysis } from '../domain/fuel-analysis';
+import { DashboardFigures } from '../domain/operating-metrics';
+import { TripProfitability } from '../domain/profitability';
 import { DateRangeFilter, EntityInput, ListQuery, PagedResult } from './query.model';
 
 /*
  * Data-access contracts. Pages and facades depend only on these abstract classes, which are
- * also the DI tokens. The current implementations are local mocks (core/services/mock-*);
- * a Supabase implementation can be provided instead without touching the UI.
- * Every method is asynchronous even though the mock data is local.
+ * also the DI tokens; core/backend/backend.ts binds them to the Supabase implementations.
  */
 
 export abstract class CrudRepository<T extends { id: string }, Q extends ListQuery = ListQuery> {
   /** Increments after every mutation; read it inside reactive queries to refetch. */
   abstract readonly changes: Signal<number>;
+  /** Without page/pageSize, every match (read in blocks). */
   abstract list(query?: Q): Promise<PagedResult<T>>;
+  /** Number of rows matching the query, without reading them. */
+  abstract count(query?: Q): Promise<number>;
+  /** The whole collection. Only for small reference data (vehicles, drivers, customers…). */
   abstract all(): Promise<T[]>;
   abstract getById(id: string): Promise<T | undefined>;
+  /** The rows with these ids (unknown ids are skipped), in no particular order. */
+  abstract getByIds(ids: readonly string[]): Promise<T[]>;
   abstract create(input: EntityInput<T>): Promise<T>;
   abstract update(id: string, changes: Partial<EntityInput<T>>): Promise<T>;
   abstract delete(id: string): Promise<void>;
@@ -90,6 +112,8 @@ export interface TripQuery extends ListQuery, DateRangeFilter {
   driverId?: string | null;
   trailerId?: string | null;
   routeId?: string | null;
+  /** False to read trips without their timeline (lists, lookups, analysis): `timeline` is []. */
+  withTimeline?: boolean;
 }
 export abstract class TripRepository extends CrudRepository<Trip, TripQuery> {
   /** Updates the status and appends a timeline event (with actual times where relevant). */
@@ -119,6 +143,13 @@ export interface MaintenanceQuery extends ListQuery, DateRangeFilter {
   vehicleId?: string | null;
   displayStatus?: MaintenanceDisplayStatus | null;
   type?: MaintenanceType | null;
+  /** Only work that is not finished: scheduled (overdue included) or in progress. */
+  open?: boolean;
+  /** Period on the completion date (the DateRangeFilter is on the planned date). */
+  completedFrom?: IsoDate | null;
+  completedTo?: IsoDate | null;
+  /** Only completed jobs that announce the next service (date or odometer). */
+  withNextService?: boolean;
 }
 export abstract class MaintenanceRepository extends CrudRepository<MaintenanceRecord, MaintenanceQuery> {}
 
@@ -127,6 +158,8 @@ export interface DocumentQuery extends ListQuery {
   entityType?: EntityType | null;
   entityId?: string | null;
   status?: DocumentStatus | null;
+  /** Days before expiry from which a document counts as "expiring" (company setting; default 30). */
+  warningDays?: number;
 }
 export abstract class DocumentRepository extends CrudRepository<FleetDocument, DocumentQuery> {}
 
@@ -155,7 +188,107 @@ export abstract class OrganizationRepository {
   abstract reset(): void;
 }
 
+export interface ProfitabilityQuery extends DateRangeFilter {
+  /** Only these trips. */
+  tripIds?: readonly string[];
+  statuses?: readonly TripStatus[] | null;
+  customerId?: string | null;
+  vehicleId?: string | null;
+  driverId?: string | null;
+  trailerId?: string | null;
+}
+
+export interface FuelAnalysisQuery extends DateRangeFilter {
+  /** Only these fuel records. */
+  recordIds?: readonly string[];
+  vehicleId?: string | null;
+  driverId?: string | null;
+  tripId?: string | null;
+  /** Only readings flagged for review. */
+  warningsOnly?: boolean;
+}
+
+export interface DashboardQuery {
+  period: DateRangeFilter;
+  /** Comparison period; null for none. */
+  previous: DateRangeFilter | null;
+  trendMonths: number;
+}
+
+/**
+ * Figures computed by the database from the whole history of the company (margins, fuel
+ * consistency checks, period totals), so pages never load that history to derive them.
+ * They follow the rules in core/domain; read the data repositories' `changes` to refetch.
+ */
+export abstract class AnalyticsRepository {
+  /** Contribution margin of trips, in the reporting currency. */
+  abstract tripProfitability(query: ProfitabilityQuery): Promise<TripProfitability[]>;
+  /** Fuel records checked against the previous record of the same vehicle. */
+  abstract fuelAnalysis(query: FuelAnalysisQuery): Promise<FuelAnalysis[]>;
+  abstract dashboard(query: DashboardQuery): Promise<DashboardFigures>;
+  /** Figures of every customer with trips, by customer id; the period only affects the "in period" fields. */
+  abstract customerMetrics(period: DateRangeFilter): Promise<Map<string, CustomerMetrics>>;
+}
+
+export interface AuditQuery extends DateRangeFilter {
+  table?: AuditTable | null;
+  action?: AuditAction | null;
+  /** Member who made the change. */
+  memberId?: string | null;
+  page: number;
+  pageSize: number;
+}
+
+/** Who changed what and when, newest first. Read-only: the database writes it. */
+export abstract class AuditRepository {
+  abstract list(query: AuditQuery): Promise<PagedResult<AuditEntry>>;
+}
+
+/** Exchange rates: the platform defaults (read-only) and the rates entered by the company. */
+export abstract class ExchangeRateRepository {
+  abstract readonly changes: Signal<number>;
+  /** Platform and company rates, newest first. */
+  abstract all(): Promise<ExchangeRateEntry[]>;
+  /** Stores the company's rate for a day, replacing one already entered for that day. */
+  abstract save(input: ExchangeRateInput): Promise<ExchangeRateEntry>;
+  /** Deletes one of the company's rates. */
+  abstract delete(id: string): Promise<void>;
+}
+
 /** Reference data: frequently operated routes. */
 export abstract class RouteRepository {
   abstract all(): Promise<RouteDefinition[]>;
+}
+
+/**
+ * What belongs to the company that runs FleetOps and not to one customer: the application's
+ * error log and (for platform administrators only) the administration of the platform.
+ */
+export abstract class PlatformRepository {
+  /** True when the signed-in user is a platform administrator. */
+  abstract isAdmin(): Promise<boolean>;
+  /** Stores an error raised in the browser. Does nothing for visitors. */
+  abstract logClientError(report: ClientErrorReport): Promise<void>;
+  /** Stored errors, newest first (platform administrators). */
+  abstract clientErrors(page: number, pageSize: number): Promise<PagedResult<ClientError>>;
+  /** Deletes the errors older than the given number of days (0 = all); returns how many. */
+  abstract clearClientErrors(olderThanDays: number): Promise<number>;
+  /** Every customer company with its subscription and usage, newest first. */
+  abstract organizations(): Promise<PlatformOrganization[]>;
+  /** Sets plan, status and dates of a company's subscription. */
+  abstract setSubscription(input: SubscriptionInput): Promise<void>;
+  /** Records a payment; with a paid period, the subscription becomes active until its end. */
+  abstract recordPayment(input: PaymentInput): Promise<void>;
+  abstract payments(organizationId: string): Promise<SubscriptionPayment[]>;
+  /** Creates the plan or replaces the one with the same code. */
+  abstract savePlan(plan: Plan): Promise<void>;
+}
+
+/** The subscription of the signed-in company (read-only: platform administrators change it). */
+export abstract class SubscriptionRepository {
+  abstract overview(): Promise<SubscriptionOverview>;
+  /** Every plan, in display order (inactive ones included). */
+  abstract plans(): Promise<Plan[]>;
+  /** Payments recorded for the company, newest first (owner, admin and finance). */
+  abstract payments(): Promise<SubscriptionPayment[]>;
 }

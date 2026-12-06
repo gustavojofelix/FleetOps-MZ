@@ -44,4 +44,10 @@
       <button type="button" class="link-button" (click)="signOut()">{{ 'auth.onboarding.signOut' | t }}</button>
     </p>
   </section>
+
+  <p class="auth__legal">
+    <a routerLink="/terms">{{ 'legal.links.terms' | t }}</a>
+    <span aria-hidden="true">·</span>
+    <a routerLink="/privacy">{{ 'legal.links.privacy' | t }}</a>
+  </p>
 </main>

@@ -5,15 +5,7 @@ export type TripStatus = 'planned' | 'preparing' | 'in_transit' | 'delayed' | 'd
 export type CargoType = 'container' | 'bulk' | 'general' | 'fuel' | 'refrigerated' | 'abnormal';
 export type TripEventType = 'created' | 'status_change' | 'checkpoint' | 'border_crossing' | 'note' | 'delay';
 
-export const TRIP_STATUSES: readonly TripStatus[] = [
-  'planned',
-  'preparing',
-  'in_transit',
-  'delayed',
-  'delivered',
-  'completed',
-  'cancelled',
-];
+export const TRIP_STATUSES: readonly TripStatus[] = ['planned', 'preparing', 'in_transit', 'delayed', 'delivered', 'completed', 'cancelled'];
 export const CARGO_TYPES: readonly CargoType[] = ['container', 'bulk', 'general', 'fuel', 'refrigerated', 'abnormal'];
 
 /** Statuses during which a vehicle, driver and trailer are committed to the trip. */

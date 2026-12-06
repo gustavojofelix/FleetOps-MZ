@@ -93,7 +93,15 @@
           </span>
         </div>
         <table class="rates__table">
-          <caption class="visually-hidden">{{ 'settings.preferences.ratesTitle' | t }} — {{ 'settings.preferences.ratesLabel' | t }}</caption>
+          <caption class="visually-hidden">
+            {{
+              'settings.preferences.ratesTitle' | t
+            }}
+            —
+            {{
+              'settings.preferences.ratesLabel' | t
+            }}
+          </caption>
           <thead>
             <tr>
               <th scope="col">{{ 'settings.preferences.rateCurrency' | t }}</th>
@@ -101,15 +109,20 @@
             </tr>
           </thead>
           <tbody>
-            @for (row of rates; track row.code) {
+            @for (row of rates(); track row.code) {
               <tr>
-                <th scope="row">{{ 'settings.preferences.rateRow' | t: { code: row.code } }} <span class="muted">· {{ currencyMeta[row.code].nameKey | t }}</span></th>
-                <td class="num">{{ row.rate | amount: 'MZN' }}</td>
+                <th scope="row">
+                  {{ 'settings.preferences.rateRow' | t: { code: row.code } }} <span class="muted">· {{ currencyMeta[row.code].nameKey | t }}</span>
+                </th>
+                <td class="num">{{ row.rate | num: 6 : 2 }} MZN</td>
               </tr>
             }
           </tbody>
         </table>
-        <p class="text-xs muted">{{ 'settings.preferences.ratesEffective' | t: { date: (ratesEffectiveDate | fmtDate: 'medium') } }}</p>
+        <p class="text-xs muted">
+          {{ 'settings.preferences.ratesEffective' | t: { date: (ratesEffectiveDate() | fmtDate: 'medium') } }}
+          · <a routerLink="/settings" [queryParams]="{ tab: 'rates' }">{{ 'settings.preferences.ratesManage' | t }}</a>
+        </p>
       </div>
     </fieldset>
 

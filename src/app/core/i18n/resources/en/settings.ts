@@ -13,7 +13,9 @@ export const settings: TranslationOf<typeof source> = {
   tabs: {
     company: 'Company profile',
     regional: 'Regional & financial',
+    rates: 'Exchange rates',
     notifications: 'Notifications',
+    subscription: 'Subscription',
     preferences: 'My preferences',
     data: 'Demo data',
   },
@@ -30,7 +32,8 @@ export const settings: TranslationOf<typeof source> = {
     },
     load: 'Load demo data',
     ownerOnly: 'Only the owner or an administrator can load demo data.',
-    hasData: 'This company already has data (vehicles, drivers, customers or trips). Demo data can only be loaded into an empty company, so it never mixes with real data.',
+    hasData:
+      'This company already has data (vehicles, drivers, customers or trips). Demo data can only be loaded into an empty company, so it never mixes with real data.',
     confirmTitle: 'Load demo data?',
     confirmMessage: 'The company will get a complete fictional scenario. Use it to explore the app before entering your own data.',
     loaded: 'Demo data loaded ({count} records).',
@@ -85,6 +88,42 @@ export const settings: TranslationOf<typeof source> = {
     logoTooLarge: 'The image is larger than 2 MB.',
     logoPlaceholder: 'No logo',
   },
+  rates: {
+    title: 'Exchange rates',
+    subtitle: 'Rates used to convert amounts in other currencies into the reporting currency.',
+    explanation:
+      'Each amount is converted at the rate in force on the date of the transaction. Until the company enters a rate for a currency, the indicative rate of the platform applies. The original amounts of each transaction are never changed.',
+    current: 'Rates in force today',
+    history: 'Rate history',
+    unit: '1 {currency}',
+    noRate: 'No rate entered',
+    columns: {
+      currency: 'Currency',
+      rate: 'Rate',
+      since: 'In force since',
+      source: 'Source',
+    },
+    source: {
+      company: 'Company',
+      platform: 'Platform indicative',
+    },
+    add: {
+      title: 'Enter a new rate',
+      effectiveDate: 'In force since',
+      effectiveDateHint: 'Applies to transactions from this date onwards. A rate already entered for the same day is replaced.',
+      rate: 'Value of 1 {currency}',
+      submit: 'Enter rate',
+    },
+    deleteLabel: 'Delete the {currency} rate of {date}',
+    confirm: {
+      deleteTitle: 'Delete this {currency} rate?',
+      deleteMessage: 'Transactions in this period will be converted at the previous rate. Report totals may change.',
+    },
+    toasts: {
+      saved: '{currency} rate entered.',
+      deleted: 'Rate deleted.',
+    },
+  },
   regional: {
     title: 'Regional & financial',
     subtitle: 'Default language, reporting currency, time zone and units used across the organization.',
@@ -106,7 +145,8 @@ export const settings: TranslationOf<typeof source> = {
       timeZone: 'Used to display event dates and times.',
     },
     currencyWarningTitle: 'Changing the reporting currency',
-    currencyWarning: 'Historical transactions keep their original currency. Reports and totals will be converted to {currency} using the recorded indicative rates (not market rates).',
+    currencyWarning:
+      'Historical transactions keep their original currency. Reports and totals will be converted to {currency} using the recorded indicative rates (not market rates).',
     example: 'Example: {value}',
     exampleToday: 'Today: {value}',
     timeZones: {
@@ -168,10 +208,12 @@ export const settings: TranslationOf<typeof source> = {
     language: 'Language',
     companyDefaultLanguage: 'Company default ({language})',
     displayCurrency: 'Display currency',
-    displayCurrencyHint: 'Totals are calculated in {reporting} (reporting currency) and can be shown in another currency through an indicative conversion. Transactions always keep their original currency.',
+    displayCurrencyHint:
+      'Totals are calculated in {reporting} (reporting currency) and can be shown in another currency through an indicative conversion. Transactions always keep their original currency.',
     reportingBadge: 'Reporting currency',
     ratesTitle: 'Rates used for conversion',
-    ratesLabel: 'Indicative rates, not market rates',
+    ratesLabel: 'Rates set by the company, not market rates',
+    ratesManage: 'View exchange rates',
     ratesEffective: 'Effective from {date}',
     rateCurrency: 'Currency',
     rateValue: 'Value in MZN',

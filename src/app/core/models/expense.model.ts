@@ -1,18 +1,7 @@
 import { AuditStamps, IsoDate, TenantScoped } from './common.model';
 import { Money } from './money.model';
 
-export type ExpenseCategory =
-  | 'tolls'
-  | 'border_fees'
-  | 'driver_allowance'
-  | 'parking'
-  | 'loading'
-  | 'repairs'
-  | 'tyres'
-  | 'insurance'
-  | 'permits'
-  | 'fines'
-  | 'other';
+export type ExpenseCategory = 'tolls' | 'border_fees' | 'driver_allowance' | 'parking' | 'loading' | 'repairs' | 'tyres' | 'insurance' | 'permits' | 'fines' | 'other';
 export type ApprovalStatus = 'pending' | 'approved' | 'rejected';
 export type PaymentMethod = 'cash' | 'bank_transfer' | 'mobile_money' | 'fuel_card' | 'company_card';
 

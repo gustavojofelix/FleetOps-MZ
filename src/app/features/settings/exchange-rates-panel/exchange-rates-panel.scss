@@ -1,0 +1,9 @@
+@use '../settings-panel';
+
+.form-reset > legend {
+  margin-bottom: var(--space-3);
+}
+
+.rates-actions {
+  margin-top: var(--space-4);
+}

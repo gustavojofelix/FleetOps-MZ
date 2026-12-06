@@ -13,3 +13,6 @@ export * from './maintenance-record.model';
 export * from './document.model';
 export * from './notification.model';
 export * from './user.model';
+export * from './audit.model';
+export * from './platform.model';
+export * from './subscription.model';

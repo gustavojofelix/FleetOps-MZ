@@ -222,7 +222,8 @@ revoke all on function private.demo_row(jsonb, uuid, integer, text[], text[], te
 
 -- Fills the caller's organization with the demo scenario. Owner / admin only, and only while the
 -- organization has no operational data (so it never mixes with or duplicates real records).
-create or replace function public.seed_demo_data()
+-- Called through public.seed_demo_data(), which switches the audit log off for the load.
+create or replace function private.seed_demo_rows()
 returns integer
 language plpgsql
 security definer
@@ -298,6 +299,24 @@ begin
    where dr.organization_id = v_org and jsonb_array_length(dr.incidents) > 0;
 
   perform private.generate_notifications(v_org);
+  return v_total;
+end;
+$$;
+revoke all on function private.seed_demo_rows() from public, anon;
+grant execute on function private.seed_demo_rows() to authenticated;
+
+-- The demo scenario is not anybody's work: it is loaded without audit rows.
+create or replace function public.seed_demo_data()
+returns integer
+language plpgsql
+set search_path = ''
+as $$
+declare
+  v_total integer;
+begin
+  perform set_config('app.skip_audit', 'on', true);
+  v_total := private.seed_demo_rows();
+  perform set_config('app.skip_audit', 'off', true);
   return v_total;
 end;
 $$;

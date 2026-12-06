@@ -34,12 +34,7 @@ export interface MoneyFormatOptions {
   signDisplay?: 'auto' | 'always' | 'exceptZero';
 }
 
-export function formatMoney(
-  amount: number,
-  currency: CurrencyCode,
-  locale: string,
-  options: MoneyFormatOptions = {},
-): string {
+export function formatMoney(amount: number, currency: CurrencyCode, locale: string, options: MoneyFormatOptions = {}): string {
   const digits = CURRENCIES[currency]?.fractionDigits ?? 2;
   const formatOptions: Intl.NumberFormatOptions = {
     style: 'currency',

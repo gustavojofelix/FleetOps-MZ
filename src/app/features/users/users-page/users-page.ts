@@ -230,7 +230,14 @@ export class UsersPage {
     downloadCsv(
       `${t('users.csv.fileName')}-${this.clock.today()}`,
       [t('users.fields.fullName'), t('users.fields.email'), t('users.fields.jobTitle'), t('users.fields.role'), t('users.columns.status'), t('users.columns.lastActive')],
-      result.items.map((u) => [u.fullName, u.email, u.jobTitle, t(`users.roles.${u.role}`), t(`users.status.${u.status}`), u.lastActiveAt ? this.format.date(u.lastActiveAt, 'datetime') : '']),
+      result.items.map((u) => [
+        u.fullName,
+        u.email,
+        u.jobTitle,
+        t(`users.roles.${u.role}`),
+        t(`users.status.${u.status}`),
+        u.lastActiveAt ? this.format.date(u.lastActiveAt, 'datetime') : '',
+      ]),
     );
     this.toast.success(t('common.toasts.exported'));
   }

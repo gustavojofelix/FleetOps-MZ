@@ -23,7 +23,7 @@
 </div>
 
 <nav class="sidebar__nav" [attr.aria-label]="'navigation.mainNavigation' | t">
-  @for (section of sections; track section.labelKey) {
+  @for (section of sections(); track section.labelKey) {
     <div class="nav-section">
       @if (!collapsed) {
         <p class="nav-section__label">{{ section.labelKey | t }}</p>

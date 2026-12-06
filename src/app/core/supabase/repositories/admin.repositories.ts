@@ -7,6 +7,7 @@ import { AppNotification, FleetDocument } from '../../models';
 import { ClockService } from '../../services/clock.service';
 import { toError } from '../supabase-client';
 import { FilterBuilder, SupabaseCollection, eqIf } from '../supabase-collection';
+import { ErrorLogService } from '../../services/error-log.service';
 
 @Injectable()
 export class SupabaseDocumentRepository extends SupabaseCollection<FleetDocument, DocumentQuery> implements DocumentRepository {
@@ -21,7 +22,7 @@ export class SupabaseDocumentRepository extends SupabaseCollection<FleetDocument
     request = eqIf(eqIf(eqIf(request, 'type', query.type), 'entity_type', query.entityType), 'entity_id', query.entityId);
     // Status is derived from the expiry date, like expiryStatus() in document-status.ts.
     const today = this.clock.today();
-    const warningLimit = addDays(today, DEFAULT_EXPIRY_WARNING_DAYS);
+    const warningLimit = addDays(today, query.warningDays ?? DEFAULT_EXPIRY_WARNING_DAYS);
     switch (query.status) {
       case 'no_expiry':
         return request.is('expiry_date', null);
@@ -43,6 +44,7 @@ export class SupabaseDocumentRepository extends SupabaseCollection<FleetDocument
  */
 @Injectable()
 export class SupabaseNotificationRepository extends SupabaseCollection<AppNotification, NotificationQuery> implements NotificationRepository {
+  private readonly errors = inject(ErrorLogService);
   private refreshed: Promise<void> | null = null;
 
   protected readonly table = 'notifications_feed';
@@ -102,9 +104,8 @@ export class SupabaseNotificationRepository extends SupabaseCollection<AppNotifi
   private refreshOnce(): Promise<void> {
     this.refreshed ??= Promise.resolve(this.client.rpc('refresh_my_notifications')).then(({ error }) => {
       // Not fatal: the existing notifications are still shown.
-      if (error) console.error(toError(error));
+      if (error) this.errors.report(toError(error), 'notifications.refresh');
     });
     return this.refreshed;
   }
 }
-

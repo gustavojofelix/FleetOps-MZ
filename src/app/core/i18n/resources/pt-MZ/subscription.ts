@@ -1,0 +1,80 @@
+export const subscription = {
+  title: 'Subscrição',
+  subtitle: 'O plano da empresa, a sua utilização e a validade.',
+  readOnlyNotice: 'A subscrição terminou: a empresa está em modo de leitura. Os dados continuam disponíveis, mas não podem ser alterados até a subscrição ser renovada.',
+  noPlan: 'Sem plano (período de teste)',
+  noEndDate: 'Sem data de fim',
+  daysLeft: {
+    one: 'falta {count} dia',
+    other: 'faltam {count} dias',
+  },
+  vehiclesOfLimit: '{used} de {limit} viaturas',
+  vehiclesNoLimit: '{used} viaturas, sem limite',
+  vehiclesHint: 'Contam as viaturas em serviço; as viaturas inactivas não contam para o limite do plano.',
+  status: {
+    trial: 'Período de teste',
+    active: 'Activa',
+    expired: 'Expirada',
+    cancelled: 'Cancelada',
+  },
+  fields: {
+    status: 'Estado',
+    plan: 'Plano',
+    trialEndsOn: 'Fim do período de teste',
+    validUntil: 'Válida até',
+    vehicles: 'Viaturas em serviço',
+  },
+  plans: {
+    title: 'Planos disponíveis',
+    plan: 'Plano',
+    vehicles: 'Viaturas',
+    price: 'Preço',
+    current: 'Plano actual',
+    upTo: {
+      one: 'Até {count} viatura',
+      other: 'Até {count} viaturas',
+    },
+    unlimited: 'Sem limite',
+    perMonth: '{price} por mês',
+    onRequest: 'Sob consulta',
+  },
+  howToPay: {
+    title: 'Como activar ou renovar',
+    description:
+      'Contacte a equipa do FleetOps para escolher o plano e receber os dados de pagamento. Depois de o pagamento ser confirmado, o plano é activado pela nossa equipa e fica registado nesta página.',
+  },
+  payments: {
+    title: 'Pagamentos registados',
+    paidOn: 'Data',
+    amount: 'Valor',
+    method: 'Método',
+    reference: 'Referência',
+    period: 'Período pago',
+    empty: 'Ainda não há pagamentos registados.',
+  },
+  methods: {
+    bank_transfer: 'Transferência bancária',
+    mobile_money: 'Carteira móvel',
+    cash: 'Numerário',
+    other: 'Outro',
+  },
+  banner: {
+    expired: 'A subscrição terminou: a empresa está em modo de leitura.',
+    cancelled: 'A subscrição foi cancelada: a empresa está em modo de leitura.',
+    trialEndsToday: 'O período de teste termina hoje.',
+    periodEndsToday: 'A subscrição termina hoje.',
+    trialEnding: {
+      one: 'O período de teste termina em {count} dia ({date}).',
+      other: 'O período de teste termina em {count} dias ({date}).',
+    },
+    periodEnding: {
+      one: 'A subscrição termina em {count} dia ({date}).',
+      other: 'A subscrição termina em {count} dias ({date}).',
+    },
+    action: 'Ver subscrição',
+  },
+  errors: {
+    vehicleLimit: 'O plano da empresa não permite mais viaturas em serviço. Inactive uma viatura ou peça a mudança de plano.',
+    readOnly: 'A subscrição da empresa terminou: os dados não podem ser alterados.',
+  },
+};

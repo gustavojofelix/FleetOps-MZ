@@ -107,7 +107,8 @@
                     </span>
                   } @else {
                     <span class="list-row__meta">
-                      {{ 'dashboard.panels.arrival' | t: { date: (trip.plannedArrival | fmtDate: 'dayMonth') } }} · {{ directory.plate(trip.vehicleId) }} · {{ directory.driverName(trip.driverId) }}
+                      {{ 'dashboard.panels.arrival' | t: { date: (trip.plannedArrival | fmtDate: 'dayMonth') } }} · {{ directory.plate(trip.vehicleId) }} ·
+                      {{ directory.driverName(trip.driverId) }}
                     </span>
                   }
                 </span>
@@ -118,7 +119,9 @@
         </ul>
         @if (activeTrips().length > limit) {
           <footer class="card__footer">
-            <a class="link-button" routerLink="/trips" [queryParams]="activeTripsQuery">{{ 'dashboard.panels.moreItems' | t: { count: activeTrips().length - limit } }}</a>
+            <a class="link-button" routerLink="/trips" [queryParams]="activeTripsQuery">{{
+              'dashboard.panels.moreItems' | t: { count: activeTrips().length - limit }
+            }}</a>
           </footer>
         }
       }
@@ -146,7 +149,8 @@
                 <span class="list-row__main">
                   <span class="list-row__title">{{ trip.reference }} · {{ directory.routeLabel(trip) }}</span>
                   <span class="list-row__meta">
-                    {{ directory.customerName(trip.customerId) }} · {{ directory.plate(trip.vehicleId) }} · {{ (trip.actualArrival ?? trip.plannedArrival) | fmtDate: 'dayMonth' }}
+                    {{ directory.customerName(trip.customerId) }} · {{ directory.plate(trip.vehicleId) }} ·
+                    {{ trip.actualArrival ?? trip.plannedArrival | fmtDate: 'dayMonth' }}
                   </span>
                 </span>
                 <span class="list-row__aside"><app-status-badge kind="trip" [value]="trip.status" /></span>
@@ -167,7 +171,11 @@
           <p class="card__subtitle">{{ 'dashboard.charts.fuelSubtitle' | t: { month: chartEndLabel() } }}</p>
         </div>
         <div class="card__actions">
-          <a class="btn btn--ghost btn--sm btn--icon" routerLink="/fuel" [attr.aria-label]="('common.actions.viewDetails' | t) + ' — ' + ('dashboard.charts.fuelTitle' | t)">
+          <a
+            class="btn btn--ghost btn--sm btn--icon"
+            routerLink="/fuel"
+            [attr.aria-label]="('common.actions.viewDetails' | t) + ' — ' + ('dashboard.charts.fuelTitle' | t)"
+          >
             <app-icon name="arrow-right" [size]="16" />
           </a>
         </div>
@@ -284,9 +292,7 @@
               <a class="list-row" [routerLink]="['/vehicles', item.record.vehicleId]" [queryParams]="{ tab: 'maintenance' }">
                 <span class="list-row__main">
                   <span class="list-row__title">{{ directory.plate(item.record.vehicleId) }} · {{ 'maintenance.types.' + item.record.type | t }}</span>
-                  <span class="list-row__meta">
-                    {{ item.record.workOrderNumber }} · {{ item.record.plannedDate | fmtDate: 'medium' }} · {{ item.record.workshop }}
-                  </span>
+                  <span class="list-row__meta"> {{ item.record.workOrderNumber }} · {{ item.record.plannedDate | fmtDate: 'medium' }} · {{ item.record.workshop }} </span>
                 </span>
                 <span class="list-row__aside dashboard__aside-stack">
                   <app-status-badge kind="maintenance" [value]="item.status" />
@@ -298,7 +304,9 @@
         </ul>
         @if (maintenanceQueue().length > limit) {
           <footer class="card__footer">
-            <a class="link-button" routerLink="/maintenance" [queryParams]="{ status: 'scheduled' }">{{ 'dashboard.panels.moreItems' | t: { count: maintenanceQueue().length - limit } }}</a>
+            <a class="link-button" routerLink="/maintenance" [queryParams]="{ status: 'scheduled' }">{{
+              'dashboard.panels.moreItems' | t: { count: maintenanceQueue().length - limit }
+            }}</a>
           </footer>
         }
       }
@@ -339,7 +347,9 @@
         </ul>
         @if (expiringDocuments().length > limit) {
           <footer class="card__footer">
-            <a class="link-button" routerLink="/documents" [queryParams]="{ status: 'expiring' }">{{ 'dashboard.panels.moreItems' | t: { count: expiringDocuments().length - limit } }}</a>
+            <a class="link-button" routerLink="/documents" [queryParams]="{ status: 'expiring' }">{{
+              'dashboard.panels.moreItems' | t: { count: expiringDocuments().length - limit }
+            }}</a>
           </footer>
         }
       }

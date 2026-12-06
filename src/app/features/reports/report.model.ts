@@ -34,19 +34,7 @@ export const REPORT_ICONS: Readonly<Record<ReportId, IconName>> = {
  * How a value is formatted. Money kinds hold numbers in the REPORTING currency and are shown in
  * the report currency; `original` cells carry a Money in its transaction currency.
  */
-export type ValueKind =
-  | 'money'
-  | 'moneyPrecise'
-  | 'number'
-  | 'decimal'
-  | 'percent'
-  | 'margin'
-  | 'litres'
-  | 'km'
-  | 'hours'
-  | 'text'
-  | 'original'
-  | 'rate';
+export type ValueKind = 'money' | 'moneyPrecise' | 'number' | 'decimal' | 'percent' | 'margin' | 'litres' | 'km' | 'hours' | 'text' | 'original' | 'rate';
 
 export interface ReportStat {
   label: string;
@@ -123,9 +111,7 @@ export function barChart(chart: Pick<ReportChart, 'id' | 'title' | 'subtitle' | 
   return { type: 'bar', slices: [], items: [], ...chart };
 }
 
-export function donutChart(
-  chart: Pick<ReportChart, 'id' | 'title' | 'subtitle' | 'kind' | 'slices' | 'centerLabel' | 'centerValue'>,
-): ReportChart {
+export function donutChart(chart: Pick<ReportChart, 'id' | 'title' | 'subtitle' | 'kind' | 'slices' | 'centerLabel' | 'centerValue'>): ReportChart {
   return { type: 'donut', categories: [], series: [], items: [], ...chart };
 }
 

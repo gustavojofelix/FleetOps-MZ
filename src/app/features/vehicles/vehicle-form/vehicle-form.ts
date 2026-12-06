@@ -7,6 +7,7 @@ import { FuelType, VEHICLE_STATUSES, VEHICLE_TYPES, Vehicle, VehicleStatus, Vehi
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
 import { FieldError } from '../../../shared/ui/field-error/field-error';
+import { subscriptionErrorKey } from '../../../core/services/subscription.service';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { emptyToNull, plateNumber, positiveNumber, revealErrors } from '../../../shared/utils/form-utils';
 import { VehiclesFacade } from '../vehicles.facade';
@@ -123,8 +124,8 @@ export class VehicleForm {
         statusHistory: existing?.statusHistory ?? [],
       });
       this.saved.emit(saved);
-    } catch {
-      this.toast.error(this.i18n.t('common.toasts.error'));
+    } catch (error) {
+      this.toast.error(this.i18n.t(subscriptionErrorKey(error) ?? 'common.toasts.error'));
     } finally {
       this.saving.set(false);
     }
@@ -155,7 +156,9 @@ export class VehicleForm {
   }
 
   private unique(control: AbstractControl, field: 'plateNumber' | 'fleetNumber'): ValidationErrors | null {
-    const value = String(control.value ?? '').trim().toUpperCase();
+    const value = String(control.value ?? '')
+      .trim()
+      .toUpperCase();
     if (!value) return null;
     const clash = this.directory.vehicles().some((v) => v.id !== this.vehicle()?.id && v[field].toUpperCase() === value);
     if (!clash) return null;

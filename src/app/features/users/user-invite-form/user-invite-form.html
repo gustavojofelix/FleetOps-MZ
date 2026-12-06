@@ -18,7 +18,9 @@
         <app-field-error [control]="form.controls.email" />
       </div>
       <div class="field field--full">
-        <label class="field__label" for="inv-job">{{ 'users.fields.jobTitle' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label>
+        <label class="field__label" for="inv-job"
+          >{{ 'users.fields.jobTitle' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label
+        >
         <input id="inv-job" class="input" formControlName="jobTitle" autocomplete="off" />
         <app-field-error [control]="form.controls.jobTitle" />
       </div>

@@ -1,14 +1,5 @@
 import { RouteDefinition, Trip } from '../../core/models';
-import {
-  duplicateFormValue,
-  emptyTripForm,
-  isCrossBorder,
-  nextTripReference,
-  routePrefill,
-  suggestArrival,
-  toTripInput,
-  tripToFormValue,
-} from './trip-form.model';
+import { duplicateFormValue, emptyTripForm, isCrossBorder, routePrefill, suggestArrival, toTripInput, tripToFormValue } from './trip-form.model';
 
 const route: RouteDefinition = {
   id: 'r-bei-hre',
@@ -18,6 +9,7 @@ const route: RouteDefinition = {
   typicalDurationHours: 14,
   crossBorder: true,
   borderPost: 'Machipanda / Forbes',
+  waypoints: [],
 };
 
 const trip = {
@@ -90,10 +82,5 @@ describe('trip form mapping', () => {
     expect(suggestArrival('2026-10-25T22:10', 1.5)).toBe('2026-10-25T23:40');
     expect(suggestArrival('2026-10-25T06:02', 1)).toBe('2026-10-25T07:05');
     expect(suggestArrival('', 4)).toBe('');
-  });
-
-  it('generates the next reference for the year', () => {
-    expect(nextTripReference(['VG-2026-0401', 'VG-2026-0447', 'VG-2025-0999', 'X'], '2026')).toBe('VG-2026-0448');
-    expect(nextTripReference([], '2027')).toBe('VG-2027-0001');
   });
 });

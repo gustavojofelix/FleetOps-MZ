@@ -30,11 +30,7 @@ export interface FuelSummary {
   mznRecordCount: number;
 }
 
-export function summariseFuel(
-  records: readonly FuelRecord[],
-  analyses: ReadonlyMap<string, FuelAnalysis>,
-  reporting: CurrencyCode,
-): FuelSummary {
+export function summariseFuel(records: readonly FuelRecord[], analyses: ReadonlyMap<string, FuelAnalysis>, reporting: CurrencyCode): FuelSummary {
   let litres = 0;
   let mznLitres = 0;
   let mznTotal = 0;
@@ -75,12 +71,7 @@ export function summariseFuel(
  * Month keys (YYYY-MM) for the chart: the selected period, or the span of the data when the
  * period is open-ended, capped to the most recent `maxMonths`.
  */
-export function fuelChartMonths(
-  timestamps: readonly IsoDateTime[],
-  from: IsoDate | null,
-  to: IsoDate | null,
-  maxMonths = 12,
-): string[] {
+export function fuelChartMonths(timestamps: readonly IsoDateTime[], from: IsoDate | null, to: IsoDate | null, maxMonths = 12): string[] {
   const keys = timestamps.map((value) => monthKey(value)).sort();
   const start = from ? from.slice(0, 7) : keys[0];
   const end = to ? to.slice(0, 7) : keys[keys.length - 1];
@@ -171,12 +162,7 @@ export function fuelTotal(litres: number | null | undefined, pricePerLitre: numb
 }
 
 /** The latest record of the vehicle strictly before `timestamp` (optionally ignoring the record being edited). */
-export function previousFuelRecord(
-  records: readonly FuelRecord[],
-  vehicleId: string,
-  timestamp: IsoDateTime,
-  excludeId: string | null = null,
-): FuelRecord | null {
+export function previousFuelRecord(records: readonly FuelRecord[], vehicleId: string, timestamp: IsoDateTime, excludeId: string | null = null): FuelRecord | null {
   const limit = time(timestamp);
   let best: FuelRecord | null = null;
   for (const record of records) {
@@ -186,18 +172,4 @@ export function previousFuelRecord(
     if (!best || at > time(best.timestamp)) best = record;
   }
   return best;
-}
-
-/** Next sequential reference such as ABS-02155 (keeps the widest numeric width in use). */
-export function nextReference(existing: readonly string[], prefix: string, minDigits = 5): string {
-  let max = 0;
-  let width = minDigits;
-  const pattern = new RegExp(`^${prefix}-(\\d+)$`);
-  for (const reference of existing) {
-    const match = pattern.exec(reference);
-    if (!match) continue;
-    max = Math.max(max, Number(match[1]));
-    width = Math.max(width, match[1].length);
-  }
-  return `${prefix}-${String(max + 1).padStart(width, '0')}`;
 }

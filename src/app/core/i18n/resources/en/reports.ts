@@ -171,7 +171,8 @@ export const reports: TranslationOf<typeof source> = {
     maintenanceExcluded: 'The estimated maintenance allocation ({amount}) is shown separately and does not reduce the margin.',
     fuelBasis: 'All fuel purchases in the period, whether or not linked to a trip.',
     maintenanceBasis: 'Completed work orders only, by completion date; parts and labour.',
-    vehicleCostBasis: 'Includes all fuel purchases, non-rejected expenses linked to the vehicle and completed maintenance; cost per km uses the distance of the vehicle’s finished trips.',
+    vehicleCostBasis:
+      'Includes all fuel purchases, non-rejected expenses linked to the vehicle and completed maintenance; cost per km uses the distance of the vehicle’s finished trips.',
     outstandingDemo: 'The outstanding balance is not calculated yet: there is no invoicing module.',
     routeBasis: 'Duration uses actual times when recorded; delay compares actual with planned arrival.',
   },

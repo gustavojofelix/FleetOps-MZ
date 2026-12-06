@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { createQuery } from '../../../core/data-access/query';
+import { AnalyticsRepository, DocumentRepository, TripRepository } from '../../../core/data-access/repositories';
+import { customerMetrics, tripReportingDate } from '../../../core/domain/customer-metrics';
 import { CURRENCIES } from '../../../core/formatting/currency';
 import { monthsInRange } from '../../../core/formatting/date-utils';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
@@ -9,7 +12,6 @@ import { TranslationService } from '../../../core/i18n/translation.service';
 import { Customer, CustomerStatus, FINISHED_TRIP_STATUSES } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
-import { FleetAnalytics } from '../../../core/services/fleet-analytics.service';
 import { BarChart } from '../../../shared/ui/charts/bar-chart/bar-chart';
 import { ChartSeries } from '../../../shared/ui/charts/chart.model';
 import { ConfirmService } from '../../../shared/ui/confirm-dialog/confirm.service';
@@ -26,7 +28,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { TooltipDirective } from '../../../shared/ui/tooltip/tooltip.directive';
 import { resolvePeriod } from '../../../shared/utils/period';
 import { CustomerForm } from '../customer-form/customer-form';
-import { CustomersFacade, creditUsage, tripReportingDate } from '../customers.facade';
+import { CustomersFacade, creditUsage } from '../customers.facade';
 import { CanDirective } from '../../../shared/ui/can/can.directive';
 
 export type CustomerTab = 'overview' | 'trips' | 'revenue' | 'documents';
@@ -63,7 +65,9 @@ export class CustomerDetailPage {
   readonly tab = input<string | undefined>();
 
   protected readonly directory = inject(EntityDirectory);
-  private readonly analytics = inject(FleetAnalytics);
+  private readonly analytics = inject(AnalyticsRepository);
+  private readonly tripRepo = inject(TripRepository);
+  private readonly documentRepo = inject(DocumentRepository);
   private readonly facade = inject(CustomersFacade);
   private readonly format = inject(FormatService);
   private readonly clock = inject(ClockService);
@@ -84,11 +88,28 @@ export class CustomerDetailPage {
     { label: this.customer()?.name ?? '…' },
   ]);
 
-  protected readonly trips = computed(() =>
-    this.facade.tripsOf(this.id()).map((trip) => ({ trip, profitability: this.analytics.profitabilityOf(trip.id) })),
+  /** The customer's trips (newest first) with their margins. */
+  private readonly history = createQuery(
+    () => ({ customerId: this.id(), version: this.tripRepo.changes() }),
+    async ({ customerId }) => {
+      const [trips, profitability] = await Promise.all([this.tripRepo.list({ customerId, withTimeline: false }), this.analytics.tripProfitability({ customerId })]);
+      return { trips: trips.items, profitability: new Map(profitability.map((figures) => [figures.tripId, figures])) };
+    },
+  );
+  private readonly documentsQuery = createQuery(
+    () => ({ entityId: this.id(), version: this.documentRepo.changes() }),
+    ({ entityId }) => this.documentRepo.list({ entityType: 'customer', entityId }),
   );
 
-  protected readonly metrics = computed(() => this.facade.metricsOf(this.id()));
+  protected readonly trips = computed(() => {
+    const history = this.history.value();
+    return (history?.trips ?? []).map((trip) => ({ trip, profitability: history?.profitability.get(trip.id) }));
+  });
+
+  protected readonly metrics = computed(() => {
+    const history = this.history.value();
+    return customerMetrics(history?.trips ?? [], history?.profitability ?? new Map(), null, null);
+  });
 
   protected readonly credit = computed(() => {
     const customer = this.customer();
@@ -98,10 +119,7 @@ export class CustomerDetailPage {
   });
 
   protected readonly documents = computed(() =>
-    this.directory
-      .documents()
-      .filter((document) => document.entityType === 'customer' && document.entityId === this.id())
-      .sort((a, b) => (a.expiryDate ?? '9999').localeCompare(b.expiryDate ?? '9999')),
+    [...(this.documentsQuery.value()?.items ?? [])].sort((a, b) => (a.expiryDate ?? '9999').localeCompare(b.expiryDate ?? '9999')),
   );
 
   /** Monthly revenue of finished trips over the last 6 months, in the reporting currency. */

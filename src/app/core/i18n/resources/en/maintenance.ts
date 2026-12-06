@@ -128,7 +128,7 @@ export const maintenance: TranslationOf<typeof source> = {
     nextService: 'Next service',
   },
   hints: {
-    workOrderNumber: 'Generated automatically.',
+    workOrderNumber: 'Assigned automatically on save.',
     workshop: 'Pick a known workshop or type a new one.',
     odometer: 'Pre-filled with the vehicle’s current odometer.',
     currency: 'Costs are stored in the currency of the workshop invoice.',

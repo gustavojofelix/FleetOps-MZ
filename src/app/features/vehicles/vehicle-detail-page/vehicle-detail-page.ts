@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { createQuery } from '../../../core/data-access/query';
+import { AnalyticsRepository, DocumentRepository, FuelRepository, MaintenanceRepository, TripRepository } from '../../../core/data-access/repositories';
 import { maintenanceDisplayStatus, maintenanceTotalCost } from '../../../core/domain/maintenance-rules';
 import { CurrencyService } from '../../../core/formatting/currency.service';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
@@ -8,7 +10,6 @@ import { TranslationService } from '../../../core/i18n/translation.service';
 import { ACTIVE_TRIP_STATUSES, FINISHED_TRIP_STATUSES } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
-import { FleetAnalytics } from '../../../core/services/fleet-analytics.service';
 import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
 import { ExpiryBadge } from '../../../shared/ui/expiry-badge/expiry-badge';
 import { Icon } from '../../../shared/ui/icon/icon';
@@ -55,7 +56,11 @@ export class VehicleDetailPage {
   readonly tab = input<string | undefined>();
 
   protected readonly directory = inject(EntityDirectory);
-  private readonly analytics = inject(FleetAnalytics);
+  private readonly analytics = inject(AnalyticsRepository);
+  private readonly tripRepo = inject(TripRepository);
+  private readonly documentRepo = inject(DocumentRepository);
+  private readonly fuelRepo = inject(FuelRepository);
+  private readonly maintenanceRepo = inject(MaintenanceRepository);
   private readonly currency = inject(CurrencyService);
   private readonly format = inject(FormatService);
   private readonly clock = inject(ClockService);
@@ -77,37 +82,53 @@ export class VehicleDetailPage {
     { label: this.vehicle()?.plateNumber ?? '…' },
   ]);
 
-  protected readonly trips = computed(() =>
-    this.directory
-      .trips()
-      .filter((trip) => trip.vehicleId === this.id())
-      .sort((a, b) => b.plannedDeparture.localeCompare(a.plannedDeparture)),
+  /** Trips of this vehicle, newest first. */
+  private readonly tripsQuery = createQuery(
+    () => ({ vehicleId: this.id(), version: this.tripRepo.changes() }),
+    ({ vehicleId }) => this.tripRepo.list({ vehicleId, withTimeline: false }),
   );
+  protected readonly trips = computed(() => this.tripsQuery.value()?.items ?? []);
   protected readonly currentTrip = computed(() => this.trips().find((trip) => ACTIVE_TRIP_STATUSES.includes(trip.status)) ?? null);
 
-  protected readonly fuelRecords = computed(() => {
-    const analysis = this.analytics.fuelAnalysis();
-    return this.directory
-      .fuel()
-      .filter((record) => record.vehicleId === this.id())
-      .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
-      .map((record) => ({ record, analysis: analysis.get(record.id) }));
-  });
+  /** Fuel records of the vehicle (newest first) with their consistency checks. */
+  private readonly fuelQuery = createQuery(
+    () => ({ vehicleId: this.id(), version: this.fuelRepo.changes() }),
+    async ({ vehicleId }) => {
+      const [records, analysis] = await Promise.all([
+        this.fuelRepo.list({ vehicleId, sort: { field: 'timestamp', direction: 'desc' } }),
+        this.analytics.fuelAnalysis({ vehicleId }),
+      ]);
+      const byRecord = new Map(analysis.map((entry) => [entry.recordId, entry]));
+      return records.items.map((record) => ({ record, analysis: byRecord.get(record.id) }));
+    },
+  );
+  protected readonly fuelRecords = computed(() => this.fuelQuery.value() ?? []);
+
+  private readonly maintenanceQuery = createQuery(
+    () => ({ vehicleId: this.id(), version: this.maintenanceRepo.changes() }),
+    ({ vehicleId }) => this.maintenanceRepo.list({ vehicleId, sort: { field: 'plannedDate', direction: 'desc' } }),
+  );
+  /** Revenue of the vehicle's finished trips, in the reporting currency. */
+  private readonly revenueQuery = createQuery(
+    () => ({ vehicleId: this.id(), version: this.tripRepo.changes() }),
+    async ({ vehicleId }) => (await this.analytics.tripProfitability({ vehicleId, statuses: FINISHED_TRIP_STATUSES })).reduce((sum, trip) => sum + trip.revenue, 0),
+  );
 
   protected readonly maintenance = computed(() => {
     const today = this.clock.today();
-    return this.directory
-      .maintenance()
-      .filter((record) => record.vehicleId === this.id())
-      .sort((a, b) => b.plannedDate.localeCompare(a.plannedDate))
-      .map((record) => ({ record, status: maintenanceDisplayStatus(record, today), total: maintenanceTotalCost(record) }));
+    return (this.maintenanceQuery.value()?.items ?? []).map((record) => ({
+      record,
+      status: maintenanceDisplayStatus(record, today),
+      total: maintenanceTotalCost(record),
+    }));
   });
 
+  private readonly documentsQuery = createQuery(
+    () => ({ entityId: this.id(), version: this.documentRepo.changes() }),
+    ({ entityId }) => this.documentRepo.list({ entityType: 'vehicle', entityId }),
+  );
   protected readonly documents = computed(() =>
-    this.directory
-      .documents()
-      .filter((document) => document.entityType === 'vehicle' && document.entityId === this.id())
-      .sort((a, b) => (a.expiryDate ?? '9999').localeCompare(b.expiryDate ?? '9999')),
+    [...(this.documentsQuery.value()?.items ?? [])].sort((a, b) => (a.expiryDate ?? '9999').localeCompare(b.expiryDate ?? '9999')),
   );
 
   protected readonly nextService = computed(
@@ -126,17 +147,14 @@ export class VehicleDetailPage {
       .map((analysis) => analysis!.consumptionL100km!);
     const consumption = readings.length ? readings.reduce((a, b) => a + b, 0) / readings.length : null;
     const completedMaintenance = this.maintenance().filter((m) => m.record.status === 'completed');
-    const maintenanceCost = this.currency.sumToReporting(
-      completedMaintenance.map((m) => ({ amount: m.total, currency: m.record.currency })),
-    );
-    const revenue = finished.reduce((sum, trip) => sum + (this.analytics.profitabilityOf(trip.id)?.revenue ?? 0), 0);
+    const maintenanceCost = this.currency.sumToReporting(completedMaintenance.map((m) => ({ amount: m.total, currency: m.record.currency })));
     return {
       finished: finished.length,
       active: active.length,
       consumption,
       maintenanceCost,
       maintenanceCount: completedMaintenance.length,
-      revenue,
+      revenue: this.revenueQuery.value() ?? 0,
     };
   });
 

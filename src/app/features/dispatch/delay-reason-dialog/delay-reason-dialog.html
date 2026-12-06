@@ -9,9 +9,7 @@
 >
   <form id="delay-reason-form" class="stack" novalidate (submit)="$event.preventDefault(); submit()">
     <div class="field">
-      <label class="field__label" for="delay-reason">
-        {{ 'dispatch.delayDialog.reason' | t }}<span class="field__required" aria-hidden="true">*</span>
-      </label>
+      <label class="field__label" for="delay-reason"> {{ 'dispatch.delayDialog.reason' | t }}<span class="field__required" aria-hidden="true">*</span> </label>
       <textarea
         id="delay-reason"
         class="textarea"

@@ -2,13 +2,16 @@ import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { map } from 'rxjs';
+import { createQuery } from '../../../core/data-access/query';
+import { TRIP_OPTIONS_LIMIT } from '../../../core/data-access/query.model';
+import { FuelRepository, TripRepository } from '../../../core/data-access/repositories';
 import { analyseFuelRecord } from '../../../core/domain/fuel-analysis';
 import { ACTIVE_CURRENCIES } from '../../../core/formatting/currency';
-import { fromDateTimeLocalValue, toDateTimeLocalValue } from '../../../core/formatting/date-utils';
+import { dateOfTimestamp, fromDateTimeLocalValue, toDateTimeLocalValue } from '../../../core/formatting/date-utils';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../core/i18n/translation.service';
-import { CurrencyCode, FuelRecord } from '../../../core/models';
+import { CurrencyCode, FuelRecord, Trip } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
 import { FieldError } from '../../../shared/ui/field-error/field-error';
@@ -18,6 +21,7 @@ import { emptyToNull, positiveNumber, revealErrors } from '../../../shared/utils
 import { fuelTotal, previousFuelRecord } from '../fuel-calculations';
 import { FuelFacade } from '../fuel.facade';
 import { FileStorage } from '../../../core/backend/file-storage';
+import { ErrorLogService } from '../../../core/services/error-log.service';
 
 /** Pre-filled values for a new record (e.g. when opened from a trip context). */
 export interface FuelFormDefaults {
@@ -52,6 +56,7 @@ export class FuelForm {
   readonly saved = output<FuelSaveResult>();
   readonly cancelled = output<void>();
 
+  private readonly errors = inject(ErrorLogService);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly facade = inject(FuelFacade);
   private readonly toast = inject(ToastService);
@@ -62,6 +67,8 @@ export class FuelForm {
   /** Receipt chosen in this session; uploaded after the record is saved. */
   private receiptFile: File | null = null;
   protected readonly directory = inject(EntityDirectory);
+  private readonly tripRepo = inject(TripRepository);
+  private readonly fuelRepo = inject(FuelRepository);
 
   protected readonly currencies = ACTIVE_CURRENCIES;
   protected readonly saving = signal(false);
@@ -107,30 +114,48 @@ export class FuelForm {
       .sort((a, b) => a.label.localeCompare(b.label));
   });
 
-  /** Trips of the selected vehicle, most recent first. */
-  protected readonly tripOptions = computed(() => {
+  /** The most recent trips of the selected vehicle. */
+  private readonly vehicleTripsQuery = createQuery(
+    () => ({ vehicleId: this.value().vehicleId, version: this.tripRepo.changes() }),
+    async ({ vehicleId }) => (vehicleId ? (await this.tripRepo.list({ vehicleId, page: 1, pageSize: TRIP_OPTIONS_LIMIT, withTimeline: false })).items : []),
+  );
+
+  /** Trips of the selected vehicle (plus the trip already on the record), most recent first. */
+  private readonly vehicleTrips = computed<Trip[]>(() => {
     const vehicleId = this.value().vehicleId;
     if (!vehicleId) return [];
-    const currentTripId = this.record()?.tripId;
-    return this.directory
-      .trips()
-      .filter((trip) => trip.vehicleId === vehicleId || trip.id === currentTripId)
-      .sort((a, b) => b.plannedDeparture.localeCompare(a.plannedDeparture))
-      .map((trip) => ({
-        id: trip.id,
-        reference: trip.reference,
-        route: this.directory.routeLabel(trip),
-        departure: trip.plannedDeparture,
-      }));
+    const trips = (this.vehicleTripsQuery.value() ?? []).filter((trip) => trip.vehicleId === vehicleId);
+    const current = this.directory.trip(this.record()?.tripId);
+    if (current && !trips.some((trip) => trip.id === current.id)) trips.push(current);
+    return trips.sort((a, b) => b.plannedDeparture.localeCompare(a.plannedDeparture));
   });
 
+  protected readonly tripOptions = computed(() =>
+    this.vehicleTrips().map((trip) => ({
+      id: trip.id,
+      reference: trip.reference,
+      route: this.directory.routeLabel(trip),
+      departure: trip.plannedDeparture,
+    })),
+  );
+
   private readonly timestampIso = computed(() => fromDateTimeLocalValue(this.value().timestamp));
+
+  /** The vehicle's latest records up to the day being entered, to find the fill just before this one. */
+  private readonly earlierRecords = createQuery(
+    () => {
+      const timestamp = this.timestampIso();
+      return { vehicleId: this.value().vehicleId, day: timestamp ? dateOfTimestamp(timestamp) : null, version: this.fuelRepo.changes() };
+    },
+    async ({ vehicleId, day }) =>
+      vehicleId && day ? (await this.fuelRepo.list({ vehicleId, to: day, sort: { field: 'timestamp', direction: 'desc' }, page: 1, pageSize: 10 })).items : [],
+  );
 
   private readonly previous = computed(() => {
     const vehicle = this.vehicle();
     const timestamp = this.timestampIso();
     if (!vehicle || !timestamp) return null;
-    return previousFuelRecord(this.directory.fuel(), vehicle.id, timestamp, this.record()?.id ?? null);
+    return previousFuelRecord(this.earlierRecords.value() ?? [], vehicle.id, timestamp, this.record()?.id ?? null);
   });
 
   /** Reading to compare against: the previous fill, or the vehicle odometer for a new record. */
@@ -196,12 +221,14 @@ export class FuelForm {
     const vehicle = this.vehicle();
     const controls = this.form.controls;
     controls.driverId.setValue(vehicle?.assignedDriverId ?? '');
-    const trip = this.directory.trip(controls.tripId.value);
+    const tripId = controls.tripId.value;
+    const trip = this.vehicleTrips().find((option) => option.id === tripId) ?? this.directory.trip(tripId);
     if (trip && trip.vehicleId !== vehicle?.id) controls.tripId.setValue('');
   }
 
   protected onTripChange(): void {
-    const trip = this.directory.trip(this.form.controls.tripId.value);
+    const tripId = this.form.controls.tripId.value;
+    const trip = this.vehicleTrips().find((option) => option.id === tripId) ?? this.directory.trip(tripId);
     if (trip?.driverId) this.form.controls.driverId.setValue(trip.driverId);
   }
 
@@ -264,7 +291,7 @@ export class FuelForm {
     try {
       await this.files.sync('fuel', id, this.receiptFile, !fileName.trim());
     } catch (error) {
-      console.error(error);
+      this.errors.report(error, 'fuel.upload');
       this.toast.warning(this.i18n.t('common.toasts.uploadFailed'));
     }
   }

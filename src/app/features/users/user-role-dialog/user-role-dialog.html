@@ -34,13 +34,7 @@
   </div>
   <ng-container modal-footer>
     <button type="button" class="btn btn--secondary" [disabled]="saving()" (click)="closed.emit()">{{ 'common.actions.cancel' | t }}</button>
-    <button
-      type="button"
-      class="btn btn--primary"
-      [class.btn--loading]="saving()"
-      [disabled]="saving() || selected() === target?.role"
-      (click)="confirm()"
-    >
+    <button type="button" class="btn btn--primary" [class.btn--loading]="saving()" [disabled]="saving() || selected() === target?.role" (click)="confirm()">
       {{ 'users.roleDialog.confirm' | t }}
     </button>
   </ng-container>

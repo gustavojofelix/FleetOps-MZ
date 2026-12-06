@@ -1,0 +1,117 @@
+<div class="page">
+  <app-page-header [title]="'platform.plans.title' | t" [subtitle]="'platform.plans.subtitle' | t">
+    <ng-container actions>
+      <button type="button" class="btn btn--primary" (click)="create()">
+        <app-icon name="plus" [size]="16" />
+        {{ 'platform.plans.add' | t }}
+      </button>
+    </ng-container>
+  </app-page-header>
+
+  <section class="card">
+    @if (query.initialLoading()) {
+      <app-table-skeleton [columns]="5" [rows]="3" />
+    } @else if (query.error()) {
+      <app-empty-state tone="error" [title]="'common.states.errorTitle' | t" [description]="'common.states.errorDescription' | t">
+        <button type="button" class="btn btn--secondary" (click)="query.reload()">{{ 'common.actions.retry' | t }}</button>
+      </app-empty-state>
+    } @else {
+      <div class="table-wrap" [class.is-refreshing]="query.loading()">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'platform.plans.fields.name' | t }}</th>
+              <th scope="col">{{ 'platform.plans.fields.code' | t }}</th>
+              <th scope="col">{{ 'platform.plans.fields.vehicleLimit' | t }}</th>
+              <th scope="col" class="num">{{ 'platform.plans.fields.price' | t }}</th>
+              <th scope="col">{{ 'platform.plans.fields.active' | t }}</th>
+              <th scope="col" class="data-table__actions">
+                <span class="visually-hidden">{{ 'common.labels.actions' | t }}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (plan of query.value(); track plan.code) {
+              <tr>
+                <td class="data-table__primary">
+                  <span class="strong">{{ plan.name }}</span>
+                </td>
+                <td class="mono" [attr.data-label]="'platform.plans.fields.code' | t">{{ plan.code }}</td>
+                <td [attr.data-label]="'platform.plans.fields.vehicleLimit' | t">
+                  {{ plan.vehicleLimit ? ('subscription.plans.upTo' | t: { count: plan.vehicleLimit }) : ('subscription.plans.unlimited' | t) }}
+                </td>
+                <td class="num" [attr.data-label]="'platform.plans.fields.price' | t">
+                  {{ plan.monthlyPrice ? ('subscription.plans.perMonth' | t: { price: (plan.monthlyPrice | money) }) : ('subscription.plans.onRequest' | t) }}
+                </td>
+                <td [attr.data-label]="'platform.plans.fields.active' | t">
+                  <span class="badge" [class.badge--success]="plan.active" [class.badge--outline]="!plan.active">
+                    {{ (plan.active ? 'platform.plans.offered' : 'platform.plans.hidden') | t }}
+                  </span>
+                </td>
+                <td class="data-table__actions">
+                  <button
+                    type="button"
+                    class="btn btn--ghost btn--icon btn--sm"
+                    [attr.aria-label]="'platform.plans.editLabel' | t: { name: plan.name }"
+                    (click)="edit(plan)"
+                  >
+                    <app-icon name="pencil" [size]="16" />
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
+
+<app-modal [open]="formOpen()" [title]="(editing() ? 'platform.plans.editTitle' : 'platform.plans.add') | t" [dismissible]="!saving()" (closed)="formOpen.set(false)">
+  <form id="plan-form" class="form-grid" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="field">
+      <label class="field__label" for="plan-name">{{ 'platform.plans.fields.name' | t }}<span class="field__required" aria-hidden="true">*</span></label>
+      <input id="plan-name" class="input" type="text" formControlName="name" maxlength="60" />
+      <app-field-error [control]="form.controls.name" />
+    </div>
+    <div class="field">
+      <label class="field__label" for="plan-code">{{ 'platform.plans.fields.code' | t }}<span class="field__required" aria-hidden="true">*</span></label>
+      <input id="plan-code" class="input" type="text" formControlName="code" maxlength="31" aria-describedby="plan-code-hint" />
+      <p class="field__hint" id="plan-code-hint">{{ 'platform.plans.codeHint' | t }}</p>
+      <app-field-error [control]="form.controls.code" />
+    </div>
+    <div class="field">
+      <label class="field__label" for="plan-limit">{{ 'platform.plans.fields.vehicleLimit' | t }}</label>
+      <input id="plan-limit" class="input" type="number" inputmode="numeric" min="1" step="1" formControlName="vehicleLimit" aria-describedby="plan-limit-hint" />
+      <p class="field__hint" id="plan-limit-hint">{{ 'platform.plans.limitHint' | t }}</p>
+      <app-field-error [control]="form.controls.vehicleLimit" />
+    </div>
+    <div class="field">
+      <label class="field__label" for="plan-price">{{ 'platform.plans.fields.price' | t }}</label>
+      <input id="plan-price" class="input" type="number" inputmode="decimal" min="0" step="any" formControlName="price" aria-describedby="plan-price-hint" />
+      <p class="field__hint" id="plan-price-hint">{{ 'platform.plans.priceHint' | t }}</p>
+      <app-field-error [control]="form.controls.price" />
+    </div>
+    <div class="field">
+      <label class="field__label" for="plan-currency">{{ 'platform.plans.fields.currency' | t }}</label>
+      <select id="plan-currency" class="select" formControlName="currency">
+        @for (code of currencies; track code) {
+          <option [value]="code">{{ code }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label class="field__label" for="plan-order">{{ 'platform.plans.fields.sortOrder' | t }}</label>
+      <input id="plan-order" class="input" type="number" inputmode="numeric" step="1" formControlName="sortOrder" />
+    </div>
+    <label class="switch">
+      <input type="checkbox" role="switch" formControlName="active" />
+      <span>{{ 'platform.plans.activeLabel' | t }}</span>
+    </label>
+  </form>
+
+  <ng-container modal-footer>
+    <button type="button" class="btn btn--secondary" [disabled]="saving()" (click)="formOpen.set(false)">{{ 'common.actions.cancel' | t }}</button>
+    <button type="submit" form="plan-form" class="btn btn--primary" [class.btn--loading]="saving()" [disabled]="saving()">{{ 'common.actions.save' | t }}</button>
+  </ng-container>
+</app-modal>

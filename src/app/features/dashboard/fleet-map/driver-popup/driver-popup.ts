@@ -14,19 +14,7 @@ import { ToastService } from '../../../../shared/ui/toast/toast.service';
 import { UnitView } from '../fleet-map.model';
 import { CanDirective } from '../../../../shared/ui/can/can.directive';
 
-type QuickMessageKey =
-  | 'location'
-  | 'eta'
-  | 'rest'
-  | 'status'
-  | 'photos'
-  | 'support'
-  | 'loadingDone'
-  | 'checklist'
-  | 'pod'
-  | 'returnLoad'
-  | 'availability'
-  | 'report';
+type QuickMessageKey = 'location' | 'eta' | 'rest' | 'status' | 'photos' | 'support' | 'loadingDone' | 'checklist' | 'pod' | 'returnLoad' | 'availability' | 'report';
 
 interface QuickMessage {
   key: QuickMessageKey;

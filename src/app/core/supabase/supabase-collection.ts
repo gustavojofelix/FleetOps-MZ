@@ -1,5 +1,6 @@
 import { inject, signal } from '@angular/core';
-import { EntityInput, ListQuery, PagedResult, SortSpec } from '../data-access/query.model';
+import { EntityInput, IDS_PER_REQUEST, ListQuery, PagedResult, SortSpec } from '../data-access/query.model';
+import { addDays, toIsoDateTime } from '../formatting/date-utils';
 import { CurrencyCode, Money } from '../models';
 import { CurrentOrganization } from './current-organization.service';
 import { SUPABASE, isUuid, toError } from './supabase-client';
@@ -47,43 +48,39 @@ export abstract class SupabaseCollection<T extends { id: string }, Q extends Lis
   /** Embedded relations to order, e.g. `[{ table: 'trip_events', column: 'timestamp' }]`. */
   protected readonly embeddedOrder: readonly { table: string; column: string }[] = [];
 
+  /** Select for a query; override to read a lighter row when the query asks for it. */
+  protected selectFor(_query: Q): string {
+    return this.select;
+  }
+
   /** Entity-specific filters (status, type, …). */
   protected abstract applyFilters(request: FilterBuilder, query: Q): FilterBuilder;
 
   async list(query: Q = {} as Q): Promise<PagedResult<T>> {
-    let request = this.client.from(this.table).select(this.select, { count: 'exact' });
-    request = this.applyFilters(request, query);
-
-    const term = sanitizeSearch(query.search);
-    if (term && this.searchColumns.length) {
-      request = request.or(this.searchColumns.map((column) => `${column}.ilike.%${term}%`).join(','));
+    if (!query.pageSize) {
+      // "Every match": read in blocks, PostgREST never returns more than its row limit at once.
+      const items = (await this.readAll(() => this.filtered(query, false))).map((row) => this.fromRow(row));
+      return { items, total: items.length, page: 1, pageSize: items.length };
     }
-
-    const sort = query.sort ?? this.defaultSort;
-    request = this.order(request.order(this.sortColumn(sort.field), { ascending: sort.direction === 'asc' }).order('id'));
-
     const page = Math.max(1, query.page ?? 1);
-    if (query.pageSize) {
-      const from = (page - 1) * query.pageSize;
-      request = request.range(from, from + query.pageSize - 1);
-    }
-
-    const { data, error, count } = await request;
+    const from = (page - 1) * query.pageSize;
+    const { data, error, count } = await this.filtered(query, true).range(from, from + query.pageSize - 1);
     if (error) throw toError(error);
     const items = (data as unknown as Row[]).map((row) => this.fromRow(row));
-    const total = count ?? items.length;
-    return { items, total, page: query.pageSize ? page : 1, pageSize: query.pageSize ?? total };
+    return { items, total: count ?? items.length, page, pageSize: query.pageSize };
+  }
+
+  /** Number of rows matching the query, without reading them. */
+  async count(query: Q = {} as Q): Promise<number> {
+    let request = this.client.from(this.table).select('id', { count: 'exact', head: true });
+    request = this.search(this.applyFilters(request, query), query);
+    const { error, count } = await request;
+    if (error) throw toError(error);
+    return count ?? 0;
   }
 
   async all(): Promise<T[]> {
-    const sort = this.defaultSort;
-    const request = this.client
-      .from(this.table)
-      .select(this.select)
-      .order(this.sortColumn(sort.field), { ascending: sort.direction === 'asc' });
-    const { data, error } = await this.order(request);
-    if (error) throw toError(error);
-    return (data as unknown as Row[]).map((row) => this.fromRow(row));
+    return (await this.readAll(() => this.filtered({} as Q, false))).map((row) => this.fromRow(row));
   }
 
   async getById(id: string): Promise<T | undefined> {
@@ -91,6 +88,21 @@ export abstract class SupabaseCollection<T extends { id: string }, Q extends Lis
     const { data, error } = await this.order(this.client.from(this.table).select(this.select).eq('id', id)).maybeSingle();
     if (error) throw toError(error);
     return data ? this.fromRow(data as unknown as Row) : undefined;
+  }
+
+  async getByIds(ids: readonly string[]): Promise<T[]> {
+    const unique = [...new Set(ids.filter(isUuid))];
+    const requests: Promise<Row[]>[] = [];
+    for (let start = 0; start < unique.length; start += IDS_PER_REQUEST) {
+      const chunk = unique.slice(start, start + IDS_PER_REQUEST);
+      requests.push(
+        Promise.resolve(this.order(this.client.from(this.table).select(this.select).in('id', chunk))).then(({ data, error }) => {
+          if (error) throw toError(error);
+          return (data ?? []) as Row[];
+        }),
+      );
+    }
+    return (await Promise.all(requests)).flat().map((row) => this.fromRow(row));
   }
 
   async create(input: EntityInput<T>): Promise<T> {
@@ -155,14 +167,61 @@ export abstract class SupabaseCollection<T extends { id: string }, Q extends Lis
     return row;
   }
 
+  /** Select with the query's filters, search and sort (always ending on `id`, so blocks never overlap). */
+  private filtered(query: Q, withCount: boolean): FilterBuilder {
+    const columns = this.selectFor(query);
+    const select = this.client.from(this.table).select(columns, withCount ? { count: 'exact' } : undefined);
+    const request = this.search(this.applyFilters(select, query), query);
+    const sort = query.sort ?? this.defaultSort;
+    return this.order(request.order(this.sortColumn(sort.field), { ascending: sort.direction === 'asc' }).order('id'), columns);
+  }
+
+  private search(request: FilterBuilder, query: Q): FilterBuilder {
+    const term = sanitizeSearch(query.search);
+    if (!term || !this.searchColumns.length) return request;
+    return request.or(this.searchColumns.map((column) => `${column}.ilike.%${term}%`).join(','));
+  }
+
+  /** Reads every row of a request, one block at a time. `build` must return a fresh request. */
+  protected async readAll(build: () => FilterBuilder): Promise<Row[]> {
+    const rows: Row[] = [];
+    for (let from = 0; ; from += READ_BLOCK) {
+      const { data, error } = await build().range(from, from + READ_BLOCK - 1);
+      if (error) throw toError(error);
+      const block = (data ?? []) as Row[];
+      rows.push(...block);
+      if (block.length < READ_BLOCK) return rows;
+    }
+  }
+
   private sortColumn(field: string): string {
     return this.sortAliases[field] ?? toSnake(field);
   }
 
-  private order(request: FilterBuilder): FilterBuilder {
-    for (const embedded of this.embeddedOrder) request = request.order(embedded.column, { referencedTable: embedded.table });
+  /** Orders the embedded relations that the select actually reads. */
+  private order(request: FilterBuilder, columns: string = this.select): FilterBuilder {
+    for (const embedded of this.embeddedOrder) {
+      if (columns.includes(embedded.table)) request = request.order(embedded.column, { referencedTable: embedded.table });
+    }
     return request;
   }
+}
+
+/** Rows per request when reading a whole result. Must not exceed the API row limit (`max_rows`). */
+export const READ_BLOCK = 1000;
+
+/** Inclusive calendar-date range on a `date` column. */
+export function dateRange(request: FilterBuilder, column: string, from?: string | null, to?: string | null): FilterBuilder {
+  if (from) request = request.gte(column, from);
+  if (to) request = request.lt(column, addDays(to, 1));
+  return request;
+}
+
+/** Inclusive calendar-date range on a `timestamptz` column: days start at midnight company time. */
+export function timestampRange(request: FilterBuilder, column: string, from?: string | null, to?: string | null): FilterBuilder {
+  if (from) request = request.gte(column, toIsoDateTime(from));
+  if (to) request = request.lt(column, toIsoDateTime(addDays(to, 1)));
+  return request;
 }
 
 /** Adds `.eq(column, value)` only when a filter value is set. */

@@ -1,17 +1,10 @@
-import {
-  COST_BUCKETS,
-  CostBucket,
-  ProfitabilityAggregate,
-  TripProfitability,
-  aggregateProfitability,
-  emptyCostBreakdown,
-} from '../../core/domain/profitability';
+import { COST_BUCKETS, CostBucket, ProfitabilityAggregate, TripProfitability, aggregateProfitability, emptyCostBreakdown } from '../../core/domain/profitability';
 import { isWithinRange, monthKey, monthsInRange } from '../../core/formatting/date-utils';
 import { ACTIVE_TRIP_STATUSES, FINISHED_TRIP_STATUSES, IsoDate, Trip, TripStatus } from '../../core/models';
 
 /*
  * View-level aggregation for the profitability page and the financial reports.
- * Every figure is derived from the domain results (FleetAnalytics.tripProfitability()), so no
+ * Every figure is derived from the margins of each trip (AnalyticsRepository.tripProfitability()), so no
  * margin formula is repeated here: totals and groups go through aggregateProfitability().
  */
 
@@ -198,9 +191,7 @@ export function rankByMargin<T extends { marginRatio: number | null; revenue: nu
 }
 
 /** Best and worst performer by margin %; `worst` is null when only one group is comparable. */
-export function bestAndWorst<T extends { key: string; marginRatio: number | null; revenue: number }>(
-  groups: readonly T[],
-): { best: T | null; worst: T | null } {
+export function bestAndWorst<T extends { key: string; marginRatio: number | null; revenue: number }>(groups: readonly T[]): { best: T | null; worst: T | null } {
   const ranked = rankByMargin(groups).filter((group) => group.marginRatio !== null);
   if (!ranked.length) return { best: null, worst: null };
   const best = ranked[0];

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { createQuery } from '../../../core/data-access/query';
-import { VehicleRepository } from '../../../core/data-access/repositories';
+import { DocumentRepository, VehicleRepository } from '../../../core/data-access/repositories';
 import { expiryStatus } from '../../../core/domain/document-status';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
 import { FormatService } from '../../../core/formatting/format.service';
@@ -55,6 +55,7 @@ const DOC_PRIORITY: DocumentStatus[] = ['expired', 'expiring', 'valid', 'no_expi
 })
 export class VehiclesPage {
   private readonly repository = inject(VehicleRepository);
+  private readonly documents = inject(DocumentRepository);
   private readonly facade = inject(VehiclesFacade);
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
@@ -101,12 +102,16 @@ export class VehiclesPage {
 
   protected readonly hasFilters = computed(() => !!this.statusFilter() || !!this.typeFilter() || this.list.hasSearch());
 
+  private readonly vehicleDocuments = createQuery(
+    () => this.documents.changes(),
+    () => this.documents.list({ entityType: 'vehicle' }),
+  );
+
   /** Worst document status per vehicle, for the documents column. */
   protected readonly documentStatus = computed(() => {
     const today = this.clock.today();
     const result = new Map<string, DocumentStatus>();
-    for (const document of this.directory.documents()) {
-      if (document.entityType !== 'vehicle') continue;
+    for (const document of this.vehicleDocuments.value()?.items ?? []) {
       const status = expiryStatus(document.expiryDate, today);
       const current = result.get(document.entityId);
       if (!current || DOC_PRIORITY.indexOf(status) < DOC_PRIORITY.indexOf(current)) result.set(document.entityId, status);
@@ -170,7 +175,18 @@ export class VehiclesPage {
     const t = (key: string) => this.i18n.t(key);
     downloadCsv(
       `${t('vehicles.csv.fileName')}-${this.clock.today()}`,
-      [t('vehicles.fields.fleetNumber'), t('vehicles.fields.plateNumber'), t('vehicles.fields.make'), t('vehicles.fields.model'), t('vehicles.fields.year'), t('vehicles.fields.type'), t('vehicles.fields.status'), t('vehicles.fields.assignedDriver'), t('vehicles.fields.linkedTrailer'), t('vehicles.fields.odometer')],
+      [
+        t('vehicles.fields.fleetNumber'),
+        t('vehicles.fields.plateNumber'),
+        t('vehicles.fields.make'),
+        t('vehicles.fields.model'),
+        t('vehicles.fields.year'),
+        t('vehicles.fields.type'),
+        t('vehicles.fields.status'),
+        t('vehicles.fields.assignedDriver'),
+        t('vehicles.fields.linkedTrailer'),
+        t('vehicles.fields.odometer'),
+      ],
       result.items.map((v) => [
         v.fleetNumber,
         v.plateNumber,

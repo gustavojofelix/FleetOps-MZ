@@ -240,12 +240,7 @@
 .skeleton {
   display: block;
   border-radius: var(--radius-sm);
-  background: linear-gradient(
-    90deg,
-    var(--color-surface-sunken) 0%,
-    var(--color-surface-hover) 40%,
-    var(--color-surface-sunken) 80%
-  );
+  background: linear-gradient(90deg, var(--color-surface-sunken) 0%, var(--color-surface-hover) 40%, var(--color-surface-sunken) 80%);
   background-size: 200% 100%;
   animation: skeleton-shimmer 1.4s ease-in-out infinite;
 
@@ -455,12 +450,24 @@
   }
 }
 
-.series-1 { --series-color: var(--chart-1); }
-.series-2 { --series-color: var(--chart-2); }
-.series-3 { --series-color: var(--chart-3); }
-.series-4 { --series-color: var(--chart-4); }
-.series-5 { --series-color: var(--chart-5); }
-.series-6 { --series-color: var(--chart-6); }
+.series-1 {
+  --series-color: var(--chart-1);
+}
+.series-2 {
+  --series-color: var(--chart-2);
+}
+.series-3 {
+  --series-color: var(--chart-3);
+}
+.series-4 {
+  --series-color: var(--chart-4);
+}
+.series-5 {
+  --series-color: var(--chart-5);
+}
+.series-6 {
+  --series-color: var(--chart-6);
+}
 
 // Simple key/value statistic used inside cards.
 .stat {

@@ -1,0 +1,153 @@
+<section class="card" aria-labelledby="rates-panel-title">
+  <header class="card__header card__header--bordered panel-header">
+    <div>
+      <h2 class="card__title" id="rates-panel-title">{{ 'settings.rates.title' | t }}</h2>
+      <p class="card__subtitle">{{ 'settings.rates.subtitle' | t }}</p>
+    </div>
+    <app-settings-scope scope="company" />
+  </header>
+
+  <div class="card__body panel-body">
+    <p class="alert alert--info">
+      <app-icon name="info" [size]="16" />
+      <span>{{ 'settings.rates.explanation' | t }}</span>
+    </p>
+
+    @if (query.initialLoading()) {
+      <div class="stack" aria-busy="true">
+        <span class="skeleton skeleton--title"></span>
+        <span class="skeleton skeleton--text"></span>
+        <span class="skeleton skeleton--text"></span>
+      </div>
+    } @else if (query.error()) {
+      <app-empty-state tone="error" [title]="'common.states.errorTitle' | t" [description]="'common.states.errorDescription' | t">
+        <button type="button" class="btn btn--secondary" (click)="query.reload()">{{ 'common.actions.retry' | t }}</button>
+      </app-empty-state>
+    } @else {
+      <div class="form-section">
+        <h3 class="form-section__title" id="rates-current-title">{{ 'settings.rates.current' | t }}</h3>
+        <div class="table-wrap" [class.is-refreshing]="query.loading()">
+          <table class="data-table" aria-labelledby="rates-current-title">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'settings.rates.columns.currency' | t }}</th>
+                <th scope="col" class="num">{{ 'settings.rates.columns.rate' | t }}</th>
+                <th scope="col">{{ 'settings.rates.columns.since' | t }}</th>
+                <th scope="col">{{ 'settings.rates.columns.source' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of current(); track row.currency) {
+                <tr>
+                  <td class="data-table__primary">
+                    <span class="strong">{{ 'settings.rates.unit' | t: { currency: row.currency } }}</span>
+                    <span class="cell-sub">{{ currencyMeta[row.currency].nameKey | t }}</span>
+                  </td>
+                  @if (row.entry; as entry) {
+                    <td class="num mono" [attr.data-label]="'settings.rates.columns.rate' | t">{{ entry.rateToMzn | num: 6 : 2 }} MZN</td>
+                    <td [attr.data-label]="'settings.rates.columns.since' | t">{{ entry.effectiveDate | fmtDate: 'medium' }}</td>
+                    <td [attr.data-label]="'settings.rates.columns.source' | t">
+                      <span class="badge" [class.badge--accent]="isOwn(entry)" [class.badge--outline]="!isOwn(entry)">
+                        {{ (isOwn(entry) ? 'settings.rates.source.company' : 'settings.rates.source.platform') | t }}
+                      </span>
+                    </td>
+                  } @else {
+                    <td colspan="3" class="subtle" [attr.data-label]="'settings.rates.columns.rate' | t">{{ 'settings.rates.noRate' | t }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      @if (canManage()) {
+        <form class="form-section" [formGroup]="form" (ngSubmit)="add()" novalidate>
+          <fieldset class="form-reset" [disabled]="saving()">
+            <legend class="form-section__title">{{ 'settings.rates.add.title' | t }}</legend>
+            <div class="form-grid form-grid--3">
+              <div class="field">
+                <label class="field__label" for="rate-currency"
+                  >{{ 'settings.rates.columns.currency' | t }}<span class="field__required" aria-hidden="true">*</span></label
+                >
+                <select id="rate-currency" class="select" formControlName="currency">
+                  @for (code of currencies; track code) {
+                    <option [value]="code">{{ code }} · {{ currencyMeta[code].nameKey | t }}</option>
+                  }
+                </select>
+              </div>
+              <div class="field">
+                <label class="field__label" for="rate-date">{{ 'settings.rates.add.effectiveDate' | t }}<span class="field__required" aria-hidden="true">*</span></label>
+                <input id="rate-date" class="input" type="date" formControlName="effectiveDate" aria-describedby="rate-date-hint" />
+                <p class="field__hint" id="rate-date-hint">{{ 'settings.rates.add.effectiveDateHint' | t }}</p>
+                <app-field-error [control]="form.controls.effectiveDate" />
+              </div>
+              <div class="field">
+                <label class="field__label" for="rate-value">
+                  {{ 'settings.rates.add.rate' | t: { currency: form.controls.currency.value } }}<span class="field__required" aria-hidden="true">*</span>
+                </label>
+                <div class="input-group">
+                  <input id="rate-value" class="input" type="number" inputmode="decimal" min="0" step="any" formControlName="rateToMzn" />
+                  <span class="input-group__suffix">MZN</span>
+                </div>
+                <app-field-error [control]="form.controls.rateToMzn" />
+              </div>
+            </div>
+            <div class="cluster rates-actions">
+              <button type="submit" class="btn btn--primary" [class.btn--loading]="saving()">
+                <app-icon name="plus" [size]="16" />
+                {{ 'settings.rates.add.submit' | t }}
+              </button>
+            </div>
+          </fieldset>
+        </form>
+      }
+
+      <div class="form-section">
+        <h3 class="form-section__title" id="rates-history-title">{{ 'settings.rates.history' | t }}</h3>
+        <div class="table-wrap" [class.is-refreshing]="query.loading()">
+          <table class="data-table" aria-labelledby="rates-history-title">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'settings.rates.columns.since' | t }}</th>
+                <th scope="col">{{ 'settings.rates.columns.currency' | t }}</th>
+                <th scope="col" class="num">{{ 'settings.rates.columns.rate' | t }}</th>
+                <th scope="col">{{ 'settings.rates.columns.source' | t }}</th>
+                <th scope="col" class="data-table__actions">
+                  <span class="visually-hidden">{{ 'common.labels.actions' | t }}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (entry of history(); track entry.id) {
+                <tr>
+                  <td class="data-table__primary">{{ entry.effectiveDate | fmtDate: 'medium' }}</td>
+                  <td [attr.data-label]="'settings.rates.columns.currency' | t">{{ 'settings.rates.unit' | t: { currency: entry.currency } }}</td>
+                  <td class="num mono" [attr.data-label]="'settings.rates.columns.rate' | t">{{ entry.rateToMzn | num: 6 : 2 }} MZN</td>
+                  <td [attr.data-label]="'settings.rates.columns.source' | t">
+                    <span class="badge" [class.badge--accent]="isOwn(entry)" [class.badge--outline]="!isOwn(entry)">
+                      {{ (isOwn(entry) ? 'settings.rates.source.company' : 'settings.rates.source.platform') | t }}
+                    </span>
+                  </td>
+                  <td class="data-table__actions">
+                    @if (isOwn(entry) && canManage()) {
+                      <button
+                        type="button"
+                        class="btn btn--ghost btn--icon btn--sm"
+                        [disabled]="isDeleting(entry.id)"
+                        [attr.aria-label]="'settings.rates.deleteLabel' | t: { currency: entry.currency, date: (entry.effectiveDate | fmtDate: 'medium') }"
+                        (click)="remove(entry)"
+                      >
+                        <app-icon name="trash" [size]="16" />
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  </div>
+</section>

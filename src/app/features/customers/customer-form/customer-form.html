@@ -24,7 +24,9 @@
         <app-field-error [control]="form.controls.legalName" />
       </div>
       <div class="field">
-        <label class="field__label" for="c-tax">{{ 'customers.fields.taxId' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label>
+        <label class="field__label" for="c-tax"
+          >{{ 'customers.fields.taxId' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label
+        >
         <input id="c-tax" class="input mono" formControlName="taxId" inputmode="numeric" autocomplete="off" placeholder="400 123 456" aria-describedby="c-tax-hint" />
         <p class="field__hint" id="c-tax-hint">{{ 'customers.hints.taxId' | t }}</p>
         <app-field-error [control]="form.controls.taxId" />
@@ -57,7 +59,9 @@
         <app-field-error [control]="form.controls.contactName" />
       </div>
       <div class="field">
-        <label class="field__label" for="c-role">{{ 'customers.fields.contactRole' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label>
+        <label class="field__label" for="c-role"
+          >{{ 'customers.fields.contactRole' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label
+        >
         <input id="c-role" class="input" formControlName="contactRole" autocomplete="organization-title" />
         <app-field-error [control]="form.controls.contactRole" />
       </div>
@@ -91,12 +95,16 @@
     <legend class="form-section__title">{{ 'customers.sections.billing' | t }}</legend>
     <div class="form-grid">
       <div class="field field--full">
-        <label class="field__label" for="c-billing">{{ 'customers.fields.billingAddress' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label>
+        <label class="field__label" for="c-billing"
+          >{{ 'customers.fields.billingAddress' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label
+        >
         <input id="c-billing" class="input" formControlName="billingAddress" autocomplete="street-address" />
         <app-field-error [control]="form.controls.billingAddress" />
       </div>
       <div class="field">
-        <label class="field__label" for="c-billing-email">{{ 'customers.fields.billingEmail' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label>
+        <label class="field__label" for="c-billing-email"
+          >{{ 'customers.fields.billingEmail' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label
+        >
         <input id="c-billing-email" class="input" type="email" formControlName="billingEmail" autocomplete="email" />
         <app-field-error [control]="form.controls.billingEmail" />
       </div>
@@ -140,7 +148,9 @@
         </p>
       </div>
       <div class="field field--full">
-        <label class="field__label" for="c-notes">{{ 'customers.fields.notes' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label>
+        <label class="field__label" for="c-notes"
+          >{{ 'customers.fields.notes' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label
+        >
         <textarea id="c-notes" class="textarea" formControlName="notes" rows="3"></textarea>
         <app-field-error [control]="form.controls.notes" />
       </div>

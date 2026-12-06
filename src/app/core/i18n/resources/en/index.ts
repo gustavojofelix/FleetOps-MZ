@@ -1,5 +1,6 @@
 import type { SourceTranslations } from '../pt-MZ';
 import { TranslationOf } from '../../translation.types';
+import { audit } from './audit';
 import { auth } from './auth';
 import { common } from './common';
 import { customers } from './customers';
@@ -9,13 +10,16 @@ import { documents } from './documents';
 import { drivers } from './drivers';
 import { expenses } from './expenses';
 import { fuel } from './fuel';
+import { legal } from './legal';
 import { maintenance } from './maintenance';
 import { navigation } from './navigation';
 import { notifications } from './notifications';
 import { profitability } from './profitability';
 import { reports } from './reports';
 import { search } from './search';
+import { platform } from './platform';
 import { settings } from './settings';
+import { subscription } from './subscription';
 import { countries, currencies, entities, validation } from './shared';
 import { shell } from './shell';
 import { trailers } from './trailers';
@@ -48,5 +52,9 @@ export const translations: TranslationOf<SourceTranslations> = {
   documents,
   notifications,
   users,
+  audit,
+  platform,
   settings,
+  subscription,
+  legal,
 };

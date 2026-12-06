@@ -11,8 +11,8 @@ export interface InviteInput {
 }
 
 /**
- * Organization membership workflows (demo). Rules here mirror what the backend will enforce;
- * nothing in this facade grants or restricts real access.
+ * Organization membership workflows. The rules here mirror what the database enforces (RLS on
+ * `organization_members`); nothing in this facade grants or restricts real access.
  */
 @Injectable({ providedIn: 'root' })
 export class UsersFacade {

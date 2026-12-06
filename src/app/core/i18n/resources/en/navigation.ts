@@ -23,6 +23,7 @@ export const navigation: TranslationOf<typeof source> = {
   documents: 'Documents',
   notifications: 'Notifications',
   users: 'Users & permissions',
+  audit: 'Audit',
   settings: 'Company settings',
   home: 'Home',
   mainNavigation: 'Main navigation',

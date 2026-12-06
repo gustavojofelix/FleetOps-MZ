@@ -142,7 +142,9 @@ export class CustomerForm {
   }
 
   private uniqueCode(control: AbstractControl): ValidationErrors | null {
-    const value = String(control.value ?? '').trim().toUpperCase();
+    const value = String(control.value ?? '')
+      .trim()
+      .toUpperCase();
     if (!value) return null;
     const clash = this.directory.customers().some((c) => c.id !== this.customer()?.id && c.code.toUpperCase() === value);
     return clash ? { unique: 'customers.validation.codeTaken' } : null;

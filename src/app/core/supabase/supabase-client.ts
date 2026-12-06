@@ -1,19 +1,11 @@
 import { InjectionToken } from '@angular/core';
 import { SupabaseClient, createClient } from '@supabase/supabase-js';
-
-/*
- * Public project settings. The anon (publishable) key is meant to ship in the browser:
- * data is protected by Row Level Security, not by hiding this key.
- * NEVER put the service_role key in the frontend.
- */
-export const SUPABASE_URL = 'https://wvyibznxvicorywiapgu.supabase.co';
-export const SUPABASE_ANON_KEY =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind2eWliem54dmljb3J5d2lhcGd1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzNzk4MTMsImV4cCI6MjEwOTk1NTgxM30.Zb1QGEnLTlCXSDeihoPZqnszl1v-XEnsIfvpFwdLKrE';
+import { environment } from '../../../environments/environment';
 
 export const SUPABASE = new InjectionToken<SupabaseClient>('SUPABASE', {
   providedIn: 'root',
   factory: () =>
-    createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    createClient(environment.supabaseUrl, environment.supabaseAnonKey, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
     }),
 });

@@ -22,6 +22,11 @@
         <app-icon name="lock" [size]="16" />
         <span>{{ 'settings.demoData.ownerOnly' | t }}</span>
       </p>
+    } @else if (readOnly()) {
+      <p class="alert alert--warning">
+        <app-icon name="lock" [size]="16" />
+        <span>{{ 'subscription.errors.readOnly' | t }}</span>
+      </p>
     } @else if (!checking() && hasData()) {
       <p class="alert alert--warning">
         <app-icon name="info" [size]="16" />
@@ -29,15 +34,9 @@
       </p>
     }
 
-    @if (canLoad()) {
+    @if (canLoad() && !readOnly()) {
       <div class="cluster">
-        <button
-          type="button"
-          class="btn btn--primary"
-          [class.btn--loading]="loading()"
-          [disabled]="loading() || checking() || hasData()"
-          (click)="load()"
-        >
+        <button type="button" class="btn btn--primary" [class.btn--loading]="loading()" [disabled]="loading() || checking() || hasData()" (click)="load()">
           <app-icon name="archive" [size]="16" />
           {{ 'settings.demoData.load' | t }}
         </button>

@@ -4,6 +4,8 @@ import { TranslationService } from '../i18n/translation.service';
 import { CompanySettingsService } from '../state/company-settings.service';
 import { CurrentOrganization } from './current-organization.service';
 import { ExchangeRatesLoader } from './exchange-rates.loader';
+import { ErrorLogService } from '../services/error-log.service';
+import { SubscriptionService } from '../services/subscription.service';
 import { SupabaseAuthService } from './supabase-auth.service';
 
 /** Requires a signed-in user; otherwise goes to /login and comes back afterwards. */
@@ -20,18 +22,20 @@ export const organizationGuard: CanActivateFn = async () => {
   const settings = inject(CompanySettingsService);
   const i18n = inject(TranslationService);
   const rates = inject(ExchangeRatesLoader);
+  const errors = inject(ErrorLogService);
+  const subscription = inject(SubscriptionService);
   const router = inject(Router);
   try {
     const membership = await organization.load();
     if (!membership) return router.createUrlTree(['/onboarding']);
     // Company settings (currency, units, default language) for this organization.
     if (settings.organization()?.id !== membership.organizationId) {
-      const [company] = await Promise.all([settings.load(), rates.load()]);
+      const [company] = await Promise.all([settings.load(), rates.load(), subscription.load()]);
       await i18n.applyCompanyDefault(company.defaultLanguage);
     }
     return true;
   } catch (error) {
-    console.error(error);
+    errors.report(error, 'organization.load');
     return router.createUrlTree(['/login'], { queryParams: { error: 'membership' } });
   }
 };

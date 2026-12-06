@@ -48,7 +48,9 @@
             </dl>
           </div>
           <div class="field">
-            <label class="field__label" for="mc-next-km">{{ 'maintenance.fields.nextServiceKm' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label>
+            <label class="field__label" for="mc-next-km"
+              >{{ 'maintenance.fields.nextServiceKm' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label
+            >
             <div class="input-group">
               <input id="mc-next-km" class="input" type="number" inputmode="numeric" min="0" formControlName="nextServiceKm" />
               <span class="input-group__suffix">km</span>
@@ -56,7 +58,9 @@
             <app-field-error [control]="form.controls.nextServiceKm" />
           </div>
           <div class="field">
-            <label class="field__label" for="mc-next-date">{{ 'maintenance.fields.nextServiceDate' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label>
+            <label class="field__label" for="mc-next-date"
+              >{{ 'maintenance.fields.nextServiceDate' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label
+            >
             <input id="mc-next-date" class="input" type="date" formControlName="nextServiceDate" />
             <app-field-error [control]="form.controls.nextServiceDate" />
           </div>

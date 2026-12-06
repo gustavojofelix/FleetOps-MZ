@@ -3,7 +3,8 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
-import { UserRepository } from '../../../core/data-access/repositories';
+import { createQuery } from '../../../core/data-access/query';
+import { TripRepository, UserRepository } from '../../../core/data-access/repositories';
 import { AssignmentIssue, COMPATIBLE_TRAILERS, checkTripAssignment } from '../../../core/domain/trip-rules';
 import { ACTIVE_CURRENCIES } from '../../../core/formatting/currency';
 import { fromDateTimeLocalValue, hoursBetween } from '../../../core/formatting/date-utils';
@@ -11,7 +12,7 @@ import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
 import { FormatService } from '../../../core/formatting/format.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../core/i18n/translation.service';
-import { CARGO_TYPES, CargoType, CurrencyCode, Trip } from '../../../core/models';
+import { ACTIVE_TRIP_STATUSES, CARGO_TYPES, CargoType, CurrencyCode, Trip } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
 import { TripWorkflowService } from '../../../core/services/trip-workflow.service';
@@ -31,7 +32,6 @@ import {
   duplicateFormValue,
   emptyTripForm,
   isCrossBorder,
-  nextTripReference,
   routePrefill,
   suggestArrival,
   toTripInput,
@@ -76,6 +76,7 @@ export class TripFormPage {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly workflow = inject(TripWorkflowService);
   private readonly users = inject(UserRepository);
+  private readonly tripRepo = inject(TripRepository);
   private readonly settings = inject(CompanySettingsService);
   private readonly clock = inject(ClockService);
   private readonly router = inject(Router);
@@ -132,9 +133,20 @@ export class TripFormPage {
   });
 
   protected readonly isEdit = computed(() => !!this.id());
-  protected readonly editing = computed(() => this.directory.trip(this.id()));
-  protected readonly duplicateSource = computed(() => (this.isEdit() ? undefined : this.directory.trip(this.duplicate())));
-  protected readonly notFound = computed(() => this.isEdit() && !this.directory.loading() && !this.editing());
+  /** The trip being edited, or the one being duplicated. Read once: the form owns the values from then on. */
+  private readonly source = createQuery(
+    () => this.id() ?? this.duplicate() ?? null,
+    async (id) => (id ? ((await this.tripRepo.getById(id)) ?? null) : null),
+  );
+  /** Planned and running trips, to detect a vehicle, driver or trailer that is already taken. */
+  private readonly busyTrips = createQuery(
+    () => this.tripRepo.changes(),
+    () => this.tripRepo.list({ statuses: [...ACTIVE_TRIP_STATUSES, 'planned'], withTimeline: false }),
+  );
+  private readonly loading = computed(() => this.directory.loading() || this.source.initialLoading());
+  protected readonly editing = computed(() => (this.isEdit() ? (this.source.value() ?? undefined) : undefined));
+  protected readonly duplicateSource = computed(() => (this.isEdit() ? undefined : (this.source.value() ?? undefined)));
+  protected readonly notFound = computed(() => this.isEdit() && !this.loading() && !this.editing());
   protected readonly readOnly = computed(() => {
     const trip = this.editing();
     return !!trip && !isTripEditable(trip.status);
@@ -149,9 +161,8 @@ export class TripFormPage {
   protected readonly crossBorder = computed(() => isCrossBorder(this.value(), this.selectedRoute()));
   protected readonly isContainer = computed(() => this.value().cargoType === 'container');
 
-  protected readonly reference = computed(
-    () => this.editing()?.reference ?? nextTripReference(this.directory.trips().map((trip) => trip.reference), this.clock.today().slice(0, 4)),
-  );
+  /** Empty for a new trip: the database assigns the next VG-number when it is saved. */
+  protected readonly reference = computed(() => this.editing()?.reference ?? '');
 
   protected readonly title = computed(() => {
     const trip = this.editing();
@@ -233,11 +244,7 @@ export class TripFormPage {
       .map((t) => ({
         id: t.id,
         label: `${t.plateNumber} · ${this.i18n.t('trailers.types.' + t.type)} · ${this.format.number(t.capacityTonnes)} ${this.i18n.t('common.units.tonnes')}`,
-        note: !compatible.includes(t.type)
-          ? this.i18n.t('trips.hints.incompatible')
-          : t.status === 'available'
-            ? null
-            : this.i18n.t('trailers.status.' + t.status),
+        note: !compatible.includes(t.type) ? this.i18n.t('trips.hints.incompatible') : t.status === 'available' ? null : this.i18n.t('trailers.status.' + t.status),
       }))
       .sort((a, b) => a.label.localeCompare(b.label));
   });
@@ -249,26 +256,35 @@ export class TripFormPage {
 
   protected readonly checkReady = computed(() => !!this.vehicle() && !!this.driver() && !!this.departureIso() && !!this.arrivalIso());
 
-  private readonly issues = computed(() =>
-    sortIssues(
-      checkTripAssignment({
-        tripId: this.editing()?.id ?? null,
-        vehicle: this.vehicle(),
-        driver: this.driver(),
-        trailer: this.trailer(),
-        cargoType: this.value().cargoType,
-        weightTonnes: Number(this.value().weightTonnes ?? 0),
-        crossBorder: this.crossBorder(),
-        plannedDeparture: this.departureIso(),
-        plannedArrival: this.arrivalIso(),
-        trips: this.directory.trips(),
-        today: this.clock.today(),
-      }),
-    ).filter((issue) => issue.code !== 'arrival_before_departure'), // shown by the schedule field instead
+  private readonly issues = computed(
+    () =>
+      sortIssues(
+        checkTripAssignment({
+          tripId: this.editing()?.id ?? null,
+          vehicle: this.vehicle(),
+          driver: this.driver(),
+          trailer: this.trailer(),
+          cargoType: this.value().cargoType,
+          weightTonnes: Number(this.value().weightTonnes ?? 0),
+          crossBorder: this.crossBorder(),
+          plannedDeparture: this.departureIso(),
+          plannedArrival: this.arrivalIso(),
+          trips: this.busyTrips.value()?.items ?? [],
+          today: this.clock.today(),
+        }),
+      ).filter((issue) => issue.code !== 'arrival_before_departure'), // shown by the schedule field instead
   );
 
-  protected readonly blocking = computed<IssueView[]>(() => this.issues().filter((i) => i.blocking).map((i) => this.view(i)));
-  protected readonly warnings = computed<IssueView[]>(() => this.issues().filter((i) => !i.blocking).map((i) => this.view(i)));
+  protected readonly blocking = computed<IssueView[]>(() =>
+    this.issues()
+      .filter((i) => i.blocking)
+      .map((i) => this.view(i)),
+  );
+  protected readonly warnings = computed<IssueView[]>(() =>
+    this.issues()
+      .filter((i) => !i.blocking)
+      .map((i) => this.view(i)),
+  );
 
   protected readonly suggestedArrival = computed(() => {
     const route = this.selectedRoute();
@@ -304,7 +320,7 @@ export class TripFormPage {
 
   constructor() {
     effect(() => {
-      if (this.initialised() || this.directory.loading()) return;
+      if (this.initialised() || this.loading()) return;
       untracked(() => this.initialise());
     });
 

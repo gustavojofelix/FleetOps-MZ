@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { createQuery } from '../../../core/data-access/query';
 import { COST_BUCKETS, TripProfitability } from '../../../core/domain/profitability';
 import { CurrencyService } from '../../../core/formatting/currency.service';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
@@ -9,7 +10,7 @@ import { TranslationService } from '../../../core/i18n/translation.service';
 import { Trip } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
-import { FleetAnalytics } from '../../../core/services/fleet-analytics.service';
+import { TripMargins } from '../../../core/services/trip-margins.service';
 import { BarChart } from '../../../shared/ui/charts/bar-chart/bar-chart';
 import { ChartSeries, DonutSlice, ValueFormatter } from '../../../shared/ui/charts/chart.model';
 import { DonutChart } from '../../../shared/ui/charts/donut-chart/donut-chart';
@@ -48,6 +49,7 @@ import {
   marginToneLabel,
   monthlyProfitability,
   routeKey,
+  scopeStatuses,
   selectTripRows,
   sortBy,
   totalsOf,
@@ -152,7 +154,7 @@ export class ProfitabilityPage {
   readonly scope = input<string | undefined>();
 
   protected readonly directory = inject(EntityDirectory);
-  private readonly analytics = inject(FleetAnalytics);
+  private readonly margins = inject(TripMargins);
   private readonly currency = inject(CurrencyService);
   private readonly format = inject(FormatService);
   private readonly i18n = inject(TranslationService);
@@ -175,20 +177,25 @@ export class ProfitabilityPage {
     return view === 'trip' ? 'customer' : view;
   });
   protected readonly focus = signal<Focus | null>(null);
-  protected readonly sort = linkedSignal<SortState>(() =>
-    this.view() === 'trip' ? { field: 'date', direction: 'desc' } : { field: 'revenue', direction: 'desc' },
-  );
+  protected readonly sort = linkedSignal<SortState>(() => (this.view() === 'trip' ? { field: 'date', direction: 'desc' } : { field: 'revenue', direction: 'desc' }));
   protected readonly page = signal(1);
   protected readonly pageSize = signal(25);
 
-  protected readonly loading = this.directory.loading;
+  /** Trips of the period in scope, with the margins computed by the database. */
+  private readonly source = createQuery(
+    () => ({ from: this.period().from, to: this.period().to, scope: this.statusScope(), version: this.margins.version() }),
+    ({ from, to, scope }) => this.margins.load({ from, to }, scopeStatuses(scope)),
+  );
+  protected readonly loading = computed(() => this.directory.loading() || this.source.initialLoading());
   protected readonly reportingCurrency = this.currency.reporting;
 
   // ---- Data ---------------------------------------------------------------------------
 
   protected readonly rows = computed(() => {
     const period = this.period();
-    return selectTripRows(this.directory.trips(), this.analytics.tripProfitability(), {
+    const source = this.source.value();
+    if (!source) return [];
+    return selectTripRows(source.trips, source.results, {
       from: period.from,
       to: period.to,
       scope: this.statusScope(),

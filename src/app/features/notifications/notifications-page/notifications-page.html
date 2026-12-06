@@ -115,7 +115,12 @@
                   </div>
                   <div class="notif__actions">
                     @if (item.link) {
-                      <button type="button" class="btn btn--secondary btn--sm" [attr.aria-label]="('notifications.openRecord' | t) + ' — ' + center.title(item)" (click)="open(item)">
+                      <button
+                        type="button"
+                        class="btn btn--secondary btn--sm"
+                        [attr.aria-label]="('notifications.openRecord' | t) + ' — ' + center.title(item)"
+                        (click)="open(item)"
+                      >
                         {{ 'notifications.open' | t }}
                         <app-icon name="arrow-right" [size]="14" />
                       </button>

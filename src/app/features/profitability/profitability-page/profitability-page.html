@@ -52,11 +52,7 @@
 
   @if (!loading() && !rows().length) {
     <section class="card">
-      <app-empty-state
-        icon="chart-column"
-        [title]="'profitability.empty.title' | t"
-        [description]="'profitability.empty.description' | t: { scope: scopeLabel() }"
-      >
+      <app-empty-state icon="chart-column" [title]="'profitability.empty.title' | t" [description]="'profitability.empty.description' | t: { scope: scopeLabel() }">
         @if (period().preset !== 'allTime') {
           <button type="button" class="btn btn--secondary" (click)="showAllTime()">{{ 'profitability.empty.showAll' | t }}</button>
         }
@@ -68,18 +64,42 @@
   } @else {
     @let total = totals();
     <div class="kpi-grid">
-      <app-kpi-card icon="banknote" [loading]="loading()" [label]="'profitability.metrics.revenue' | t" [value]="total.revenue | reporting: { wholeUnits: true }" [hint]="'profitability.kpis.revenueHint' | t">
+      <app-kpi-card
+        icon="banknote"
+        [loading]="loading()"
+        [label]="'profitability.metrics.revenue' | t"
+        [value]="total.revenue | reporting: { wholeUnits: true }"
+        [hint]="'profitability.kpis.revenueHint' | t"
+      >
         <span class="badge badge--accent">{{ 'profitability.labels.actual' | t }}</span>
       </app-kpi-card>
-      <app-kpi-card icon="receipt" [loading]="loading()" [label]="'profitability.metrics.directCosts' | t" [value]="total.totalDirectCosts | reporting: { wholeUnits: true }" [hint]="'profitability.kpis.costsHint' | t">
+      <app-kpi-card
+        icon="receipt"
+        [loading]="loading()"
+        [label]="'profitability.metrics.directCosts' | t"
+        [value]="total.totalDirectCosts | reporting: { wholeUnits: true }"
+        [hint]="'profitability.kpis.costsHint' | t"
+      >
         <span class="badge badge--accent">{{ 'profitability.labels.actual' | t }}</span>
       </app-kpi-card>
-      <app-kpi-card icon="coins" [loading]="loading()" [label]="'profitability.metrics.contributionMargin' | t" [value]="total.contributionMargin | reporting: { wholeUnits: true }" [hint]="'profitability.kpis.marginHint' | t" />
+      <app-kpi-card
+        icon="coins"
+        [loading]="loading()"
+        [label]="'profitability.metrics.contributionMargin' | t"
+        [value]="total.contributionMargin | reporting: { wholeUnits: true }"
+        [hint]="'profitability.kpis.marginHint' | t"
+      />
       <app-kpi-card icon="percent" [loading]="loading()" [label]="'profitability.metrics.grossMargin' | t" [value]="total.marginRatio | pct">
         @let marginTone = tone(total.marginRatio);
         <span [class]="marginTone.cls">{{ marginTone.label | t }}</span>
       </app-kpi-card>
-      <app-kpi-card icon="gauge" [loading]="loading()" [label]="'profitability.kpis.avgCostPerKm' | t" [value]="total.costPerKm | reporting" [hint]="'profitability.kpis.costPerKmHint' | t: { km: (total.distanceKm | distance) }" />
+      <app-kpi-card
+        icon="gauge"
+        [loading]="loading()"
+        [label]="'profitability.kpis.avgCostPerKm' | t"
+        [value]="total.costPerKm | reporting"
+        [hint]="'profitability.kpis.costPerKmHint' | t: { km: (total.distanceKm | distance) }"
+      />
       <app-kpi-card
         icon="route"
         [loading]="loading()"
@@ -347,7 +367,9 @@
                     <td class="num" [attr.data-label]="'profitability.buckets.' + bucket | t">{{ total.costs[bucket] | reporting }}</td>
                   }
                   <td class="num" [attr.data-label]="'profitability.table.totalDirectCosts' | t">{{ total.totalDirectCosts | reporting }}</td>
-                  <td class="num" [class.text-danger]="total.contributionMargin < 0" [attr.data-label]="'profitability.metrics.contributionMargin' | t">{{ total.contributionMargin | reporting }}</td>
+                  <td class="num" [class.text-danger]="total.contributionMargin < 0" [attr.data-label]="'profitability.metrics.contributionMargin' | t">
+                    {{ total.contributionMargin | reporting }}
+                  </td>
                   <td class="num" [attr.data-label]="'profitability.table.marginPct' | t">{{ total.marginRatio | pct }}</td>
                   <td class="num" [attr.data-label]="'profitability.metrics.costPerKm' | t">{{ total.costPerKm | reporting }}</td>
                   <td class="num col-muted" [attr.data-label]="'profitability.metrics.maintenanceAllocation' | t">{{ total.maintenanceAllocation | reporting }}</td>
@@ -379,7 +401,9 @@
                     </button>
                   </th>
                 }
-                <th scope="col" class="data-table__actions"><span class="visually-hidden">{{ 'common.labels.actions' | t }}</span></th>
+                <th scope="col" class="data-table__actions">
+                  <span class="visually-hidden">{{ 'common.labels.actions' | t }}</span>
+                </th>
               </tr>
             </thead>
             <tbody>

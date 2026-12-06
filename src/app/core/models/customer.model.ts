@@ -2,25 +2,10 @@ import { AuditStamps, TenantScoped } from './common.model';
 import { CurrencyCode, Money } from './money.model';
 
 export type CustomerStatus = 'active' | 'inactive';
-export type CustomerSegment =
-  | 'mining'
-  | 'agriculture'
-  | 'construction'
-  | 'fuel'
-  | 'retail'
-  | 'freight_forwarding'
-  | 'manufacturing';
+export type CustomerSegment = 'mining' | 'agriculture' | 'construction' | 'fuel' | 'retail' | 'freight_forwarding' | 'manufacturing';
 
 export const CUSTOMER_STATUSES: readonly CustomerStatus[] = ['active', 'inactive'];
-export const CUSTOMER_SEGMENTS: readonly CustomerSegment[] = [
-  'mining',
-  'agriculture',
-  'construction',
-  'fuel',
-  'retail',
-  'freight_forwarding',
-  'manufacturing',
-];
+export const CUSTOMER_SEGMENTS: readonly CustomerSegment[] = ['mining', 'agriculture', 'construction', 'fuel', 'retail', 'freight_forwarding', 'manufacturing'];
 
 export interface Customer extends TenantScoped, AuditStamps {
   code: string;

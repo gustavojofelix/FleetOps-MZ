@@ -1,17 +1,6 @@
 import { TripProfitability, calculateTripProfitability } from '../../core/domain/profitability';
 import { Trip } from '../../core/models';
-import {
-  bestAndWorst,
-  chartMonths,
-  groupRows,
-  marginTone,
-  monthlyProfitability,
-  rankByMargin,
-  routeKey,
-  selectTripRows,
-  sortBy,
-  totalsOf,
-} from './profitability-data';
+import { bestAndWorst, chartMonths, groupRows, marginTone, monthlyProfitability, rankByMargin, routeKey, selectTripRows, sortBy, totalsOf } from './profitability-data';
 
 function trip(overrides: Partial<Trip> = {}): Trip {
   return {

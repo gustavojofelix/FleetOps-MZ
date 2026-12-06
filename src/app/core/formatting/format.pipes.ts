@@ -82,14 +82,4 @@ export class VolumePipe implements PipeTransform {
 }
 
 /** Convenience bundle for component `imports`. */
-export const FORMAT_PIPES = [
-  MoneyPipe,
-  AmountPipe,
-  ReportingMoneyPipe,
-  FormatDatePipe,
-  RelativeTimePipe,
-  NumberPipe,
-  PercentPipe,
-  DistancePipe,
-  VolumePipe,
-] as const;
+export const FORMAT_PIPES = [MoneyPipe, AmountPipe, ReportingMoneyPipe, FormatDatePipe, RelativeTimePipe, NumberPipe, PercentPipe, DistancePipe, VolumePipe] as const;

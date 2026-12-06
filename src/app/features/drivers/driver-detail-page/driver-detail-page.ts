@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { createQuery } from '../../../core/data-access/query';
+import { DocumentRepository, TripRepository } from '../../../core/data-access/repositories';
 import { daysUntilExpiry } from '../../../core/domain/document-status';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
@@ -55,6 +57,8 @@ export class DriverDetailPage {
 
   protected readonly directory = inject(EntityDirectory);
   private readonly clock = inject(ClockService);
+  private readonly tripRepo = inject(TripRepository);
+  private readonly documentRepo = inject(DocumentRepository);
   private readonly router = inject(Router);
   private readonly i18n = inject(TranslationService);
   private readonly toast = inject(ToastService);
@@ -77,28 +81,24 @@ export class DriverDetailPage {
     return driver ? driverInitials(driver) : '';
   });
 
-  protected readonly breadcrumbs = computed<Breadcrumb[]>(() => [
-    { label: 'drivers.detail.backToList', link: '/drivers', translate: true },
-    { label: this.name() },
-  ]);
+  protected readonly breadcrumbs = computed<Breadcrumb[]>(() => [{ label: 'drivers.detail.backToList', link: '/drivers', translate: true }, { label: this.name() }]);
 
-  protected readonly trips = computed(() =>
-    this.directory
-      .trips()
-      .filter((trip) => trip.driverId === this.id())
-      .sort((a, b) => b.plannedDeparture.localeCompare(a.plannedDeparture)),
+  /** Trips of this record, newest first. */
+  private readonly tripsQuery = createQuery(
+    () => ({ driverId: this.id(), version: this.tripRepo.changes() }),
+    ({ driverId }) => this.tripRepo.list({ driverId, withTimeline: false }),
   );
+  protected readonly trips = computed(() => this.tripsQuery.value()?.items ?? []);
   protected readonly currentTrip = computed(() => this.trips().find((trip) => ACTIVE_TRIP_STATUSES.includes(trip.status)) ?? null);
 
-  protected readonly incidents = computed(() =>
-    (this.driver()?.incidents ?? []).slice().sort((a, b) => b.date.localeCompare(a.date)),
-  );
+  protected readonly incidents = computed(() => (this.driver()?.incidents ?? []).slice().sort((a, b) => b.date.localeCompare(a.date)));
 
+  private readonly documentsQuery = createQuery(
+    () => ({ entityId: this.id(), version: this.documentRepo.changes() }),
+    ({ entityId }) => this.documentRepo.list({ entityType: 'driver', entityId }),
+  );
   protected readonly documents = computed(() =>
-    this.directory
-      .documents()
-      .filter((document) => document.entityType === 'driver' && document.entityId === this.id())
-      .sort((a, b) => (a.expiryDate ?? '9999').localeCompare(b.expiryDate ?? '9999')),
+    [...(this.documentsQuery.value()?.items ?? [])].sort((a, b) => (a.expiryDate ?? '9999').localeCompare(b.expiryDate ?? '9999')),
   );
 
   protected readonly kpis = computed(() => {

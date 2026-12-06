@@ -1,10 +1,5 @@
 <app-dropdown>
-  <button
-    dropdownTrigger
-    type="button"
-    class="select status-filter__trigger"
-    [class.is-active]="statuses().length > 0"
-  >
+  <button dropdownTrigger type="button" class="select status-filter__trigger" [class.is-active]="statuses().length > 0">
     <app-icon name="filter" [size]="14" />
     <span class="status-filter__label">
       @if (single(); as status) {
@@ -37,9 +32,7 @@
     }
     @if (statuses().length) {
       <div class="menu__separator"></div>
-      <button type="button" class="menu__item" role="menuitem" (click)="clear()">
-        <app-icon name="x" [size]="16" /> {{ 'trips.filters.clearStatuses' | t }}
-      </button>
+      <button type="button" class="menu__item" role="menuitem" (click)="clear()"><app-icon name="x" [size]="16" /> {{ 'trips.filters.clearStatuses' | t }}</button>
     }
   </div>
 </app-dropdown>

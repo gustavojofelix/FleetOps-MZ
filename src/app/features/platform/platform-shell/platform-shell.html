@@ -1,0 +1,29 @@
+<header class="platform-bar">
+  <div class="platform-bar__brand">
+    <app-icon name="shield-check" [size]="20" />
+    <div>
+      <p class="platform-bar__name">{{ 'platform.title' | t }}</p>
+      <p class="platform-bar__hint">{{ 'platform.subtitle' | t }}</p>
+    </div>
+  </div>
+  <a class="btn btn--ghost btn--sm" routerLink="/dashboard">
+    <app-icon name="arrow-left" [size]="16" />
+    {{ 'platform.backToApp' | t }}
+  </a>
+</header>
+
+<nav class="platform-nav" [attr.aria-label]="'platform.navLabel' | t">
+  @for (tab of tabs; track tab.path) {
+    <a class="platform-nav__item" [routerLink]="tab.path" routerLinkActive="is-active" #rla="routerLinkActive" [attr.aria-current]="rla.isActive ? 'page' : null">
+      <app-icon [name]="tab.icon" [size]="16" />
+      {{ tab.labelKey | t }}
+    </a>
+  }
+</nav>
+
+<main class="platform-main">
+  <router-outlet />
+</main>
+
+<app-confirm-dialog-host />
+<app-toast-host />

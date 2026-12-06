@@ -159,9 +159,10 @@ export const dashboard = {
   },
   map: {
     title: 'Localização da frota',
-    subtitle: 'Corredor da Beira: Sofala, Manica e Tete até ao Zimbabwe, Malawi e Zâmbia · trajectos simulados',
-    simulated: 'Simulado',
-    simulatedHint: 'Posições calculadas a partir das viagens e do horário previsto. Ainda sem GPS real nas viaturas.',
+    subtitle: 'Onde está cada motorista em serviço, segundo as viagens em curso e o seu horário',
+    simulated: 'Posição estimada',
+    simulatedHint:
+      'Sem GPS: as posições são estimadas a partir das viagens, do horário previsto e dos pontos de passagem da rota. Podem não coincidir com a posição real da viatura.',
     simTime: 'Hora simulada',
     play: 'Iniciar simulação',
     pause: 'Pausar simulação',
@@ -170,9 +171,9 @@ export const dashboard = {
     fitAll: 'Ver toda a frota',
     mapAria: 'Mapa com a posição dos motoristas',
     listAria: 'Motoristas em serviço',
-    outsideRegion: {
-      one: '{count} viagem activa noutro corredor (Maputo, Joanesburgo) não aparece neste mapa.',
-      other: '{count} viagens activas noutros corredores (Maputo, Joanesburgo) não aparecem neste mapa.',
+    unlocated: {
+      one: '{count} viagem ou motorista sem localização: a localidade não é conhecida pelo mapa.',
+      other: '{count} viagens ou motoristas sem localização: as localidades não são conhecidas pelo mapa.',
     },
     empty: 'Nenhum motorista em serviço.',
     errorTitle: 'Não foi possível carregar o mapa',

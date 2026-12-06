@@ -1,0 +1,11 @@
+@if (kind(); as kind) {
+  <div class="subscription-banner" [class.subscription-banner--danger]="readOnly()" role="status">
+    <app-icon [name]="readOnly() ? 'lock' : 'clock'" [size]="16" />
+    <p class="subscription-banner__text">
+      {{ 'subscription.banner.' + kind | t: { count: subscription.daysLeft() ?? 0, date: (subscription.endsOn() | fmtDate: 'medium') } }}
+    </p>
+    @if (canManage()) {
+      <a class="subscription-banner__link" routerLink="/settings" [queryParams]="{ tab: 'subscription' }">{{ 'subscription.banner.action' | t }}</a>
+    }
+  </div>
+}

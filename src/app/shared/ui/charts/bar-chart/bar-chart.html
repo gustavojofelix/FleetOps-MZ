@@ -73,25 +73,29 @@
 </div>
 
 <div class="visually-hidden">
-<table [id]="id + '-table'">
-  <caption>{{ ariaLabel() }}</caption>
-  <thead>
-    <tr>
-      <th scope="col"></th>
-      @for (s of series(); track s.key) {
-        <th scope="col">{{ s.label }}</th>
-      }
-    </tr>
-  </thead>
-  <tbody>
-    @for (category of categories(); track $index; let i = $index) {
+  <table [id]="id + '-table'">
+    <caption>
+      {{
+        ariaLabel()
+      }}
+    </caption>
+    <thead>
       <tr>
-        <th scope="row">{{ category }}</th>
+        <th scope="col"></th>
         @for (s of series(); track s.key) {
-          <td>{{ format()(s.values[i]) }}</td>
+          <th scope="col">{{ s.label }}</th>
         }
       </tr>
-    }
-  </tbody>
-</table>
+    </thead>
+    <tbody>
+      @for (category of categories(); track $index; let i = $index) {
+        <tr>
+          <th scope="row">{{ category }}</th>
+          @for (s of series(); track s.key) {
+            <td>{{ format()(s.values[i]) }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
 </div>

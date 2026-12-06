@@ -137,7 +137,8 @@
               </div>
               <div class="list-row__aside upcoming-list__aside">
                 <app-status-badge kind="maintenance" [value]="item.status" />
-                <button *appCan="'fleet.manage'"
+                <button
+                  *appCan="'fleet.manage'"
                   type="button"
                   class="btn btn--ghost btn--sm"
                   [class.btn--loading]="busyId() === item.record.id"
@@ -177,7 +178,8 @@
                 <span class="list-row__meta">{{ forecastLabel(forecast) }}</span>
               </div>
               <div class="list-row__aside">
-                <button *appCan="'fleet.manage'"
+                <button
+                  *appCan="'fleet.manage'"
                   type="button"
                   class="btn btn--secondary btn--sm"
                   [attr.aria-label]="('maintenance.upcoming.schedule' | t) + ' — ' + directory.plate(forecast.vehicleId)"
@@ -317,7 +319,9 @@
                 </th>
                 <th scope="col">{{ 'maintenance.columns.nextService' | t }}</th>
                 <th scope="col">{{ 'maintenance.columns.status' | t }}</th>
-                <th scope="col" class="data-table__actions"><span class="visually-hidden">{{ 'common.labels.actions' | t }}</span></th>
+                <th scope="col" class="data-table__actions">
+                  <span class="visually-hidden">{{ 'common.labels.actions' | t }}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -344,7 +348,9 @@
                   <td class="num" [attr.data-label]="'maintenance.columns.odometer' | t">{{ m.odometerKm | distance }}</td>
                   <td class="num" [attr.data-label]="'maintenance.columns.cost' | t">
                     <span class="strong">{{ row.total | amount: m.currency }}</span>
-                    <span class="cell-sub">{{ 'maintenance.cells.breakdown' | t: { parts: (m.partsCost | amount: m.currency), labour: (m.labourCost | amount: m.currency) } }}</span>
+                    <span class="cell-sub">{{
+                      'maintenance.cells.breakdown' | t: { parts: (m.partsCost | amount: m.currency), labour: (m.labourCost | amount: m.currency) }
+                    }}</span>
                   </td>
                   <td class="num" [attr.data-label]="'maintenance.columns.downtime' | t">
                     {{ m.downtimeHours ? ('maintenance.cells.hours' | t: { hours: (m.downtimeHours | num: 1) }) : '—' }}

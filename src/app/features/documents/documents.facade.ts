@@ -1,7 +1,8 @@
 import { FileStorage } from '../../core/backend/file-storage';
 import { Injectable, inject } from '@angular/core';
-import { EntityInput } from '../../core/data-access/query.model';
-import { DocumentRepository } from '../../core/data-access/repositories';
+import { createQuery } from '../../core/data-access/query';
+import { EntityInput, TRIP_OPTIONS_LIMIT } from '../../core/data-access/query.model';
+import { DocumentRepository, TripRepository } from '../../core/data-access/repositories';
 import { expiryStatus } from '../../core/domain/document-status';
 import { addDays, daysBetween } from '../../core/formatting/date-utils';
 import { TranslationService } from '../../core/i18n/translation.service';
@@ -9,6 +10,7 @@ import { DocumentStatus, DocumentType, EntityType, FleetDocument, IsoDate } from
 import { ClockService } from '../../core/services/clock.service';
 import { EntityDirectory } from '../../core/services/entity-directory.service';
 import { CompanySettingsService } from '../../core/state/company-settings.service';
+import { ErrorLogService } from '../../core/services/error-log.service';
 
 export type DocumentInput = EntityInput<FleetDocument>;
 
@@ -22,9 +24,16 @@ const DEFAULT_VALIDITY_DAYS = 365;
 /** Document register workflows (references, renewal proposals, entity look-ups). */
 @Injectable({ providedIn: 'root' })
 export class DocumentsFacade {
+  private readonly errors = inject(ErrorLogService);
   private readonly files = inject(FileStorage);
   private readonly repository = inject(DocumentRepository);
   private readonly directory = inject(EntityDirectory);
+  private readonly trips = inject(TripRepository);
+  /** The most recent trips, offered when a document is linked to a trip. */
+  private readonly recentTrips = createQuery(
+    () => this.trips.changes(),
+    () => this.trips.list({ page: 1, pageSize: TRIP_OPTIONS_LIMIT, withTimeline: false }),
+  );
   private readonly settings = inject(CompanySettingsService);
   private readonly clock = inject(ClockService);
   private readonly i18n = inject(TranslationService);
@@ -40,22 +49,12 @@ export class DocumentsFacade {
 
   async delete(document: FleetDocument): Promise<void> {
     await this.repository.delete(document.id);
-    await this.files.removeAll('documents', document.id).catch((error) => console.error(error));
+    await this.files.removeAll('documents', document.id).catch((error) => this.errors.report(error, 'documents.removeFiles'));
   }
 
   /** Short-lived link to the stored file (null when there is no file). */
   fileUrl(document: FleetDocument): Promise<string | null> {
     return document.fileName ? this.files.openUrl('documents', document.id) : Promise.resolve(null);
-  }
-
-
-  /** Next reference above the highest existing one: DOC-00912. */
-  async nextReference(): Promise<string> {
-    const max = (await this.repository.all()).reduce((highest, document) => {
-      const match = /^DOC-(\d+)$/.exec(document.reference);
-      return match ? Math.max(highest, Number(match[1])) : highest;
-    }, 0);
-    return `DOC-${String(max + 1).padStart(5, '0')}`;
   }
 
   /** Records a document can be linked to, by entity type. */
@@ -78,8 +77,7 @@ export class DocumentsFacade {
           .map((t) => ({ id: t.id, label: t.plateNumber }))
           .sort(byLabel);
       case 'trip':
-        return this.directory
-          .trips()
+        return (this.recentTrips.value()?.items ?? [])
           .map((t) => ({ id: t.id, label: `${t.reference} · ${this.directory.routeLabel(t)}` }))
           .sort((a, b) => b.label.localeCompare(a.label));
       case 'customer':

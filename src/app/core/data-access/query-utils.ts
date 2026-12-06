@@ -2,11 +2,7 @@ import { ListQuery, PagedResult, SortSpec } from './query.model';
 
 /** Accent- and case-insensitive normalisation for local search. */
 export function normalizeSearch(value: string | null | undefined): string {
-  return (value ?? '')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .trim();
+  return (value ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
 
 export function matchesSearch(term: string | undefined, fields: readonly (string | number | null | undefined)[]): boolean {

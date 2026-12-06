@@ -13,6 +13,7 @@ import { trackSettingsForm } from '../settings-form';
 import { SettingsScope } from '../settings-scope/settings-scope';
 import { CanDirective } from '../../../shared/ui/can/can.directive';
 import { PermissionService } from '../../../core/services/permission.service';
+import { ErrorLogService } from '../../../core/services/error-log.service';
 
 const COUNTRIES = ['MZ', 'ZA', 'ZW', 'MW', 'ZM'] as const;
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
@@ -34,6 +35,7 @@ const nuit = (control: AbstractControl): ValidationErrors | null => {
 export class CompanyProfilePanel {
   readonly organization = input.required<Organization>();
 
+  private readonly errors = inject(ErrorLogService);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly settings = inject(CompanySettingsService);
   private readonly toast = inject(ToastService);
@@ -151,7 +153,7 @@ export class CompanyProfilePanel {
       this.logoUrl.set(null);
       this.logoName.set(null);
     } catch (error) {
-      console.error(error);
+      this.errors.report(error, 'settings.logo.remove');
       this.toast.error(this.i18n.t('common.toasts.error'));
     }
   }
@@ -175,7 +177,7 @@ export class CompanyProfilePanel {
       await this.files.sync('company', this.organization().id, file, false);
       this.toast.success(this.i18n.t('common.toasts.saved'));
     } catch (error) {
-      console.error(error);
+      this.errors.report(error, 'settings.logo.upload');
       this.revokeLogo();
       this.logoUrl.set(previous.url);
       this.logoName.set(previous.name);
@@ -189,7 +191,7 @@ export class CompanyProfilePanel {
       this.logoUrl.set(url);
       this.logoName.set(url ? decodeURIComponent(new URL(url).pathname.split('/').pop() ?? '') : null);
     } catch (error) {
-      console.error(error);
+      this.errors.report(error, 'settings.logo.load');
     }
   }
 

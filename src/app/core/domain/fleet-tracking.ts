@@ -1,71 +1,13 @@
 import { Driver, Trip, TripStatus } from '../models';
+import { LatLng, PLACES, findPlace, placeName } from './places';
 
-/** [latitude, longitude] in decimal degrees. */
-export type LatLng = [number, number];
+export type { LatLng } from './places';
+export { PLACES } from './places';
 
-/**
- * Area the fleet map shows: the Beira corridor from Sofala through Manica and Tete to Zimbabwe,
- * Malawi and Zambia. The map cannot be panned or zoomed out beyond it.
- */
-export const MAP_REGION: { southWest: LatLng; northEast: LatLng } = {
-  southWest: [-21.4, 27.6],
-  northEast: [-12.9, 36.0],
-};
+/** The places a route passes through, by route id; undefined when the route has none. */
+export type WaypointsOf = (routeId: string | null) => readonly string[] | undefined;
 
-/**
- * Approximate coordinates of the towns, border posts and road junctions on the Beira corridor
- * routes inside MAP_REGION. Shape-only points (junctions, bridges) keep the drawn lines close to the
- * real roads. Replace with GPS telematics once the backend provides vehicle positions.
- */
-export const PLACES: Readonly<Record<string, LatLng>> = {
-  Beira: [-19.8436, 34.8389],
-  Dondo: [-19.6094, 34.7431],
-  Nhamatanda: [-19.2667, 34.2167],
-  Inchope: [-19.2097, 33.9333],
-  Chimoio: [-19.1164, 33.4833],
-  Vanduzi: [-18.95, 33.27],
-  Catandica: [-18.0667, 33.1667],
-  Changara: [-16.8333, 33.2667],
-  Tete: [-16.1564, 33.5867],
-  Moatize: [-16.1167, 33.7333],
-  'Zóbuè': [-15.6, 34.42],
-  Mwanza: [-15.6, 34.52],
-  Blantyre: [-15.7861, 35.0058],
-  Machipanda: [-18.99, 32.74],
-  Mutare: [-18.9707, 32.6709],
-  Rusape: [-18.5333, 32.1167],
-  Marondera: [-18.1853, 31.5519],
-  Harare: [-17.8292, 31.0522],
-  Cassacatiza: [-14.3, 32.33],
-  Chipata: [-13.6333, 32.65],
-  Petauke: [-14.2426, 31.3253],
-  Nyimba: [-14.5566, 30.8149],
-  'Luangwa Bridge': [-14.97, 30.22],
-  Lusaka: [-15.4167, 28.2833],
-};
-
-const BEIRA_INCHOPE = ['Beira', 'Dondo', 'Nhamatanda', 'Inchope'];
-const BEIRA_TETE = [...BEIRA_INCHOPE, 'Vanduzi', 'Catandica', 'Changara', 'Tete'];
-const BEIRA_MUTARE = [...BEIRA_INCHOPE, 'Chimoio', 'Machipanda', 'Mutare'];
-
-/**
- * Road geometry of the corridors inside MAP_REGION (see routes.json), as an ordered list of places.
- * Southern routes (Maputo, Joanesburgo) are outside the mapped region and are not tracked.
- */
-export const ROUTE_PATHS: Readonly<Record<string, readonly string[]>> = {
-  'r-bei-don': ['Beira', 'Dondo'],
-  'r-bei-chi': [...BEIRA_INCHOPE, 'Chimoio'],
-  'r-bei-tet': [...BEIRA_TETE, 'Moatize'],
-  'r-bei-mut': BEIRA_MUTARE,
-  'r-bei-hre': [...BEIRA_MUTARE, 'Rusape', 'Marondera', 'Harare'],
-  'r-bei-bly': [...BEIRA_TETE, 'Moatize', 'Zóbuè', 'Mwanza', 'Blantyre'],
-  'r-bei-lun': [...BEIRA_TETE, 'Cassacatiza', 'Chipata', 'Petauke', 'Nyimba', 'Luangwa Bridge', 'Lusaka'],
-  'r-tet-bei': ['Moatize', ...[...BEIRA_TETE].reverse()],
-  'r-chi-bei': ['Chimoio', ...[...BEIRA_INCHOPE].reverse()],
-};
-
-/** Base where available drivers wait when their home town has no known coordinates. */
-export const DEFAULT_BASE = 'Beira';
+const NO_WAYPOINTS: WaypointsOf = () => undefined;
 
 export interface GeoPath {
   points: LatLng[];
@@ -76,7 +18,7 @@ export interface GeoPath {
   lengthKm: number;
 }
 
-/** What the unit is doing at the simulated instant. */
+/** What the unit is doing at the estimated instant. */
 export type TrackingPhase = 'moving' | 'stopped' | 'loading' | 'arrived' | 'idle';
 
 export interface TrackedUnit {
@@ -92,7 +34,7 @@ export interface TrackedUnit {
   remainingKm: number;
   /** Average speed while moving, km/h; 0 otherwise. */
   speedKmh: number;
-  /** Simulated arrival instant (epoch ms) while the trip is under way. */
+  /** Estimated arrival instant (epoch ms) while the trip is under way. */
   etaMs: number | null;
 }
 
@@ -106,8 +48,9 @@ export function distanceKm(a: LatLng, b: LatLng): number {
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(h));
 }
 
+/** A path through the places that are known; null when fewer than two of them are. */
 export function buildPath(names: readonly string[]): GeoPath | null {
-  const known = names.filter((name) => PLACES[name]);
+  const known = names.map((name) => placeName(name)).filter((name): name is string => name !== null);
   if (known.length < 2) return null;
   const points = known.map((name) => PLACES[name]);
   const cumulativeKm = [0];
@@ -115,29 +58,23 @@ export function buildPath(names: readonly string[]): GeoPath | null {
   return { points, names: known, cumulativeKm, lengthKm: cumulativeKm[cumulativeKm.length - 1] };
 }
 
-/** The corridor geometry for a trip, falling back to a straight origin → destination line. */
-export function tripPath(trip: Trip): GeoPath | null {
-  const names = (trip.routeId && ROUTE_PATHS[trip.routeId]) || [trip.origin.city, trip.destination.city];
-  return buildPath(names);
+/**
+ * Where a trip runs: through the waypoints of its route, or in a straight line from origin to
+ * destination when the route has none (or they are not known places). Null when the trip
+ * cannot be placed on the map.
+ */
+export function tripPath(trip: Trip, waypoints?: readonly string[]): GeoPath | null {
+  return (waypoints?.length ? buildPath(waypoints) : null) ?? buildPath([trip.origin.city, trip.destination.city]);
 }
 
 /** Closest known place to a position, with the straight-line distance to it. */
 export function nearestPlace(position: LatLng): { name: string; km: number } {
-  let best = { name: DEFAULT_BASE, km: Infinity };
+  let best = { name: '', km: Infinity };
   for (const [name, point] of Object.entries(PLACES)) {
     const km = distanceKm(position, point);
     if (km < best.km) best = { name, km };
   }
   return best;
-}
-
-/** True when every point of the path lies inside MAP_REGION. */
-export function isInMapRegion(path: GeoPath | null): boolean {
-  const { southWest, northEast } = MAP_REGION;
-  return (
-    !!path &&
-    path.points.every(([lat, lng]) => lat >= southWest[0] && lat <= northEast[0] && lng >= southWest[1] && lng <= northEast[1])
-  );
 }
 
 /** Point at `fraction` (0–1) of the path length. */
@@ -167,19 +104,19 @@ export function splitPath(path: GeoPath, fraction: number): { done: LatLng[]; ah
 
 /** Fraction of the path at which the named place lies, or null when it is not on the path. */
 export function fractionOfPlace(path: GeoPath, place: string): number | null {
-  const index = path.names.lastIndexOf(place);
+  const index = path.names.lastIndexOf(placeName(place) ?? place);
   return index < 0 || path.lengthKm === 0 ? null : path.cumulativeKm[index] / path.lengthKm;
 }
 
-const TRACKED_TRIP_STATUSES: readonly TripStatus[] = ['preparing', 'in_transit', 'delayed'];
+export const TRACKED_TRIP_STATUSES: readonly TripStatus[] = ['preparing', 'in_transit', 'delayed'];
 
 /**
- * Simulated position of a trip at instant `nowMs`. Trips move at a constant pace between their
+ * Estimated position of a trip at instant `nowMs`. Trips move at a constant pace between their
  * (actual or planned) departure and the planned duration; delayed trips stay where the delay
  * was reported; trips in preparation load at the origin until their planned departure.
  */
-export function trackTrip(trip: Trip, nowMs: number): TrackedUnit {
-  const path = tripPath(trip);
+export function trackTrip(trip: Trip, nowMs: number, waypoints?: readonly string[]): TrackedUnit {
+  const path = tripPath(trip, waypoints);
   const plannedStart = Date.parse(trip.plannedDeparture);
   const durationMs = Math.max(Date.parse(trip.plannedArrival) - plannedStart, 1);
   const start = trip.actualDeparture ? Date.parse(trip.actualDeparture) : plannedStart;
@@ -200,7 +137,7 @@ export function trackTrip(trip: Trip, nowMs: number): TrackedUnit {
     phase = progress >= 1 ? 'arrived' : 'moving';
   }
 
-  const position = path ? pointAlong(path, progress) : (PLACES[trip.origin.city] ?? PLACES[DEFAULT_BASE]);
+  const position = path ? pointAlong(path, progress) : (findPlace(trip.origin.city) ?? [0, 0]);
   return {
     driverId: trip.driverId,
     vehicleId: trip.vehicleId,
@@ -220,21 +157,40 @@ export function activeTrackableTrips(trips: readonly Trip[]): Trip[] {
   return trips.filter((trip) => TRACKED_TRIP_STATUSES.includes(trip.status));
 }
 
+export interface FleetPositions {
+  units: TrackedUnit[];
+  /** Active trips whose origin and destination are not known places: they cannot be drawn. */
+  unlocatedTrips: Trip[];
+  /** On-duty drivers without a trip whose town is not a known place. */
+  unlocatedDrivers: Driver[];
+}
+
 /**
- * Every on-duty driver with a simulated position inside MAP_REGION: drivers on an active trip in
- * the region follow it, the others wait in their home town. Drivers on leave or inactive, and
- * drivers on trips outside the region, are not tracked.
+ * Every on-duty driver with an estimated position: drivers on an active trip follow it, the
+ * others wait in their home town. Drivers on leave or inactive are not tracked; what cannot be
+ * placed on the map is returned apart, so the screen can say how much is missing.
  */
-export function trackFleet(trips: readonly Trip[], drivers: readonly Driver[], nowMs: number): TrackedUnit[] {
+export function trackFleet(trips: readonly Trip[], drivers: readonly Driver[], nowMs: number, waypointsOf: WaypointsOf = NO_WAYPOINTS): FleetPositions {
   const active = activeTrackableTrips(trips);
-  const units = active.filter((trip) => isInMapRegion(tripPath(trip))).map((trip) => trackTrip(trip, nowMs));
+  const units: TrackedUnit[] = [];
+  const unlocatedTrips: Trip[] = [];
+  for (const trip of active) {
+    const waypoints = waypointsOf(trip.routeId);
+    if (tripPath(trip, waypoints)) units.push(trackTrip(trip, nowMs, waypoints));
+    else unlocatedTrips.push(trip);
+  }
   const busy = new Set(active.map((trip) => trip.driverId));
   const idle = drivers.filter((driver) => !busy.has(driver.id) && (driver.status === 'active' || driver.status === 'on_trip'));
 
   // Spread drivers waiting in the same town on a small ring so their markers do not overlap.
   const perTown = new Map<string, number>();
+  const unlocatedDrivers: Driver[] = [];
   for (const driver of idle) {
-    const town = PLACES[driver.city] ? driver.city : DEFAULT_BASE;
+    const town = placeName(driver.city);
+    if (!town) {
+      unlocatedDrivers.push(driver);
+      continue;
+    }
     const slot = perTown.get(town) ?? 0;
     perTown.set(town, slot + 1);
     const [lat, lng] = PLACES[town];
@@ -253,7 +209,7 @@ export function trackFleet(trips: readonly Trip[], drivers: readonly Driver[], n
       etaMs: null,
     });
   }
-  return units;
+  return { units, unlocatedTrips, unlocatedDrivers };
 }
 
 function clamp01(value: number): number {

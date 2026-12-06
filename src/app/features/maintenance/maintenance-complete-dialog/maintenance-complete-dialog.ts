@@ -49,12 +49,12 @@ export class MaintenanceCompleteDialog {
   });
 
   private readonly value = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
-  protected readonly total = computed(() =>
-    maintenanceTotalCost({ partsCost: Number(this.value().partsCost) || 0, labourCost: Number(this.value().labourCost) || 0 }),
-  );
+  protected readonly total = computed(() => maintenanceTotalCost({ partsCost: Number(this.value().partsCost) || 0, labourCost: Number(this.value().labourCost) || 0 }));
 
   constructor() {
-    this.form.controls.completedDate.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.form.controls.nextServiceDate.updateValueAndValidity({ emitEvent: false }));
+    this.form.controls.completedDate.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.form.controls.nextServiceDate.updateValueAndValidity({ emitEvent: false }));
     effect(() => {
       const record = this.record();
       if (!record) return;

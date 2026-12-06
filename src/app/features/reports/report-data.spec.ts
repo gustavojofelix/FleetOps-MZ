@@ -149,7 +149,17 @@ describe('report aggregations', () => {
   it('builds month buckets for open and closed periods', () => {
     expect(periodMonths(['2026-07-03', '2026-09-30T10:00:00+02:00'], { from: null, to: null })).toEqual(['2026-07', '2026-08', '2026-09']);
     expect(periodMonths([], { from: '2026-10-01', to: '2026-10-24' })).toEqual(['2026-10']);
-    expect(monthlySum([{ d: '2026-08-02', v: 2 }, { d: '2026-08-20', v: 3 }], ['2026-07', '2026-08'], (i) => i.d, (i) => i.v)).toEqual([0, 5]);
+    expect(
+      monthlySum(
+        [
+          { d: '2026-08-02', v: 2 },
+          { d: '2026-08-20', v: 3 },
+        ],
+        ['2026-07', '2026-08'],
+        (i) => i.d,
+        (i) => i.v,
+      ),
+    ).toEqual([0, 5]);
     expect(monthLabels(['2026-12', '2027-01'], (date) => date.slice(5, 7))).toEqual(['12 26', '01 27']);
   });
 
@@ -162,12 +172,7 @@ describe('report aggregations', () => {
 
   it('excludes rejected expenses and splits approved and pending', () => {
     const expenses = expensesInPeriod(
-      [
-        expense(100),
-        expense(40, { approvalStatus: 'pending' }),
-        expense(999, { approvalStatus: 'rejected' }),
-        expense(70, { date: '2026-01-01' }),
-      ],
+      [expense(100), expense(40, { approvalStatus: 'pending' }), expense(999, { approvalStatus: 'rejected' }), expense(70, { date: '2026-01-01' })],
       { from: '2026-09-01', to: '2026-09-30' },
     );
     expect(expenses.length).toBe(2);
@@ -198,10 +203,10 @@ describe('report aggregations', () => {
   });
 
   it('counts only completed maintenance in the period', () => {
-    const records = maintenanceInPeriod(
-      [maintenance(), maintenance({ id: 'm2', status: 'scheduled' }), maintenance({ id: 'm3', completedDate: '2026-01-01' })],
-      { from: '2026-09-01', to: '2026-09-30' },
-    );
+    const records = maintenanceInPeriod([maintenance(), maintenance({ id: 'm2', status: 'scheduled' }), maintenance({ id: 'm3', completedDate: '2026-01-01' })], {
+      from: '2026-09-01',
+      to: '2026-09-30',
+    });
     expect(records.length).toBe(1);
     expect(maintenanceByType(records, 'MZN')).toEqual([{ key: 'preventive', orders: 1, cost: 1_000, downtimeHours: 6 }]);
   });

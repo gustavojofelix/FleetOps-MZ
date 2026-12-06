@@ -135,7 +135,9 @@
                   </button>
                 </th>
                 <th scope="col">{{ 'documents.columns.file' | t }}</th>
-                <th scope="col" class="data-table__actions"><span class="visually-hidden">{{ 'common.labels.actions' | t }}</span></th>
+                <th scope="col" class="data-table__actions">
+                  <span class="visually-hidden">{{ 'common.labels.actions' | t }}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -176,7 +178,12 @@
                   </td>
                   <td class="data-table__actions">
                     <app-dropdown align="end">
-                      <button dropdownTrigger type="button" class="btn btn--ghost btn--icon btn--sm" [attr.aria-label]="('common.actions.more' | t) + ' — ' + d.reference">
+                      <button
+                        dropdownTrigger
+                        type="button"
+                        class="btn btn--ghost btn--icon btn--sm"
+                        [attr.aria-label]="('common.actions.more' | t) + ' — ' + d.reference"
+                      >
                         <app-icon name="ellipsis" [size]="16" />
                       </button>
                       <div dropdownMenu>

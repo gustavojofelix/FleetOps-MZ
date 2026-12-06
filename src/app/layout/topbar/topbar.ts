@@ -12,6 +12,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { TranslationService } from '../../core/i18n/translation.service';
 import { CurrencyCode } from '../../core/models';
 import { EntityDirectory } from '../../core/services/entity-directory.service';
+import { PlatformAccess } from '../../core/services/platform-access.service';
 import { NotificationCenterService } from '../../core/services/notification-center.service';
 import { ThemePreference } from '../../core/state/preferences.service';
 import { ThemeService } from '../../core/state/theme.service';
@@ -21,6 +22,7 @@ import { IconName } from '../../shared/ui/icon/icon-registry';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { TooltipDirective } from '../../shared/ui/tooltip/tooltip.directive';
 import { LayoutService } from '../layout.service';
+import { ErrorLogService } from '../../core/services/error-log.service';
 
 const NOTIFICATION_ICONS: Record<string, IconName> = {
   maintenance: 'wrench',
@@ -39,6 +41,7 @@ const NOTIFICATION_ICONS: Record<string, IconName> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Topbar {
+  private readonly errors = inject(ErrorLogService);
   protected readonly layout = inject(LayoutService);
   protected readonly theme = inject(ThemeService);
   protected readonly i18n = inject(TranslationService);
@@ -49,6 +52,7 @@ export class Topbar {
   private readonly users = inject(UserRepository);
   private readonly toast = inject(ToastService);
   private readonly session = inject(AuthSession);
+  protected readonly platform = inject(PlatformAccess);
 
   protected readonly currencies = this.currency.activeCurrencies;
   protected readonly currencyMeta = CURRENCIES;
@@ -99,9 +103,13 @@ export class Topbar {
     try {
       await this.session.signOut();
     } catch (error) {
-      console.error(error);
+      this.errors.report(error, 'auth.signOut');
       this.toast.error(this.i18n.t('auth.errors.generic'));
     }
+  }
+
+  constructor() {
+    void this.platform.load();
   }
 
   private deepestTitleKey(route: ActivatedRouteSnapshot): string | null {

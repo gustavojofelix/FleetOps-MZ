@@ -1,0 +1,113 @@
+<div class="page">
+  <app-page-header [title]="'audit.title' | t" [subtitle]="'audit.subtitle' | t" />
+
+  <section class="card">
+    <div class="toolbar">
+      <div class="toolbar__filters">
+        <select class="select" [attr.aria-label]="'audit.filters.table' | t" (change)="setTable($event)">
+          <option value="" [selected]="!tableFilter()">{{ 'audit.filters.allTables' | t }}</option>
+          @for (table of tables; track table) {
+            <option [value]="table" [selected]="tableFilter() === table">{{ 'audit.tables.' + table | t }}</option>
+          }
+        </select>
+        <select class="select" [attr.aria-label]="'audit.filters.action' | t" (change)="setAction($event)">
+          <option value="" [selected]="!actionFilter()">{{ 'audit.filters.allActions' | t }}</option>
+          @for (action of actions; track action) {
+            <option [value]="action" [selected]="actionFilter() === action">{{ 'audit.actionLabels.' + action | t }}</option>
+          }
+        </select>
+        <select class="select" [attr.aria-label]="'audit.filters.member' | t" (change)="setMember($event)">
+          <option value="" [selected]="!memberFilter()">{{ 'audit.filters.allMembers' | t }}</option>
+          @for (member of members(); track member.id) {
+            <option [value]="member.id" [selected]="memberFilter() === member.id">{{ member.name }}</option>
+          }
+        </select>
+        <app-period-filter [period]="period()" (periodChange)="setPeriod($event)" />
+        @if (hasFilters()) {
+          <button type="button" class="btn btn--ghost" (click)="clearFilters()">
+            <app-icon name="x" [size]="16" />
+            {{ 'common.actions.clearFilters' | t }}
+          </button>
+        }
+      </div>
+      <span class="toolbar__spacer"></span>
+      <span class="toolbar__summary" aria-live="polite">{{ 'common.table.results' | t: { count: query.value()?.total ?? 0 } }}</span>
+    </div>
+
+    @if (query.initialLoading()) {
+      <ul class="audit-skeleton" [attr.aria-label]="'common.states.loading' | t">
+        @for (row of skeletonRows; track row) {
+          <li>
+            <span class="skeleton skeleton--title"></span>
+            <span class="skeleton skeleton--text"></span>
+          </li>
+        }
+      </ul>
+    } @else if (query.error()) {
+      <app-empty-state tone="error" [title]="'common.states.errorTitle' | t" [description]="'common.states.errorDescription' | t">
+        <button type="button" class="btn btn--secondary" (click)="query.reload()">{{ 'common.actions.retry' | t }}</button>
+      </app-empty-state>
+    } @else if (!entries().length) {
+      <app-empty-state icon="history" [title]="'audit.empty.title' | t" [description]="'audit.empty.description' | t">
+        @if (hasFilters()) {
+          <button type="button" class="btn btn--secondary" (click)="clearFilters()">{{ 'common.actions.clearFilters' | t }}</button>
+        }
+      </app-empty-state>
+    } @else {
+      <div class="card__body" [class.is-refreshing]="query.loading()">
+        <ol class="timeline">
+          @for (view of entries(); track view.entry.id) {
+            <li class="timeline__item">
+              <span [class]="'timeline__marker timeline__marker--' + view.tone">
+                <app-icon [name]="view.icon" [size]="10" />
+              </span>
+              <div class="audit-entry">
+                <p class="timeline__title">
+                  {{ author(view.entry) }}
+                  <span class="audit-entry__verb">{{ 'audit.actions.' + view.entry.action | t }}</span>
+                  {{ 'audit.tables.' + view.entry.table | t }}
+                  @if (view.link; as link) {
+                    <a class="cell-link" [routerLink]="link">{{ view.entry.recordLabel || ('audit.unnamed' | t) }}</a>
+                  } @else if (view.entry.recordLabel) {
+                    <strong>{{ view.entry.recordLabel }}</strong>
+                  }
+                </p>
+                <p class="timeline__meta">
+                  <time [attr.datetime]="view.entry.changedAt" [attr.title]="view.entry.changedAt | relativeTime">{{ view.entry.changedAt | fmtDate: 'datetime' }}</time>
+                </p>
+                @if (view.changes.length) {
+                  <dl class="audit-changes">
+                    @for (change of view.changes; track change.label) {
+                      <div class="audit-changes__row">
+                        <dt>{{ change.label }}</dt>
+                        <dd>
+                          <span class="audit-changes__old">{{ change.old }}</span>
+                          <app-icon name="arrow-right" [size]="12" />
+                          <span>{{ change.new }}</span>
+                        </dd>
+                      </div>
+                    }
+                  </dl>
+                  @if (view.hiddenChanges > 0) {
+                    <button type="button" class="link-button" (click)="showAll(view.entry.id)">
+                      {{ 'audit.moreChanges' | t: { count: view.hiddenChanges } }}
+                    </button>
+                  }
+                }
+              </div>
+            </li>
+          }
+        </ol>
+      </div>
+      @if (query.value(); as result) {
+        <app-pagination
+          [page]="result.page"
+          [pageSize]="list.pageSize()"
+          [total]="result.total"
+          (pageChange)="list.page.set($event)"
+          (pageSizeChange)="list.setPageSize($event)"
+        />
+      }
+    }
+  </section>
+</div>

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject, input, linkedSignal, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject, input, linkedSignal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CURRENCIES, convertMoney, exchangeRate, exchangeRatesInUse } from '../../../core/formatting/currency';
 import { CurrencyService } from '../../../core/formatting/currency.service';
@@ -81,7 +81,7 @@ export class ReportsPage {
   protected readonly ratesDate = exchangeRatesInUse().effectiveDate;
 
   protected readonly active = linkedSignal<ReportId>(() => (REPORT_IDS.includes(this.report() as ReportId) ? (this.report() as ReportId) : 'revenue'));
-  protected readonly period = signal<PeriodSelection>(resolvePeriod('last6Months', this.clock.today()));
+  protected readonly period = this.facade.period;
   /** Report currency: the user's display currency unless overridden for this report session. */
   protected readonly reportCurrency = linkedSignal<CurrencyCode>(() => this.currency.display());
   protected readonly sorts = linkedSignal<Record<string, SortState>>(() => {
@@ -106,7 +106,7 @@ export class ReportsPage {
       const kind = table.columns.find((column) => column.key === sort.key)?.kind;
       return {
         ...table,
-        rows: sortBy(table.rows, (row) => (kind === 'text' ? String(row.cells[sort.key]?.value ?? '') : row.cells[sort.key]?.value ?? null), sort.direction),
+        rows: sortBy(table.rows, (row) => (kind === 'text' ? String(row.cells[sort.key]?.value ?? '') : (row.cells[sort.key]?.value ?? null)), sort.direction),
       };
     });
   });
@@ -169,8 +169,7 @@ export class ReportsPage {
 
   protected toggleSort(table: ReportTable, column: ReportColumn): void {
     const current = this.sorts()[table.id] ?? table.defaultSort;
-    const direction: 'asc' | 'desc' =
-      current?.key === column.key ? (current.direction === 'asc' ? 'desc' : 'asc') : TEXT_KINDS.includes(column.kind) ? 'asc' : 'desc';
+    const direction: 'asc' | 'desc' = current?.key === column.key ? (current.direction === 'asc' ? 'desc' : 'asc') : TEXT_KINDS.includes(column.kind) ? 'asc' : 'desc';
     this.sorts.set({ ...this.sorts(), [table.id]: { key: column.key, direction } });
   }
 
@@ -320,7 +319,9 @@ export class ReportsPage {
     switch (column.kind) {
       case 'money':
       case 'moneyPrecise':
-        return target !== reporting ? [`${column.label} (${reporting})`, `${column.label} (${target}, ${t('common.money.simulated')})`] : [`${column.label} (${reporting})`];
+        return target !== reporting
+          ? [`${column.label} (${reporting})`, `${column.label} (${target}, ${t('common.money.simulated')})`]
+          : [`${column.label} (${reporting})`];
       case 'original':
         return [
           `${column.label} — ${t('common.money.original')}`,

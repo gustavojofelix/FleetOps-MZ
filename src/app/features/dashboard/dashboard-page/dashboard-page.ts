@@ -1,7 +1,9 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { UserRepository } from '../../../core/data-access/repositories';
+import { createQuery } from '../../../core/data-access/query';
+import { AnalyticsRepository, DocumentRepository, MaintenanceRepository, TripRepository, UserRepository } from '../../../core/data-access/repositories';
+import { MonthlyPoint, emptyPeriodMetrics } from '../../../core/domain/operating-metrics';
 import { CurrencyService } from '../../../core/formatting/currency.service';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
 import { FormatService } from '../../../core/formatting/format.service';
@@ -9,7 +11,8 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../core/i18n/translation.service';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
-import { FleetAnalytics } from '../../../core/services/fleet-analytics.service';
+import { ACTIVE_TRIP_STATUSES, FINISHED_TRIP_STATUSES } from '../../../core/models';
+import { TripMargins } from '../../../core/services/trip-margins.service';
 import { CompanySettingsService } from '../../../core/state/company-settings.service';
 import { BarChart } from '../../../shared/ui/charts/bar-chart/bar-chart';
 import { ChartSeries, DonutSlice, ValueFormatter } from '../../../shared/ui/charts/chart.model';
@@ -28,15 +31,12 @@ import { AlertView, DashboardAlerts } from '../dashboard-alerts/dashboard-alerts
 import { FleetMap } from '../fleet-map/fleet-map';
 import {
   AlertKind,
-  DashboardSource,
   OPERATING_COST_BUCKETS,
   activeTrips,
   buildAlerts,
   expiringDocuments,
   fleetSnapshot,
-  monthlyTrend,
   percentChange,
-  periodMetrics,
   recentTrips,
   trailingMonths,
   upcomingMaintenance,
@@ -58,6 +58,9 @@ interface KpiView {
 
 const PANEL_LIMIT = 5;
 const TREND_MONTHS = 6;
+/** Closed trips read to pick the latest ones (they are ordered by arrival on the page). */
+const RECENT_TRIPS_READ = 20;
+const NO_METRICS = emptyPeriodMetrics();
 
 const ALERT_ICONS: Record<AlertKind, IconName> = {
   trip_delayed: 'timer',
@@ -96,7 +99,11 @@ const ALERT_ICONS: Record<AlertKind, IconName> = {
 })
 export class DashboardPage {
   protected readonly directory = inject(EntityDirectory);
-  private readonly analytics = inject(FleetAnalytics);
+  private readonly analytics = inject(AnalyticsRepository);
+  private readonly margins = inject(TripMargins);
+  private readonly tripRepo = inject(TripRepository);
+  private readonly maintenanceRepo = inject(MaintenanceRepository);
+  private readonly documentRepo = inject(DocumentRepository);
   private readonly currency = inject(CurrencyService);
   private readonly settings = inject(CompanySettingsService);
   private readonly clock = inject(ClockService);
@@ -106,7 +113,6 @@ export class DashboardPage {
 
   protected readonly today = this.clock.today();
   protected readonly period = signal<PeriodSelection>(resolvePeriod('last30Days', this.today));
-  protected readonly loading = this.directory.loading;
   protected readonly skeletonRows = [0, 1, 2, 3, 4];
   protected readonly kpiSkeletons = [0, 1, 2, 3, 4, 5, 6, 7];
   protected readonly expiryWarningDays = this.settings.expiryWarningDays;
@@ -114,36 +120,53 @@ export class DashboardPage {
 
   // ------------------------------------------------------------ data
 
-  private readonly source = computed<DashboardSource>(() => ({
-    vehicles: this.directory.vehicles(),
-    drivers: this.directory.drivers(),
-    trips: this.directory.trips(),
-    fuel: this.directory.fuel(),
-    expenses: this.directory.expenses(),
-    maintenance: this.directory.maintenance(),
-    documents: this.directory.documents(),
-    profitability: this.analytics.tripProfitability(),
-    fuelAnalysis: this.analytics.fuelAnalysis(),
-    reporting: this.currency.reporting(),
-    today: this.today,
-    expiryWarningDays: this.settings.expiryWarningDays(),
-  }));
-
   private readonly comparisonRange = computed(() => previousPeriod(this.period()));
-  protected readonly metrics = computed(() => periodMetrics(this.source(), this.period()));
-  private readonly previousMetrics = computed(() => {
-    const range = this.comparisonRange();
-    return range ? periodMetrics(this.source(), range) : null;
-  });
+
+  /** Totals of the period, the comparison period, the monthly trend and the alert counts, computed by the database. */
+  private readonly figures = createQuery(
+    () => ({
+      from: this.period().from,
+      to: this.period().to,
+      previous: this.comparisonRange(),
+      versions: [this.margins.version(), this.documentRepo.changes(), this.currency.reporting()],
+    }),
+    ({ from, to, previous }) => this.analytics.dashboard({ period: { from, to }, previous, trendMonths: TREND_MONTHS }),
+  );
+  /** The few records the panels list: running trips, the latest closed ones, scheduled work, documents to renew. */
+  private readonly panels = createQuery(
+    () => ({
+      warningDays: this.settings.expiryWarningDays(),
+      versions: [this.tripRepo.changes(), this.maintenanceRepo.changes(), this.documentRepo.changes()],
+    }),
+    async ({ warningDays }) => {
+      const [active, closed, maintenance, expired, expiring] = await Promise.all([
+        this.tripRepo.list({ statuses: [...ACTIVE_TRIP_STATUSES], withTimeline: false }),
+        this.tripRepo.list({
+          statuses: [...FINISHED_TRIP_STATUSES, 'cancelled'],
+          to: this.today,
+          sort: { field: 'plannedArrival', direction: 'desc' },
+          page: 1,
+          pageSize: RECENT_TRIPS_READ,
+          withTimeline: false,
+        }),
+        this.maintenanceRepo.list({ open: true }),
+        this.documentRepo.list({ status: 'expired', warningDays }),
+        this.documentRepo.list({ status: 'expiring', warningDays }),
+      ]);
+      return { active: active.items, closed: closed.items, maintenance: maintenance.items, documents: [...expired.items, ...expiring.items] };
+    },
+  );
+
+  protected readonly loading = computed(() => this.directory.loading() || this.figures.initialLoading() || this.panels.initialLoading());
+  protected readonly metrics = computed(() => this.figures.value()?.current ?? NO_METRICS);
+  private readonly previousMetrics = computed(() => this.figures.value()?.previous ?? null);
   protected readonly fleet = computed(() => fleetSnapshot(this.directory.vehicles()));
 
-  protected readonly activeTrips = computed(() => activeTrips(this.directory.trips()));
-  protected readonly recentTrips = computed(() => recentTrips(this.directory.trips(), this.today, PANEL_LIMIT));
-  protected readonly maintenanceQueue = computed(() => upcomingMaintenance(this.directory.maintenance(), this.today));
+  protected readonly activeTrips = computed(() => activeTrips(this.panels.value()?.active ?? []));
+  protected readonly recentTrips = computed(() => recentTrips(this.panels.value()?.closed ?? [], this.today, PANEL_LIMIT));
+  protected readonly maintenanceQueue = computed(() => upcomingMaintenance(this.panels.value()?.maintenance ?? [], this.today));
   protected readonly overdueCount = computed(() => this.maintenanceQueue().filter((item) => item.status === 'overdue').length);
-  protected readonly expiringDocuments = computed(() =>
-    expiringDocuments(this.directory.documents(), this.today, this.settings.expiryWarningDays()),
-  );
+  protected readonly expiringDocuments = computed(() => expiringDocuments(this.panels.value()?.documents ?? [], this.today, this.settings.expiryWarningDays()));
   protected readonly limit = PANEL_LIMIT;
 
   // ------------------------------------------------------------ header
@@ -178,8 +201,7 @@ export class DashboardPage {
     const delayed = active.filter((trip) => trip.status === 'delayed').length;
     const money = (value: number) => this.format.reporting(value, { wholeUnits: true });
 
-    const marginPoints =
-      previous && current.marginRatio !== null && previous.marginRatio !== null ? (current.marginRatio - previous.marginRatio) * 100 : null;
+    const marginPoints = previous && current.marginRatio !== null && previous.marginRatio !== null ? (current.marginRatio - previous.marginRatio) * 100 : null;
 
     const items: KpiView[] = [
       {
@@ -263,9 +285,7 @@ export class DashboardPage {
         value: money(current.contributionMargin),
         icon: 'percent',
         hint:
-          current.marginRatio === null
-            ? t('dashboard.kpis.marginHintNoRevenue')
-            : t('dashboard.kpis.marginHint', { ratio: this.format.percent(current.marginRatio, 1) }),
+          current.marginRatio === null ? t('dashboard.kpis.marginHintNoRevenue') : t('dashboard.kpis.marginHint', { ratio: this.format.percent(current.marginRatio, 1) }),
         delta: marginPoints === null ? null : t('dashboard.kpis.deltaPoints', { value: this.signed(this.format.number(marginPoints, 1), marginPoints) }),
         deltaTone: this.tone(marginPoints ?? 0, true),
         link: '/profitability',
@@ -279,7 +299,11 @@ export class DashboardPage {
 
   private readonly chartEnd = computed(() => this.period().to ?? this.today);
   private readonly months = computed(() => trailingMonths(this.chartEnd(), TREND_MONTHS));
-  private readonly trend = computed(() => monthlyTrend(this.source(), this.months()));
+  /** One point per month of the chart, in order (zeros until the figures arrive). */
+  private readonly trend = computed<MonthlyPoint[]>(() => {
+    const points = new Map((this.figures.value()?.trend ?? []).map((point) => [point.month, point]));
+    return this.months().map((month) => points.get(month) ?? { month, revenue: 0, directCosts: 0, fuelLitres: 0, fuelCost: 0, maintenanceCost: 0 });
+  });
 
   protected readonly chartCategories = computed(() => this.months().map((month) => this.format.date(`${month}-01`, 'month')));
   protected readonly chartEndLabel = computed(() => this.format.date(`${this.chartEnd().slice(0, 7)}-01`, 'monthYear'));
@@ -329,11 +353,20 @@ export class DashboardPage {
   // ------------------------------------------------------------ alerts
 
   protected readonly alerts = computed<AlertView[]>(() =>
-    buildAlerts(this.source(), {
-      fuelWarnings: this.metrics().fuelWarnings,
-      routeLabel: (trip) => this.directory.routeLabel(trip),
-      driverName: (driver) => `${driver.firstName} ${driver.lastName}`,
-    }).map((alert) => {
+    buildAlerts(
+      {
+        trips: this.activeTrips(),
+        drivers: this.directory.drivers(),
+        counts: this.figures.value()?.alerts ?? { maintenanceOverdue: 0, documentsExpired: 0, documentsExpiring: 0, expensesPending: 0 },
+        today: this.today,
+        expiryWarningDays: this.settings.expiryWarningDays(),
+      },
+      {
+        fuelWarnings: this.metrics().fuelWarnings,
+        routeLabel: (trip) => this.directory.routeLabel(trip),
+        driverName: (driver) => `${driver.firstName} ${driver.lastName}`,
+      },
+    ).map((alert) => {
       const params = { ...alert.params };
       if (alert.kind === 'trip_delayed' && !params['reason']) params['reason'] = this.i18n.t('dashboard.panels.noDelayReason');
       return {

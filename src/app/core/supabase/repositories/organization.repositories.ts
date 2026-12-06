@@ -21,7 +21,11 @@ export class SupabaseOrganizationRepository implements OrganizationRepository {
   }
 
   async update(changes: Partial<Omit<Organization, 'id' | 'createdAt'>>): Promise<Organization> {
-    const row = Object.fromEntries(Object.entries(changes).filter(([, v]) => v !== undefined).map(([k, v]) => [toSnake(k), v]));
+    const row = Object.fromEntries(
+      Object.entries(changes)
+        .filter(([, v]) => v !== undefined)
+        .map(([k, v]) => [toSnake(k), v]),
+    );
     const { data, error } = await this.client.from('organizations').update(row).eq('id', this.organization.organizationId()).select('*').single();
     if (error) throw toError(error);
     return fromRow(data as Record<string, unknown>);

@@ -1,14 +1,6 @@
 import { analyseFuelRecords } from '../../core/domain/fuel-analysis';
 import { FuelRecord, Money, Vehicle } from '../../core/models';
-import {
-  consumptionByVehicle,
-  fuelChartMonths,
-  fuelTotal,
-  monthlyFuel,
-  nextReference,
-  previousFuelRecord,
-  summariseFuel,
-} from './fuel-calculations';
+import { consumptionByVehicle, fuelChartMonths, fuelTotal, monthlyFuel, previousFuelRecord, summariseFuel } from './fuel-calculations';
 
 const vehicles = [
   { id: 'v1', tankCapacityL: 500, expectedConsumptionL100km: 40 },
@@ -70,7 +62,11 @@ describe('fuel calculations', () => {
   });
 
   it('groups litres and cost by month', () => {
-    const months = fuelChartMonths(records.map((r) => r.timestamp), '2026-08-15', '2026-10-24');
+    const months = fuelChartMonths(
+      records.map((r) => r.timestamp),
+      '2026-08-15',
+      '2026-10-24',
+    );
     expect(months).toEqual(['2026-08', '2026-09', '2026-10']);
     const monthly = monthlyFuel(records, months, 'MZN');
     expect(monthly.map((m) => m.litres)).toEqual([0, 400, 350]);
@@ -78,7 +74,13 @@ describe('fuel calculations', () => {
   });
 
   it('derives chart months from the data for open periods and caps them', () => {
-    expect(fuelChartMonths(records.map((r) => r.timestamp), null, null)).toEqual(['2026-09', '2026-10']);
+    expect(
+      fuelChartMonths(
+        records.map((r) => r.timestamp),
+        null,
+        null,
+      ),
+    ).toEqual(['2026-09', '2026-10']);
     expect(fuelChartMonths(['2025-01-10T00:00:00+02:00', '2026-10-01T00:00:00+02:00'], null, null, 3)).toEqual(['2026-08', '2026-09', '2026-10']);
     expect(fuelChartMonths([], null, null)).toEqual([]);
   });
@@ -95,10 +97,5 @@ describe('fuel calculations', () => {
     expect(previousFuelRecord(records, 'v1', '2026-09-10T00:00:00+02:00')?.id).toBe('2');
     expect(previousFuelRecord(records, 'v1', '2026-09-05T08:00:00+02:00', '1')).toBeNull();
     expect(previousFuelRecord(records, 'v9', '2026-09-10T00:00:00+02:00')).toBeNull();
-  });
-
-  it('generates the next sequential reference', () => {
-    expect(nextReference(['ABS-02101', 'ABS-02154', 'X-1'], 'ABS')).toBe('ABS-02155');
-    expect(nextReference([], 'ABS')).toBe('ABS-00001');
   });
 });

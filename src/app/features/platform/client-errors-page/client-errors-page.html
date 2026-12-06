@@ -1,0 +1,79 @@
+<div class="page">
+  <app-page-header [title]="'platform.errors.title' | t" [subtitle]="'platform.errors.subtitle' | t">
+    <ng-container actions>
+      <button type="button" class="btn btn--secondary" [disabled]="clearing() || !query.value()?.total" (click)="clear(keepDays)">
+        {{ 'platform.errors.clearOlder' | t: { days: keepDays } }}
+      </button>
+      <button type="button" class="btn btn--danger" [disabled]="clearing() || !query.value()?.total" (click)="clear(0)">
+        <app-icon name="trash" [size]="16" />
+        {{ 'platform.errors.clearAll' | t }}
+      </button>
+    </ng-container>
+  </app-page-header>
+
+  <section class="card">
+    @if (query.initialLoading()) {
+      <app-table-skeleton [columns]="5" [rows]="8" />
+    } @else if (query.error()) {
+      <app-empty-state tone="error" [title]="'common.states.errorTitle' | t" [description]="'common.states.errorDescription' | t">
+        <button type="button" class="btn btn--secondary" (click)="query.reload()">{{ 'common.actions.retry' | t }}</button>
+      </app-empty-state>
+    } @else if (!query.value()?.items?.length) {
+      <app-empty-state icon="circle-check" [title]="'platform.errors.empty.title' | t" [description]="'platform.errors.empty.description' | t" />
+    } @else {
+      <div class="table-wrap" [attr.aria-busy]="query.loading()">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'platform.errors.columns.when' | t }}</th>
+              <th scope="col">{{ 'platform.errors.columns.message' | t }}</th>
+              <th scope="col">{{ 'platform.errors.columns.where' | t }}</th>
+              <th scope="col">{{ 'platform.errors.columns.company' | t }}</th>
+              <th scope="col">{{ 'platform.errors.columns.version' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of query.value()?.items; track item.id) {
+              <tr>
+                <td class="nowrap">
+                  <time [attr.datetime]="item.occurredAt" [attr.title]="item.occurredAt | relativeTime">{{ item.occurredAt | fmtDate: 'datetime' }}</time>
+                </td>
+                <td class="error-message">
+                  <button type="button" class="link-button error-message__toggle" [attr.aria-expanded]="expanded() === item.id" (click)="toggle(item.id)">
+                    {{ item.message }}
+                  </button>
+                  @if (expanded() === item.id) {
+                    <dl class="error-detail">
+                      <dt>{{ 'platform.errors.detail.user' | t }}</dt>
+                      <dd>{{ item.userEmail || '—' }}</dd>
+                      <dt>{{ 'platform.errors.detail.browser' | t }}</dt>
+                      <dd>{{ item.userAgent || '—' }}</dd>
+                    </dl>
+                    @if (item.stack) {
+                      <pre class="error-stack">{{ item.stack }}</pre>
+                    }
+                  }
+                </td>
+                <td>
+                  <span class="error-where">{{ item.context || '—' }}</span>
+                  <span class="error-where error-where--url">{{ item.url }}</span>
+                </td>
+                <td>{{ item.organizationName || '—' }}</td>
+                <td class="nowrap">{{ item.appVersion || '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (query.value(); as result) {
+        <app-pagination
+          [page]="result.page"
+          [pageSize]="list.pageSize()"
+          [total]="result.total"
+          (pageChange)="list.page.set($event)"
+          (pageSizeChange)="list.setPageSize($event)"
+        />
+      }
+    }
+  </section>
+</div>

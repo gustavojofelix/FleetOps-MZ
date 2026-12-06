@@ -128,16 +128,6 @@ export function suggestArrival(departureLocal: string, hours: number): string {
   return new Date(end).toISOString().slice(0, 16);
 }
 
-/** Next `VG-<year>-NNNN` reference above the highest one used in that year. */
-export function nextTripReference(references: readonly string[], year: string): string {
-  const pattern = new RegExp(`^VG-${year}-(\\d+)$`);
-  const max = references.reduce((highest, reference) => {
-    const match = pattern.exec(reference);
-    return match ? Math.max(highest, Number(match[1])) : highest;
-  }, 0);
-  return `VG-${year}-${String(max + 1).padStart(4, '0')}`;
-}
-
 export function normalizeContainerRef(value: string): string {
   return value.replace(/\s/g, '').toUpperCase();
 }

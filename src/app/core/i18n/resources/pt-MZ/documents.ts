@@ -78,7 +78,7 @@ export const documents = {
     file: 'Ficheiro',
   },
   hints: {
-    reference: 'Gerada automaticamente.',
+    reference: 'Atribuída automaticamente ao guardar.',
     title: 'Sugerido a partir do tipo e do registo; pode alterar.',
     selectEntity: 'Seleccione o registo',
     expiryDate: 'Deixe em branco para documentos sem validade.',

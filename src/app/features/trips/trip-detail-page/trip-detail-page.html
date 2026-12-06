@@ -1,10 +1,6 @@
 <div class="page">
   @if (trip(); as t) {
-    <app-page-header
-      [title]="t.reference"
-      [subtitle]="directory.routeLabel(t) + ' · ' + directory.customerName(t.customerId)"
-      [breadcrumbs]="breadcrumbs()"
-    >
+    <app-page-header [title]="t.reference" [subtitle]="directory.routeLabel(t) + ' · ' + directory.customerName(t.customerId)" [breadcrumbs]="breadcrumbs()">
       <ng-container meta>
         <app-status-badge kind="trip" [value]="t.status" />
         @if (crossBorder()) {
@@ -63,7 +59,9 @@
     @if (t.status === 'delayed' && t.delayReason) {
       <p class="alert alert--warning" role="status">
         <app-icon name="triangle-alert" [size]="16" />
-        <span><strong>{{ 'trips.fields.delayReason' | t }}:</strong> {{ t.delayReason }}</span>
+        <span
+          ><strong>{{ 'trips.fields.delayReason' | t }}:</strong> {{ t.delayReason }}</span
+        >
       </p>
     }
 
@@ -113,13 +111,17 @@
       <div class="stack">
         <!-- Route & schedule -->
         <section class="card">
-          <header class="card__header"><h2 class="card__title">{{ 'trips.detail.routeSchedule' | t }}</h2></header>
+          <header class="card__header">
+            <h2 class="card__title">{{ 'trips.detail.routeSchedule' | t }}</h2>
+          </header>
           <div class="card__body">
             <ol class="route-line">
               <li class="route-line__stop">
                 <span class="route-line__marker"><app-icon name="map-pin" [size]="14" /></span>
                 <div>
-                  <p class="strong">{{ t.origin.city }} <span class="muted">· {{ 'countries.' + t.origin.country | t }}</span></p>
+                  <p class="strong">
+                    {{ t.origin.city }} <span class="muted">· {{ 'countries.' + t.origin.country | t }}</span>
+                  </p>
                   <p class="text-sm muted">{{ t.origin.site || '—' }}</p>
                 </div>
               </li>
@@ -127,27 +129,52 @@
                 <li class="route-line__stop route-line__stop--border">
                   <span class="route-line__marker"><app-icon name="flag" [size]="14" /></span>
                   <div>
-                    <p class="text-sm"><span class="muted">{{ 'trips.fields.borderPost' | t }}:</span> {{ border }}</p>
+                    <p class="text-sm">
+                      <span class="muted">{{ 'trips.fields.borderPost' | t }}:</span> {{ border }}
+                    </p>
                   </div>
                 </li>
               }
               <li class="route-line__stop">
                 <span class="route-line__marker route-line__marker--end"><app-icon name="flag" [size]="14" /></span>
                 <div>
-                  <p class="strong">{{ t.destination.city }} <span class="muted">· {{ 'countries.' + t.destination.country | t }}</span></p>
+                  <p class="strong">
+                    {{ t.destination.city }} <span class="muted">· {{ 'countries.' + t.destination.country | t }}</span>
+                  </p>
                   <p class="text-sm muted">{{ t.destination.site || '—' }}</p>
                 </div>
               </li>
             </ol>
             <dl class="dl dl--3 route-dl">
-              <div><dt>{{ 'trips.fields.plannedDeparture' | t }}</dt><dd>{{ t.plannedDeparture | fmtDate: 'datetime' }}</dd></div>
-              <div><dt>{{ 'trips.fields.plannedArrival' | t }}</dt><dd>{{ t.plannedArrival | fmtDate: 'datetime' }}</dd></div>
-              <div><dt>{{ 'trips.fields.plannedDistance' | t }}</dt><dd>{{ t.plannedDistanceKm | distance }}</dd></div>
-              <div><dt>{{ 'trips.fields.actualDeparture' | t }}</dt><dd>{{ t.actualDeparture ? (t.actualDeparture | fmtDate: 'datetime') : '—' }}</dd></div>
-              <div><dt>{{ 'trips.fields.actualArrival' | t }}</dt><dd>{{ t.actualArrival ? (t.actualArrival | fmtDate: 'datetime') : '—' }}</dd></div>
-              <div><dt>{{ 'trips.fields.actualDistance' | t }}</dt><dd>{{ t.actualDistanceKm !== null ? (t.actualDistanceKm | distance) : '—' }}</dd></div>
+              <div>
+                <dt>{{ 'trips.fields.plannedDeparture' | t }}</dt>
+                <dd>{{ t.plannedDeparture | fmtDate: 'datetime' }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'trips.fields.plannedArrival' | t }}</dt>
+                <dd>{{ t.plannedArrival | fmtDate: 'datetime' }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'trips.fields.plannedDistance' | t }}</dt>
+                <dd>{{ t.plannedDistanceKm | distance }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'trips.fields.actualDeparture' | t }}</dt>
+                <dd>{{ t.actualDeparture ? (t.actualDeparture | fmtDate: 'datetime') : '—' }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'trips.fields.actualArrival' | t }}</dt>
+                <dd>{{ t.actualArrival ? (t.actualArrival | fmtDate: 'datetime') : '—' }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'trips.fields.actualDistance' | t }}</dt>
+                <dd>{{ t.actualDistanceKm !== null ? (t.actualDistanceKm | distance) : '—' }}</dd>
+              </div>
               @if (t.notes) {
-                <div class="span-full"><dt>{{ 'trips.fields.notes' | t }}</dt><dd>{{ t.notes }}</dd></div>
+                <div class="span-full">
+                  <dt>{{ 'trips.fields.notes' | t }}</dt>
+                  <dd>{{ t.notes }}</dd>
+                </div>
               }
             </dl>
           </div>
@@ -155,16 +182,36 @@
 
         <!-- Cargo -->
         <section class="card">
-          <header class="card__header"><h2 class="card__title">{{ 'trips.detail.cargo' | t }}</h2></header>
+          <header class="card__header">
+            <h2 class="card__title">{{ 'trips.detail.cargo' | t }}</h2>
+          </header>
           <div class="card__body">
             <dl class="dl dl--3">
-              <div><dt>{{ 'trips.fields.cargoType' | t }}</dt><dd>{{ 'trips.cargoTypes.' + t.cargo.type | t }}</dd></div>
-              <div><dt>{{ 'trips.fields.weight' | t }}</dt><dd>{{ t.cargo.weightTonnes | num: 1 }} {{ 'common.units.tonnes' | t }}</dd></div>
-              <div><dt>{{ 'trips.fields.customerReference' | t }}</dt><dd class="mono">{{ t.customerReference || '—' }}</dd></div>
-              <div class="span-full"><dt>{{ 'trips.fields.cargoDescription' | t }}</dt><dd>{{ t.cargo.description || '—' }}</dd></div>
+              <div>
+                <dt>{{ 'trips.fields.cargoType' | t }}</dt>
+                <dd>{{ 'trips.cargoTypes.' + t.cargo.type | t }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'trips.fields.weight' | t }}</dt>
+                <dd>{{ t.cargo.weightTonnes | num: 1 }} {{ 'common.units.tonnes' | t }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'trips.fields.customerReference' | t }}</dt>
+                <dd class="mono">{{ t.customerReference || '—' }}</dd>
+              </div>
+              <div class="span-full">
+                <dt>{{ 'trips.fields.cargoDescription' | t }}</dt>
+                <dd>{{ t.cargo.description || '—' }}</dd>
+              </div>
               @if (t.cargo.type === 'container' || t.cargo.containerRef) {
-                <div><dt>{{ 'trips.fields.containerRef' | t }}</dt><dd class="mono">{{ t.cargo.containerRef || '—' }}</dd></div>
-                <div><dt>{{ 'trips.fields.sealNumber' | t }}</dt><dd class="mono">{{ t.cargo.sealNumber || '—' }}</dd></div>
+                <div>
+                  <dt>{{ 'trips.fields.containerRef' | t }}</dt>
+                  <dd class="mono">{{ t.cargo.containerRef || '—' }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'trips.fields.sealNumber' | t }}</dt>
+                  <dd class="mono">{{ t.cargo.sealNumber || '—' }}</dd>
+                </div>
               }
             </dl>
           </div>
@@ -245,7 +292,9 @@
             <div class="card__body stack">
               @if (fuelRecords().length) {
                 <div>
-                  <h3 class="cost-heading">{{ 'trips.detail.fuelRecords' | t }} <span class="tab__count">{{ fuelRecords().length }}</span></h3>
+                  <h3 class="cost-heading">
+                    {{ 'trips.detail.fuelRecords' | t }} <span class="tab__count">{{ fuelRecords().length }}</span>
+                  </h3>
                   <div class="table-wrap">
                     <table class="data-table data-table--compact data-table--plain">
                       <thead>
@@ -263,7 +312,9 @@
                               {{ record.timestamp | fmtDate: 'datetime' }}
                               <span class="cell-sub mono">{{ record.reference }}</span>
                             </td>
-                            <td [attr.data-label]="'common.labels.location' | t">{{ record.station }}<span class="cell-sub">{{ record.location }}</span></td>
+                            <td [attr.data-label]="'common.labels.location' | t">
+                              {{ record.station }}<span class="cell-sub">{{ record.location }}</span>
+                            </td>
                             <td class="num" [attr.data-label]="'common.units.litres' | t">{{ record.litres | volume }}</td>
                             <td class="num" [attr.data-label]="'common.labels.total' | t"><app-money [value]="record.totalAmount" showConverted /></td>
                           </tr>
@@ -275,7 +326,9 @@
               }
               @if (expenses().length) {
                 <div>
-                  <h3 class="cost-heading">{{ 'trips.detail.expenses' | t }} <span class="tab__count">{{ expenses().length }}</span></h3>
+                  <h3 class="cost-heading">
+                    {{ 'trips.detail.expenses' | t }} <span class="tab__count">{{ expenses().length }}</span>
+                  </h3>
                   <div class="table-wrap">
                     <table class="data-table data-table--compact data-table--plain">
                       <thead>
@@ -330,7 +383,9 @@
           } @else {
             <app-empty-state icon="receipt" compact [title]="'trips.detail.noCosts' | t">
               <a *appCan="'costs.manage'" class="btn btn--secondary btn--sm" routerLink="/fuel" [queryParams]="{ tripId: t.id }">{{ 'trips.detail.addFuel' | t }}</a>
-              <a *appCan="'costs.manage'" class="btn btn--secondary btn--sm" routerLink="/expenses" [queryParams]="{ tripId: t.id }">{{ 'trips.detail.addExpense' | t }}</a>
+              <a *appCan="'costs.manage'" class="btn btn--secondary btn--sm" routerLink="/expenses" [queryParams]="{ tripId: t.id }">{{
+                'trips.detail.addExpense' | t
+              }}</a>
             </app-empty-state>
           }
         </section>
@@ -406,7 +461,9 @@
 
         <!-- Assignment -->
         <section class="card">
-          <header class="card__header"><h2 class="card__title">{{ 'trips.detail.assignment' | t }}</h2></header>
+          <header class="card__header">
+            <h2 class="card__title">{{ 'trips.detail.assignment' | t }}</h2>
+          </header>
           <ul class="list assignment-list">
             <li>
               @if (vehicle(); as veh) {
@@ -450,7 +507,9 @@
                 } @else {
                   <div class="list-row">
                     <span class="avatar"><app-icon name="container" [size]="16" /></span>
-                    <span class="list-row__main"><span class="list-row__meta">{{ 'trips.detail.noTrailer' | t }}</span></span>
+                    <span class="list-row__main"
+                      ><span class="list-row__meta">{{ 'trips.detail.noTrailer' | t }}</span></span
+                    >
                   </div>
                 }
               </li>
@@ -460,19 +519,25 @@
 
         <!-- Customer -->
         <section class="card">
-          <header class="card__header"><h2 class="card__title">{{ 'trips.detail.customer' | t }}</h2></header>
+          <header class="card__header">
+            <h2 class="card__title">{{ 'trips.detail.customer' | t }}</h2>
+          </header>
           @if (customer(); as c) {
             <div class="card__body">
               <dl class="dl dl--1">
                 <div>
                   <dt>{{ 'common.labels.name' | t }}</dt>
-                  <dd><a class="link-button" [routerLink]="['/customers', c.id]">{{ c.name }}</a></dd>
+                  <dd>
+                    <a class="link-button" [routerLink]="['/customers', c.id]">{{ c.name }}</a>
+                  </dd>
                 </div>
                 <div>
                   <dt>{{ 'trips.detail.contact' | t }}</dt>
                   <dd>
                     {{ c.contactName }}
-                    <span class="cell-sub muted">{{ c.phone }} · <a [href]="'mailto:' + c.email">{{ c.email }}</a></span>
+                    <span class="cell-sub muted"
+                      >{{ c.phone }} · <a [href]="'mailto:' + c.email">{{ c.email }}</a></span
+                    >
                   </dd>
                 </div>
                 <div>
@@ -506,7 +571,9 @@
               }
             </ul>
           } @else {
-            <div class="card__body"><p class="muted text-sm">{{ 'trips.detail.noDocuments' | t }}</p></div>
+            <div class="card__body">
+              <p class="muted text-sm">{{ 'trips.detail.noDocuments' | t }}</p>
+            </div>
           }
         </section>
       </div>
@@ -514,7 +581,7 @@
 
     <app-trip-status-dialog [trip]="statusTarget()" (closed)="statusTarget.set(null)" />
     <app-trip-note-dialog [trip]="noteTarget()" (closed)="noteTarget.set(null)" />
-  } @else if (directory.loading()) {
+  } @else if (loading()) {
     <div class="stack" role="status" [attr.aria-label]="'common.states.loading' | t">
       <span class="skeleton skeleton--title"></span>
       <section class="card">
