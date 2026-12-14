@@ -62,6 +62,8 @@ export class SupabaseDriverRepository extends SupabaseCollection<Driver, DriverQ
   protected override readonly sortAliases = { name: 'last_name' };
   protected override readonly emptyAsNull = ['licenceExpiry', 'hireDate', 'assignedVehicleId'];
   protected override readonly nullAsEmpty = ['licenceExpiry', 'hireDate'];
+  /** The app login is managed by the `driver-access` function (DriverAccessService). */
+  protected override readonly readOnlyFields = ['userId', 'accessGrantedAt'];
 
   protected applyFilters(request: FilterBuilder, query: DriverQuery): FilterBuilder {
     return eqIf(request, 'status', query.status);

@@ -18,6 +18,7 @@ import { Money } from '../../../shared/ui/money/money';
 import { Breadcrumb, PageHeader } from '../../../shared/ui/page-header/page-header';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
+import { DriverAccessCard } from '../driver-access-card/driver-access-card';
 import { DriverForm } from '../driver-form/driver-form';
 import { DriverIncidentDialog } from '../driver-incident-dialog/driver-incident-dialog';
 import { DriverStatusDialog } from '../driver-status-dialog/driver-status-dialog';
@@ -42,6 +43,7 @@ const TABS: DriverTab[] = ['overview', 'trips', 'incidents', 'documents'];
     Money,
     Modal,
     DriverForm,
+    DriverAccessCard,
     DriverStatusDialog,
     DriverIncidentDialog,
     CanDirective,

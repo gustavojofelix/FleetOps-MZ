@@ -1,0 +1,63 @@
+<section class="card">
+  <header class="card__header">
+    <h2 class="card__title">{{ 'drivers.access.title' | t }}</h2>
+    @if (granted()) {
+      <span class="badge badge--success"><span class="badge__dot" aria-hidden="true"></span>{{ 'drivers.access.granted' | t }}</span>
+    } @else {
+      <span class="badge badge--neutral"><span class="badge__dot" aria-hidden="true"></span>{{ 'drivers.access.none' | t }}</span>
+    }
+  </header>
+  <div class="card__body stack stack--sm">
+    <p class="card__subtitle">{{ 'drivers.access.hint' | t }}</p>
+    @if (granted() && driver().accessGrantedAt) {
+      <p class="card__subtitle">{{ 'drivers.access.grantedOn' | t: { date: (driver().accessGrantedAt | fmtDate: 'medium') } }}</p>
+    }
+    @if (!hasPhone()) {
+      <p class="card__subtitle">{{ 'drivers.access.noPhone' | t }}</p>
+    }
+    <div *appCan="'fleet.manage'" class="access-actions">
+      @if (granted()) {
+        <button type="button" class="btn btn--secondary btn--sm" [class.btn--loading]="busy()" [disabled]="busy() || !hasPhone()" (click)="reset()">
+          {{ 'drivers.access.reset' | t }}
+        </button>
+        <button type="button" class="btn btn--ghost btn--sm" [disabled]="busy()" (click)="revoke()">{{ 'drivers.access.revoke' | t }}</button>
+      } @else {
+        <button
+          type="button"
+          class="btn btn--primary btn--sm"
+          [class.btn--loading]="busy()"
+          [disabled]="busy() || !hasPhone() || driver().status === 'inactive'"
+          (click)="grant()"
+        >
+          {{ 'drivers.access.grant' | t }}
+        </button>
+      }
+    </div>
+  </div>
+</section>
+
+@let shown = credentials();
+<app-modal
+  size="sm"
+  [open]="!!shown"
+  [title]="'drivers.access.credentials.title' | t"
+  [description]="'drivers.access.credentials.description' | t: { name: name() }"
+  (closed)="credentials.set(null)"
+>
+  @if (shown) {
+    <dl class="dl dl--1">
+      <div>
+        <dt>{{ 'drivers.access.credentials.phone' | t }}</dt>
+        <dd class="mono credential">{{ shown.loginPhone }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'drivers.access.credentials.pin' | t }}</dt>
+        <dd class="mono credential credential--pin">{{ shown.pin }}</dd>
+      </div>
+    </dl>
+    <p class="card__subtitle">{{ 'drivers.access.credentials.note' | t }}</p>
+  }
+  <ng-container modal-footer>
+    <button type="button" class="btn btn--primary" (click)="credentials.set(null)">{{ 'common.actions.close' | t }}</button>
+  </ng-container>
+</app-modal>

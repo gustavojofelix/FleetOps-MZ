@@ -37,4 +37,7 @@ export interface Driver extends TenantScoped, AuditStamps {
   emergencyContactPhone: string;
   incidents: DriverIncident[];
   notes: string;
+  /** Login of the FleetOps Driver app, set by the `driver-access` function only. */
+  userId?: string | null;
+  accessGrantedAt?: string | null;
 }

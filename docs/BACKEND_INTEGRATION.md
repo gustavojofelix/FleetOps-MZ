@@ -24,6 +24,7 @@ the contracts in `src/app/core/data-access/repositories.ts`; `provideBackend()`
 | `…150000_plans_and_subscriptions` | `plans`, `subscriptions`, `subscription_payments`; read-only after expiry (`private.org_writable`, restrictive policies); vehicle limit trigger; `platform_*` functions |
 | `…160000_route_waypoints` | `routes.waypoints`, filled from `private.corridors` |
 | `…170000_scheduled_jobs` | `private.run_retention()`; pg_cron jobs for notifications and retention |
+| `20261208090000_driver_access` | `drivers.user_id` (login of the FleetOps Driver app, written only by the `driver-access` edge function); `driver_access_target()`, `driver_profile()`, `driver_trips()` |
 
 Rules for new migrations:
 
@@ -75,6 +76,23 @@ the `platform_*` functions, which check the caller. See [DEPLOYMENT.md](DEPLOYME
   `TripLookup` resolves trip references in batches.
 - Day boundaries use the company's time zone (`organizations.time_zone` in SQL,
   `COMPANY_UTC_OFFSET` in date filters).
+
+## Driver app (FleetOps Driver)
+
+Drivers sign in to the mobile app with their phone number and a PIN. No SMS is sent: the login is
+an Auth user whose e-mail is an alias, `<phone digits>@<DRIVER_LOGIN_DOMAIN>`.
+
+- A driver is **not** an organization member. `private.is_member()` is false for them, so they
+  read nothing from the tables; they read through `driver_profile()` and `driver_trips()`, which
+  return only their own record and trips, without revenue or customer finance.
+- `drivers.user_id` links the driver to the login. Only the edge function
+  `supabase/functions/driver-access` writes it (grant / reset PIN / revoke); it asks the database
+  who the caller is (`driver_access_target()`: owner, admin, fleet manager). The screen is the
+  "Driver app access" card on the driver's page.
+- An inactive driver loses access without losing the login. A driver login cannot create or join
+  an organization.
+- Deploy: `npx supabase functions deploy driver-access`. Optional secret `DRIVER_LOGIN_DOMAIN`
+  (default `drivers.fleetops.app`); the Driver app must use the same value.
 
 ## Storage
 

@@ -1,0 +1,16 @@
+.access-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.credential {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* Spaced so the PIN is read out digit by digit without mistakes. */
+.credential--pin {
+  font-size: 1.75rem;
+  letter-spacing: 0.3em;
+}
