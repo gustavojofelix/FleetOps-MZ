@@ -54,6 +54,10 @@ export const notifications = {
     critical: 'Crítico',
   },
   messages: {
+    tripDeclined: {
+      title: 'O motorista não pode fazer a viagem {trip}',
+      body: '{driver}: {reason}',
+    },
     tripDelayed: {
       title: 'Viagem {trip} atrasada',
       body: 'A viagem {route} está atrasada em relação ao previsto.',

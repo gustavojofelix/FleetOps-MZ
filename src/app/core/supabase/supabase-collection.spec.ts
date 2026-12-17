@@ -204,7 +204,9 @@ describe('SupabaseCollection', () => {
     });
     const [trip] = (await repo.list({ statuses: ['in_transit', 'delayed'], from: '2026-11-01', to: '2026-11-30', sort: { field: 'revenue.amount', direction: 'desc' } }))
       .items;
-    expect(trip.timeline).toEqual([{ id: 'e1', timestamp: '2026-11-11T08:00:00+00:00', type: 'created', status: 'planned', location: 'Beira', note: 'n' }]);
+    expect(trip.timeline).toEqual([
+      { id: 'e1', timestamp: '2026-11-11T08:00:00+00:00', type: 'created', status: 'planned', location: 'Beira', note: 'n', driverAction: null },
+    ]);
     expect(trip.revenue).toEqual({ amount: 900, currency: 'USD' });
     expect(calls).toContainEqual(['in', 'status', ['in_transit', 'delayed']]);
     // Days are company days (UTC+2), not UTC days.

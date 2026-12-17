@@ -25,6 +25,7 @@ the contracts in `src/app/core/data-access/repositories.ts`; `provideBackend()`
 | `…160000_route_waypoints` | `routes.waypoints`, filled from `private.corridors` |
 | `…170000_scheduled_jobs` | `private.run_retention()`; pg_cron jobs for notifications and retention |
 | `20261208090000_driver_access` | `drivers.user_id` (login of the FleetOps Driver app, written only by the `driver-access` edge function); `driver_access_target()`, `driver_profile()`, `driver_trips()` |
+| `20261217090000_driver_trip_progress` | `driver_apply_operation()` (accept, decline, ready, depart, delay, resume, arrive, deliver, complete), `trips.driver_step` and related columns, `trip_events.driver_action`; `driver_trips()` returns them |
 
 Rules for new migrations:
 
@@ -89,6 +90,13 @@ an Auth user whose e-mail is an alias, `<phone digits>@<DRIVER_LOGIN_DOMAIN>`.
   `supabase/functions/driver-access` writes it (grant / reset PIN / revoke); it asks the database
   who the caller is (`driver_access_target()`: owner, admin, fleet manager). The screen is the
   "Driver app access" card on the driver's page.
+- A driver records the progress of a trip through `driver_apply_operation()`, the only write a
+  driver has. The seven trip statuses do not change; what lies between them (accepted, ready to
+  depart, arrived) is `trips.driver_step`, which the company cannot write. The phone may be offline:
+  an operation carries an id (a repeat is recognised) and the time it happened, and answers
+  `conflict` when dispatch changed the trip meanwhile. Dispatch has the last word.
+- When a driver reports not being able to take a trip, it stays assigned, the trip page shows the
+  reason and the company gets a notification.
 - An inactive driver loses access without losing the login. A driver login cannot create or join
   an organization.
 - Deploy: `npx supabase functions deploy driver-access`. Optional secret `DRIVER_LOGIN_DOMAIN`

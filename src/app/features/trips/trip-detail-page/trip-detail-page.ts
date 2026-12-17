@@ -185,7 +185,7 @@ export class TripDetailPage {
   }
 
   private toneOf(event: TripEvent): MarkerTone {
-    if (event.type === 'delay' || event.status === 'delayed') return 'warning';
+    if (event.type === 'delay' || event.status === 'delayed' || event.driverAction === 'decline') return 'warning';
     if (event.type === 'border_crossing') return 'accent';
     if (event.status === 'cancelled') return 'danger';
     if (event.status === 'delivered' || event.status === 'completed') return 'success';

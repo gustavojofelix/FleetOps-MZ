@@ -32,6 +32,22 @@ export const trips = {
     note: 'Nota',
     delay: 'Atraso registado',
   },
+  driverSteps: {
+    accepted: 'O motorista aceitou a viagem',
+    ready_to_depart: 'O motorista está pronto para partir',
+    arrived: 'O motorista chegou ao destino',
+  },
+  driverActions: {
+    accept: 'Viagem aceite',
+    decline: 'O motorista não pode fazer a viagem',
+    ready: 'Pronto para partir',
+    depart: 'Partida',
+    delay: 'Atraso comunicado',
+    resume: 'Viagem retomada',
+    arrive: 'Chegada ao destino',
+    deliver: 'Entrega confirmada',
+    complete: 'Viagem concluída',
+  },
   quickFilters: {
     all: 'Todas',
     active: 'Em curso',
@@ -62,6 +78,7 @@ export const trips = {
     margin: 'Margem',
   },
   fields: {
+    endOdometer: 'Conta-quilómetros final',
     reference: 'Referência',
     customerReference: 'Referência do cliente',
     route: 'Rota habitual',
@@ -178,6 +195,8 @@ export const trips = {
     noteRequired: 'Escreva a nota.',
   },
   detail: {
+    byDriver: 'Motorista',
+    driverDeclined: 'O motorista não pode fazer esta viagem:',
     backToList: 'Viagens',
     summary: 'Resumo da viagem',
     routeSchedule: 'Rota e horário',

@@ -57,6 +57,10 @@ export const notifications: TranslationOf<typeof source> = {
     critical: 'Critical',
   },
   messages: {
+    tripDeclined: {
+      title: 'Driver cannot take trip {trip}',
+      body: '{driver}: {reason}',
+    },
     tripDelayed: {
       title: 'Trip {trip} delayed',
       body: 'The {route} trip is running behind schedule.',

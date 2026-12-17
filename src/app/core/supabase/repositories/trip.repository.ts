@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { EntityInput, SortSpec } from '../../data-access/query.model';
 import { DriverRepository, TrailerRepository, TripQuery, TripRepository, VehicleRepository } from '../../data-access/repositories';
-import { Trip, TripEvent, TripEventType, TripStatus } from '../../models';
+import { DriverAction, Trip, TripEvent, TripEventType, TripStatus } from '../../models';
 import { toError } from '../supabase-client';
 import { FilterBuilder, SupabaseCollection, eqIf, timestampRange } from '../supabase-collection';
 
@@ -15,12 +15,12 @@ export class SupabaseTripRepository extends SupabaseCollection<Trip, TripQuery> 
   private readonly resources = [inject(VehicleRepository), inject(DriverRepository), inject(TrailerRepository)];
 
   protected readonly table = 'trips';
-  protected override readonly select = '*, trip_events(id, occurred_at, type, status, location, note)';
+  protected override readonly select = '*, trip_events(id, occurred_at, type, status, location, note, driver_action)';
   protected readonly searchColumns = ['reference', 'customer_reference', 'origin->>city', 'destination->>city', 'cargo->>containerRef', 'cargo->>description'];
   protected readonly defaultSort: SortSpec = { field: 'plannedDeparture', direction: 'desc' };
   protected override readonly sortAliases = { 'revenue.amount': 'revenue_amount' };
   protected override readonly moneyFields = ['revenue'];
-  protected override readonly readOnlyFields = ['timeline'];
+  protected override readonly readOnlyFields = ['timeline', 'driverStep', 'driverStepAt', 'driverDeclineReason', 'driverDeclinedAt', 'endOdometerKm'];
   protected override readonly emptyAsNull = ['trailerId', 'routeId'];
   protected override readonly embeddedOrder = [{ table: 'trip_events', column: 'occurred_at' }];
 
@@ -53,6 +53,7 @@ export class SupabaseTripRepository extends SupabaseCollection<Trip, TripQuery> 
       status: (e['status'] as TripStatus | null) ?? null,
       location: (e['location'] as string) ?? '',
       note: (e['note'] as string) ?? '',
+      driverAction: (e['driver_action'] as DriverAction | null) ?? null,
     }));
     return trip;
   }

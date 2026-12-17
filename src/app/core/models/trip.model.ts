@@ -5,6 +5,10 @@ export type TripStatus = 'planned' | 'preparing' | 'in_transit' | 'delayed' | 'd
 export type CargoType = 'container' | 'bulk' | 'general' | 'fuel' | 'refrigerated' | 'abnormal';
 export type TripEventType = 'created' | 'status_change' | 'checkpoint' | 'border_crossing' | 'note' | 'delay';
 
+/** What a driver records in the Driver app between two trip statuses. */
+export type DriverStep = 'accepted' | 'ready_to_depart' | 'arrived';
+export type DriverAction = 'accept' | 'decline' | 'ready' | 'depart' | 'delay' | 'resume' | 'arrive' | 'deliver' | 'complete';
+
 export const TRIP_STATUSES: readonly TripStatus[] = ['planned', 'preparing', 'in_transit', 'delayed', 'delivered', 'completed', 'cancelled'];
 export const CARGO_TYPES: readonly CargoType[] = ['container', 'bulk', 'general', 'fuel', 'refrigerated', 'abnormal'];
 
@@ -36,6 +40,8 @@ export interface TripEvent {
   status: TripStatus | null;
   location: string;
   note: string;
+  /** Set when the driver recorded the event in the Driver app. */
+  driverAction?: DriverAction | null;
 }
 
 export interface Trip extends TenantScoped, AuditStamps {
@@ -60,4 +66,10 @@ export interface Trip extends TenantScoped, AuditStamps {
   delayReason: string | null;
   notes: string;
   timeline: TripEvent[];
+  /** Written by the driver through the Driver app, never by the web application. */
+  readonly driverStep?: DriverStep | null;
+  readonly driverStepAt?: IsoDateTime | null;
+  readonly driverDeclineReason?: string | null;
+  readonly driverDeclinedAt?: IsoDateTime | null;
+  readonly endOdometerKm?: number | null;
 }

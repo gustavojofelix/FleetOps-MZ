@@ -65,6 +65,22 @@
       </p>
     }
 
+    @if (t.driverDeclinedAt) {
+      <p class="alert alert--warning" role="status">
+        <app-icon name="triangle-alert" [size]="16" />
+        <span
+          ><strong>{{ 'trips.detail.driverDeclined' | t }}</strong> {{ t.driverDeclineReason }} · {{ t.driverDeclinedAt | fmtDate: 'datetime' }}</span
+        >
+      </p>
+    } @else if (t.driverStep && t.driverStepAt) {
+      <p class="alert alert--info" role="status">
+        <app-icon name="circle-check" [size]="16" />
+        <span
+          ><strong>{{ 'trips.driverSteps.' + t.driverStep | t }}</strong> · {{ t.driverStepAt | fmtDate: 'datetime' }}</span
+        >
+      </p>
+    }
+
     <!-- Progress strip -->
     <section class="card" [attr.aria-label]="'trips.detail.summary' | t">
       <div class="card__body">
@@ -170,6 +186,12 @@
                 <dt>{{ 'trips.fields.actualDistance' | t }}</dt>
                 <dd>{{ t.actualDistanceKm !== null ? (t.actualDistanceKm | distance) : '—' }}</dd>
               </div>
+              @if (t.endOdometerKm) {
+                <div>
+                  <dt>{{ 'trips.fields.endOdometer' | t }}</dt>
+                  <dd>{{ t.endOdometerKm | distance }}</dd>
+                </div>
+              }
               @if (t.notes) {
                 <div class="span-full">
                   <dt>{{ 'trips.fields.notes' | t }}</dt>
@@ -243,7 +265,10 @@
                     </span>
                     <div class="timeline__content">
                       <p class="timeline__title">
-                        @if (entry.event.type === 'status_change' && entry.event.status) {
+                        @if (entry.event.driverAction) {
+                          {{ 'trips.driverActions.' + entry.event.driverAction | t }}
+                          <span class="badge badge--outline">{{ 'trips.detail.byDriver' | t }}</span>
+                        } @else if (entry.event.type === 'status_change' && entry.event.status) {
                           {{ 'trips.eventTypes.status_change' | t }}:
                           <app-status-badge kind="trip" [value]="entry.event.status" />
                         } @else {

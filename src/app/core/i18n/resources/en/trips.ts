@@ -35,6 +35,22 @@ export const trips: TranslationOf<typeof source> = {
     note: 'Note',
     delay: 'Delay recorded',
   },
+  driverSteps: {
+    accepted: 'Driver accepted the trip',
+    ready_to_depart: 'Driver is ready to depart',
+    arrived: 'Driver arrived at the destination',
+  },
+  driverActions: {
+    accept: 'Trip accepted',
+    decline: 'Driver cannot take the trip',
+    ready: 'Ready to depart',
+    depart: 'Departure',
+    delay: 'Delay reported',
+    resume: 'Trip resumed',
+    arrive: 'Arrival at destination',
+    deliver: 'Delivery confirmed',
+    complete: 'Trip completed',
+  },
   quickFilters: {
     all: 'All',
     active: 'In progress',
@@ -65,6 +81,7 @@ export const trips: TranslationOf<typeof source> = {
     margin: 'Margin',
   },
   fields: {
+    endOdometer: 'Final odometer',
     reference: 'Reference',
     customerReference: 'Customer reference',
     route: 'Regular route',
@@ -181,6 +198,8 @@ export const trips: TranslationOf<typeof source> = {
     noteRequired: 'Write the note.',
   },
   detail: {
+    byDriver: 'Driver',
+    driverDeclined: 'The driver cannot take this trip:',
     backToList: 'Trips',
     summary: 'Trip summary',
     routeSchedule: 'Route & schedule',
