@@ -22,6 +22,7 @@ import { SimulatedNotice } from '../../../shared/ui/simulated-notice/simulated-n
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { TooltipDirective } from '../../../shared/ui/tooltip/tooltip.directive';
+import { ProofOfDelivery } from '../proof-of-delivery/proof-of-delivery';
 import { TripActions } from '../trip-actions.service';
 import { isTripEditable } from '../trip-filters';
 import { TripNoteDialog } from '../trip-note-dialog/trip-note-dialog';
@@ -62,6 +63,7 @@ const EVENT_ICONS: Record<TripEvent['type'], IconName> = {
     Dropdown,
     DropdownTrigger,
     TooltipDirective,
+    ProofOfDelivery,
     TripStatusDialog,
     TripNoteDialog,
     CanDirective,
@@ -185,7 +187,7 @@ export class TripDetailPage {
   }
 
   private toneOf(event: TripEvent): MarkerTone {
-    if (event.type === 'delay' || event.status === 'delayed' || event.driverAction === 'decline') return 'warning';
+    if (event.type === 'delay' || event.status === 'delayed' || event.driverAction === 'decline' || event.driverAction === 'deliver_failed') return 'warning';
     if (event.type === 'border_crossing') return 'accent';
     if (event.status === 'cancelled') return 'danger';
     if (event.status === 'delivered' || event.status === 'completed') return 'success';

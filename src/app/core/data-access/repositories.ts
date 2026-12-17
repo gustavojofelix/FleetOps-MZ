@@ -16,6 +16,7 @@ import {
   ApprovalStatus,
   CurrencyCode,
   Customer,
+  Delivery,
   CustomerSegment,
   CustomerStatus,
   DocumentStatus,
@@ -253,6 +254,12 @@ export abstract class ExchangeRateRepository {
   abstract save(input: ExchangeRateInput): Promise<ExchangeRateEntry>;
   /** Deletes one of the company's rates. */
   abstract delete(id: string): Promise<void>;
+}
+
+/** Proof of delivery. Read-only: the Driver app records it. */
+export abstract class DeliveryRepository {
+  /** Deliveries and failed attempts of a trip, newest first. */
+  abstract listForTrip(tripId: string): Promise<Delivery[]>;
 }
 
 /** Reference data: frequently operated routes. */

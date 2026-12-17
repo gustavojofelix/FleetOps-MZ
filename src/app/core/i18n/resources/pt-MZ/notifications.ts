@@ -54,6 +54,14 @@ export const notifications = {
     critical: 'Crítico',
   },
   messages: {
+    deliveryFailed: {
+      title: 'A entrega da viagem {trip} falhou',
+      body: 'O motorista aguarda instruções. {driver}: {reason}',
+    },
+    deliveryPartial: {
+      title: 'Entrega parcial na viagem {trip}',
+      body: '{driver}: {reason}',
+    },
     tripDeclined: {
       title: 'O motorista não pode fazer a viagem {trip}',
       body: '{driver}: {reason}',

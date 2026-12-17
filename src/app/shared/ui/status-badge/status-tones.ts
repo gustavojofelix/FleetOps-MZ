@@ -1,6 +1,6 @@
 export type Tone = 'success' | 'warning' | 'danger' | 'info' | 'neutral' | 'accent';
 
-export type StatusKind = 'vehicle' | 'driver' | 'trailer' | 'customer' | 'trip' | 'expense' | 'maintenance' | 'document' | 'user' | 'severity';
+export type StatusKind = 'vehicle' | 'driver' | 'trailer' | 'customer' | 'trip' | 'delivery' | 'expense' | 'maintenance' | 'document' | 'user' | 'severity';
 
 interface StatusVocabulary {
   /** Translation key prefix; the status value is appended. */
@@ -37,6 +37,10 @@ export const STATUS_VOCABULARIES: Readonly<Record<StatusKind, StatusVocabulary>>
       completed: 'success',
       cancelled: 'neutral',
     },
+  },
+  delivery: {
+    keyPrefix: 'trips.delivery.outcomes.',
+    tones: { full: 'success', partial: 'warning', failed: 'danger' },
   },
   expense: {
     keyPrefix: 'expenses.approval.',

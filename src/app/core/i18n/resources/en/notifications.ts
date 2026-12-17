@@ -57,6 +57,14 @@ export const notifications: TranslationOf<typeof source> = {
     critical: 'Critical',
   },
   messages: {
+    deliveryFailed: {
+      title: 'Delivery of trip {trip} failed',
+      body: 'The driver is waiting for instructions. {driver}: {reason}',
+    },
+    deliveryPartial: {
+      title: 'Partial delivery on trip {trip}',
+      body: '{driver}: {reason}',
+    },
     tripDeclined: {
       title: 'Driver cannot take trip {trip}',
       body: '{driver}: {reason}',

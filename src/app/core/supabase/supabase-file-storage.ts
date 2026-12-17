@@ -37,6 +37,20 @@ export class SupabaseFileStorage extends FileStorage {
     return data.signedUrl;
   }
 
+  async urls(kind: FileKind, recordId: string, fileNames: readonly string[]): Promise<Map<string, string>> {
+    const folder = this.folder(kind, recordId);
+    const { data, error } = await this.client.storage.from(BUCKET).createSignedUrls(
+      fileNames.map((name) => `${folder}/${name}`),
+      SIGNED_URL_SECONDS,
+    );
+    if (error) throw toError(error);
+    const urls = new Map<string, string>();
+    for (const { path, signedUrl } of data) {
+      if (path && signedUrl) urls.set(path.slice(folder.length + 1), signedUrl);
+    }
+    return urls;
+  }
+
   async removeAll(kind: FileKind, recordId: string): Promise<void> {
     const names = await this.list(kind, recordId);
     if (!names.length) return;

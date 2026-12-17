@@ -27,6 +27,7 @@ the contracts in `src/app/core/data-access/repositories.ts`; `provideBackend()`
 | `20261208090000_driver_access` | `drivers.user_id` (login of the FleetOps Driver app, written only by the `driver-access` edge function); `driver_access_target()`, `driver_profile()`, `driver_trips()` |
 | `20261217090000_driver_trip_progress` | `driver_apply_operation()` (accept, decline, ready, depart, delay, resume, arrive, deliver, complete), `trips.driver_step` and related columns, `trip_events.driver_action`; `driver_trips()` returns them |
 | `20261217140000_driver_expenses` | `driver_submit_expense()`, `driver_confirm_receipt()`, `driver_expenses()`, `private.driver_costs`; storage policies for a driver's receipts; `expenses.rejection_reason`, `expenses.submitted_by_driver_id`, category `accommodation` |
+| `20261217190000_driver_deliveries` | `deliveries` (proof of delivery, read-only for members), `driver_submit_delivery()`, `driver_confirm_delivery_files()`, `driver_deliveries()`; storage policies for signatures and photos; timeline action `deliver_failed` |
 
 Rules for new migrations:
 
@@ -105,6 +106,14 @@ an Auth user whose e-mail is an alias, `<phone digits>@<DRIVER_LOGIN_DOMAIN>`.
 - A receipt is uploaded after its record, into that record's folder, and `receipt_file_name` is set
   by `driver_confirm_receipt()` once the file is there. A driver can neither replace nor delete a
   stored file: a corrected receipt is a second file, and the record names the one that counts.
+- Proof of delivery arrives through `driver_submit_delivery()`: full, partial or failed, who received
+  the goods, notes and place. It does not change the trip; the step `deliver` does, and the two can
+  arrive in either order. A trip has one received delivery at most and any number of failed attempts.
+  A failed attempt goes into the timeline; a failed or partial delivery also notifies the company.
+  Nobody can change or delete a delivery, not even the owner.
+- The delivery names its signature and photos. Only those files can be uploaded, each once, and
+  `driver_confirm_delivery_files()` lists in `received_files` the ones that are stored. The trip page
+  shows them and says how many are still on the driver's phone.
 - An inactive driver loses access without losing the login. A driver login cannot create or join
   an organization.
 - Deploy: `npx supabase functions deploy driver-access`. Optional secret `DRIVER_LOGIN_DOMAIN`
@@ -112,9 +121,10 @@ an Auth user whose e-mail is an alias, `<phone digits>@<DRIVER_LOGIN_DOMAIN>`.
 
 ## Storage
 
-Private bucket `files`: `{organization_id}/{documents|fuel|expenses|company}/{record_id}/{file}`.
+Private bucket `files`: `{organization_id}/{documents|fuel|expenses|company|deliveries}/{record_id}/{file}`.
 Records keep the file name; `FileStorage` uploads, removes and opens files with signed URLs.
-Drivers add and read only `receipt-…` files of the expenses and fuel records they submitted.
+Drivers add and read only the `receipt-…` files of the expenses and fuel records they submitted and
+the `signature-…` and `photo-…` files their deliveries name. No member can write under `deliveries`.
 
 ## Demo data
 

@@ -6,22 +6,44 @@ import { Icon } from '../icon/icon';
 import { ToastService } from '../toast/toast.service';
 import { TooltipDirective } from '../tooltip/tooltip.directive';
 
-/** Opens the receipt stored with a record in a new tab. */
+/** Opens a file stored with a record in a new tab; with `previewUrl`, the button shows the image. */
 @Component({
   selector: 'app-receipt-link',
   imports: [Icon, TooltipDirective],
   template: `
     <button
       type="button"
-      class="btn btn--ghost btn--icon btn--sm"
+      [class]="previewUrl() ? 'preview' : 'btn btn--ghost btn--icon btn--sm'"
       [class.btn--loading]="opening()"
       [disabled]="opening()"
       [attr.aria-label]="label()"
       [appTooltip]="label()"
       (click)="open()"
     >
-      <app-icon name="paperclip" [size]="16" />
+      @if (previewUrl(); as url) {
+        <img [src]="url" alt="" loading="lazy" />
+      } @else {
+        <app-icon name="paperclip" [size]="16" />
+      }
     </button>
+  `,
+  styles: `
+    .preview {
+      display: block;
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: #fff;
+      cursor: zoom-in;
+    }
+
+    img {
+      display: block;
+      width: 132px;
+      height: 96px;
+      object-fit: contain;
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -30,6 +52,7 @@ export class ReceiptLink {
   readonly recordId = input.required<string>();
   readonly fileName = input.required<string>();
   readonly label = input.required<string>();
+  readonly previewUrl = input<string | null>(null);
 
   private readonly files = inject(FileStorage);
   private readonly errors = inject(ErrorLogService);

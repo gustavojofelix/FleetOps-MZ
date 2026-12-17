@@ -7,7 +7,7 @@ export type TripEventType = 'created' | 'status_change' | 'checkpoint' | 'border
 
 /** What a driver records in the Driver app between two trip statuses. */
 export type DriverStep = 'accepted' | 'ready_to_depart' | 'arrived';
-export type DriverAction = 'accept' | 'decline' | 'ready' | 'depart' | 'delay' | 'resume' | 'arrive' | 'deliver' | 'complete';
+export type DriverAction = 'accept' | 'decline' | 'ready' | 'depart' | 'delay' | 'resume' | 'arrive' | 'deliver' | 'deliver_failed' | 'complete';
 
 export const TRIP_STATUSES: readonly TripStatus[] = ['planned', 'preparing', 'in_transit', 'delayed', 'delivered', 'completed', 'cancelled'];
 export const CARGO_TYPES: readonly CargoType[] = ['container', 'bulk', 'general', 'fuel', 'refrigerated', 'abnormal'];

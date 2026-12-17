@@ -1,0 +1,70 @@
+@if (views().length) {
+  <section class="card">
+    <header class="card__header">
+      <h2 class="card__title">{{ 'trips.delivery.title' | t }}</h2>
+    </header>
+    <div class="card__body stack">
+      @for (view of views(); track view.delivery.id) {
+        <article class="delivery">
+          <p class="delivery__head">
+            <app-status-badge kind="delivery" [value]="view.delivery.outcome" />
+            <span class="muted text-sm">{{ view.delivery.deliveredAt | fmtDate: 'datetime' }}</span>
+          </p>
+          <dl class="dl dl--3">
+            @if (view.delivery.failureReason; as reason) {
+              <div>
+                <dt>{{ 'trips.delivery.reason' | t }}</dt>
+                <dd>{{ 'trips.delivery.failureReasons.' + reason | t }}</dd>
+              </div>
+            }
+            @if (view.delivery.receiverName) {
+              <div>
+                <dt>{{ 'trips.delivery.receivedBy' | t }}</dt>
+                <dd>
+                  {{ view.delivery.receiverName }}
+                  @if (view.delivery.receiverRole) {
+                    <span class="muted">· {{ view.delivery.receiverRole }}</span>
+                  }
+                </dd>
+              </div>
+            }
+            @if (view.delivery.location) {
+              <div>
+                <dt>{{ 'common.labels.location' | t }}</dt>
+                <dd>{{ view.delivery.location }}</dd>
+              </div>
+            }
+            @if (view.delivery.notes) {
+              <div class="span-full">
+                <dt>{{ 'trips.fields.notes' | t }}</dt>
+                <dd>{{ view.delivery.notes }}</dd>
+              </div>
+            }
+          </dl>
+          @if (view.files.length) {
+            <ul class="delivery__files">
+              @for (file of view.files; track file.name) {
+                <li [class.delivery__signature]="file.signature">
+                  <app-receipt-link
+                    kind="deliveries"
+                    [recordId]="view.delivery.id"
+                    [fileName]="file.name"
+                    [previewUrl]="file.url"
+                    [label]="(file.signature ? 'trips.delivery.openSignature' : 'trips.delivery.openPhoto') | t"
+                  />
+                  <span class="text-xs muted">{{ (file.signature ? 'trips.delivery.signature' : 'trips.delivery.photo') | t }}</span>
+                </li>
+              }
+            </ul>
+          }
+          @if (view.missing) {
+            <p class="delivery__missing text-sm muted" role="status">
+              <app-icon name="hourglass" [size]="14" />
+              {{ 'trips.delivery.missingFiles' | t: { count: view.missing } }}
+            </p>
+          }
+        </article>
+      }
+    </div>
+  </section>
+}

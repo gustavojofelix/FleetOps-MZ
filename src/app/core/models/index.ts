@@ -6,6 +6,7 @@ export * from './driver.model';
 export * from './trailer.model';
 export * from './customer.model';
 export * from './trip.model';
+export * from './delivery.model';
 export * from './route.model';
 export * from './expense.model';
 export * from './fuel-record.model';

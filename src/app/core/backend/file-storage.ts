@@ -1,8 +1,8 @@
 /** What a stored file belongs to; also the folder in the bucket. */
-export type FileKind = 'documents' | 'fuel' | 'expenses' | 'company';
+export type FileKind = 'documents' | 'fuel' | 'expenses' | 'company' | 'deliveries';
 
 /**
- * Files attached to records (document scans, fuel and expense receipts). Records keep only the
+ * Files attached to records (document scans, fuel and expense receipts, proof of delivery). Records keep only the
  * file name; the content lives in the backend's storage (SupabaseFileStorage).
  */
 export abstract class FileStorage {
@@ -17,6 +17,9 @@ export abstract class FileStorage {
    * one the record names: a receipt replaced in the Driver app leaves the earlier file behind.
    */
   abstract openUrl(kind: FileKind, recordId: string, fileName?: string | null): Promise<string | null>;
+
+  /** Short-lived URLs of several files of a record, by file name; one that is not stored is left out. */
+  abstract urls(kind: FileKind, recordId: string, fileNames: readonly string[]): Promise<Map<string, string>>;
 
   /** Removes every file of the record (when the record is deleted). */
   abstract removeAll(kind: FileKind, recordId: string): Promise<void>;
