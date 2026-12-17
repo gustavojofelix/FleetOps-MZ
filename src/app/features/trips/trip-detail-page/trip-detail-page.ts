@@ -8,7 +8,7 @@ import { CurrencyService } from '../../../core/formatting/currency.service';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../core/i18n/translation.service';
-import { Trip, TripEvent } from '../../../core/models';
+import { DriverAction, Trip, TripEvent } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
 import { Dropdown, DropdownTrigger } from '../../../shared/ui/dropdown/dropdown';
@@ -23,11 +23,16 @@ import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { TooltipDirective } from '../../../shared/ui/tooltip/tooltip.directive';
 import { ProofOfDelivery } from '../proof-of-delivery/proof-of-delivery';
+import { TripIncidents } from '../trip-incidents/trip-incidents';
+import { TripInspections } from '../trip-inspections/trip-inspections';
 import { TripActions } from '../trip-actions.service';
 import { isTripEditable } from '../trip-filters';
 import { TripNoteDialog } from '../trip-note-dialog/trip-note-dialog';
 import { TripStatusDialog } from '../trip-status-dialog/trip-status-dialog';
 import { CanDirective } from '../../../shared/ui/can/can.directive';
+
+/** What the driver recorded that did not go as planned. */
+const WARNING_ACTIONS: ReadonlySet<DriverAction> = new Set(['decline', 'deliver_failed', 'inspection_failed', 'incident']);
 
 type MarkerTone = 'accent' | 'warning' | 'danger' | 'success' | null;
 
@@ -64,6 +69,8 @@ const EVENT_ICONS: Record<TripEvent['type'], IconName> = {
     DropdownTrigger,
     TooltipDirective,
     ProofOfDelivery,
+    TripIncidents,
+    TripInspections,
     TripStatusDialog,
     TripNoteDialog,
     CanDirective,
@@ -187,7 +194,7 @@ export class TripDetailPage {
   }
 
   private toneOf(event: TripEvent): MarkerTone {
-    if (event.type === 'delay' || event.status === 'delayed' || event.driverAction === 'decline' || event.driverAction === 'deliver_failed') return 'warning';
+    if (event.type === 'delay' || event.status === 'delayed' || (event.driverAction && WARNING_ACTIONS.has(event.driverAction))) return 'warning';
     if (event.type === 'border_crossing') return 'accent';
     if (event.status === 'cancelled') return 'danger';
     if (event.status === 'delivered' || event.status === 'completed') return 'success';

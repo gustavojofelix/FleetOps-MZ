@@ -56,7 +56,7 @@ describe('ProofOfDelivery', () => {
     const fixture = await render();
 
     expect(urls).toHaveBeenCalledWith('deliveries', 'd1', ['signature-a.png', 'photo-b.jpg']);
-    for (const part of ['Rui Nhantumbo', 'Fiel de armazém', 'Portão 2', t('trips.delivery.outcomes.full'), t('trips.delivery.missingFiles', { count: 1 })]) {
+    for (const part of ['Rui Nhantumbo', 'Fiel de armazém', 'Portão 2', t('trips.delivery.outcomes.full'), t('common.files.onPhone', { count: 1 })]) {
       expect(text(fixture)).toContain(part);
     }
     const images = [...fixture.nativeElement.querySelectorAll('img')] as HTMLImageElement[];

@@ -20,7 +20,16 @@ export class SupabaseTripRepository extends SupabaseCollection<Trip, TripQuery> 
   protected readonly defaultSort: SortSpec = { field: 'plannedDeparture', direction: 'desc' };
   protected override readonly sortAliases = { 'revenue.amount': 'revenue_amount' };
   protected override readonly moneyFields = ['revenue'];
-  protected override readonly readOnlyFields = ['timeline', 'driverStep', 'driverStepAt', 'driverDeclineReason', 'driverDeclinedAt', 'endOdometerKm'];
+  protected override readonly readOnlyFields = [
+    'timeline',
+    'driverStep',
+    'driverStepAt',
+    'driverDeclineReason',
+    'driverDeclinedAt',
+    'driverBlock',
+    'driverBlockAt',
+    'endOdometerKm',
+  ];
   protected override readonly emptyAsNull = ['trailerId', 'routeId'];
   protected override readonly embeddedOrder = [{ table: 'trip_events', column: 'occurred_at' }];
 

@@ -11,6 +11,7 @@ export const navigation = {
   trailers: 'Semi-reboques',
   trips: 'Viagens',
   dispatch: 'Quadro de despacho',
+  incidents: 'Incidentes',
   customers: 'Clientes',
   fuel: 'Combustível',
   expenses: 'Despesas',

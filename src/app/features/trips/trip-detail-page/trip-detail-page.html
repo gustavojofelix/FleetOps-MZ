@@ -65,6 +65,15 @@
       </p>
     }
 
+    @if (t.driverBlock && t.driverBlockAt) {
+      <p class="alert alert--danger" role="status">
+        <app-icon name="siren" [size]="16" />
+        <span
+          ><strong>{{ 'trips.driverBlocks.' + t.driverBlock | t }}</strong> · {{ t.driverBlockAt | fmtDate: 'datetime' }}</span
+        >
+      </p>
+    }
+
     @if (t.driverDeclinedAt) {
       <p class="alert alert--warning" role="status">
         <app-icon name="triangle-alert" [size]="16" />
@@ -239,6 +248,8 @@
           </div>
         </section>
 
+        <app-trip-incidents [tripId]="t.id" />
+        <app-trip-inspections [tripId]="t.id" />
         <app-proof-of-delivery [tripId]="t.id" />
 
         <!-- Timeline -->

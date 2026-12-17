@@ -29,6 +29,7 @@ export const routes: Routes = [
       { path: 'trailers', data: { titleKey: 'navigation.trailers' }, loadChildren: () => import('./features/trailers/trailers.routes') },
       { path: 'trips', data: { titleKey: 'navigation.trips' }, loadChildren: () => import('./features/trips/trips.routes') },
       { path: 'dispatch', data: { titleKey: 'navigation.dispatch' }, loadChildren: () => import('./features/dispatch/dispatch.routes') },
+      { path: 'incidents', data: { titleKey: 'navigation.incidents' }, loadChildren: () => import('./features/incidents/incidents.routes') },
       { path: 'customers', data: { titleKey: 'navigation.customers' }, loadChildren: () => import('./features/customers/customers.routes') },
       { path: 'fuel', data: { titleKey: 'navigation.fuel' }, loadChildren: () => import('./features/fuel/fuel.routes') },
       { path: 'expenses', data: { titleKey: 'navigation.expenses' }, loadChildren: () => import('./features/expenses/expenses.routes') },

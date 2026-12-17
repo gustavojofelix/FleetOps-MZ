@@ -120,6 +120,13 @@ export const common: TranslationOf<typeof source> = {
     notFoundTitle: 'Record not found',
     notFoundDescription: 'The record may have been deleted or the address is incorrect.',
   },
+  files: {
+    openPhoto: 'Open the photo',
+    onPhone: {
+      one: '{count} file has not arrived from the driver’s phone yet.',
+      other: '{count} files have not arrived from the driver’s phone yet.',
+    },
+  },
   toasts: {
     saved: 'Changes saved.',
     created: 'Record created.',

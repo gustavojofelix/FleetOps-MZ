@@ -11,6 +11,7 @@ export type AuditTable =
   | 'customers'
   | 'routes'
   | 'trips'
+  | 'incidents'
   | 'fuel_records'
   | 'expenses'
   | 'maintenance_records'
@@ -21,6 +22,7 @@ export type AuditTable =
 
 export const AUDIT_TABLES: readonly AuditTable[] = [
   'trips',
+  'incidents',
   'vehicles',
   'drivers',
   'trailers',

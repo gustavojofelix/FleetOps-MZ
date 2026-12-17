@@ -32,5 +32,7 @@ export interface Organization {
   distanceUnit: DistanceUnit;
   volumeUnit: VolumeUnit;
   notificationSettings: OrganizationNotificationSettings;
+  /** A driver can only leave after a vehicle inspection without safety-critical failures. */
+  requirePreTripInspection: boolean;
   createdAt: IsoDateTime;
 }

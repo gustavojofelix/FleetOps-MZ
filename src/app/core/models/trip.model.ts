@@ -7,7 +7,10 @@ export type TripEventType = 'created' | 'status_change' | 'checkpoint' | 'border
 
 /** What a driver records in the Driver app between two trip statuses. */
 export type DriverStep = 'accepted' | 'ready_to_depart' | 'arrived';
-export type DriverAction = 'accept' | 'decline' | 'ready' | 'depart' | 'delay' | 'resume' | 'arrive' | 'deliver' | 'deliver_failed' | 'complete';
+export type DriverAction =
+  'accept' | 'decline' | 'ready' | 'depart' | 'delay' | 'resume' | 'arrive' | 'deliver' | 'deliver_failed' | 'complete' | 'inspection_failed' | 'incident';
+/** What the driver reported that keeps the trip from moving. */
+export type DriverBlock = 'inspection' | 'incident';
 
 export const TRIP_STATUSES: readonly TripStatus[] = ['planned', 'preparing', 'in_transit', 'delayed', 'delivered', 'completed', 'cancelled'];
 export const CARGO_TYPES: readonly CargoType[] = ['container', 'bulk', 'general', 'fuel', 'refrigerated', 'abnormal'];
@@ -71,5 +74,7 @@ export interface Trip extends TenantScoped, AuditStamps {
   readonly driverStepAt?: IsoDateTime | null;
   readonly driverDeclineReason?: string | null;
   readonly driverDeclinedAt?: IsoDateTime | null;
+  readonly driverBlock?: DriverBlock | null;
+  readonly driverBlockAt?: IsoDateTime | null;
   readonly endOdometerKm?: number | null;
 }

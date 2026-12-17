@@ -27,6 +27,7 @@ export const NAVIGATION: readonly NavSection[] = [
       { labelKey: 'navigation.trailers', icon: 'container', path: '/trailers' },
       { labelKey: 'navigation.trips', icon: 'route', path: '/trips' },
       { labelKey: 'navigation.dispatch', icon: 'kanban', path: '/dispatch' },
+      { labelKey: 'navigation.incidents', icon: 'siren', path: '/incidents' },
       { labelKey: 'navigation.customers', icon: 'building', path: '/customers' },
     ],
   },

@@ -1,0 +1,61 @@
+@if (views().length) {
+  <section class="card">
+    <header class="card__header">
+      <h2 class="card__title">{{ 'trips.inspection.title' | t }}</h2>
+    </header>
+    <div class="card__body stack">
+      @for (view of views(); track view.inspection.id) {
+        @let inspection = view.inspection;
+        <article class="inspection">
+          <p class="inspection__head">
+            <app-status-badge kind="inspection" [value]="view.outcome" />
+            <span class="muted text-sm">{{ inspection.submittedAt | fmtDate: 'datetime' }}</span>
+          </p>
+          <dl class="dl dl--3">
+            <div>
+              <dt>{{ 'trips.inspection.vehicle' | t }}</dt>
+              <dd>{{ directory.plate(inspection.vehicleId) }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'trips.inspection.odometer' | t }}</dt>
+              <dd>{{ inspection.odometerKm | distance }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'trips.inspection.checked' | t }}</dt>
+              <dd>
+                {{ 'trips.inspection.checkedValue' | t: { passed: inspection.items.length - view.failed.length - view.notApplicable, total: inspection.items.length } }}
+              </dd>
+            </div>
+            @if (inspection.generalNotes) {
+              <div class="span-full">
+                <dt>{{ 'trips.fields.notes' | t }}</dt>
+                <dd>{{ inspection.generalNotes }}</dd>
+              </div>
+            }
+          </dl>
+          @if (view.failed.length) {
+            <ul class="inspection__failed">
+              @for (item of view.failed; track item.code) {
+                <li>
+                  <p class="inspection__head">
+                    <span class="strong">{{ itemLabel(item.code) }}</span>
+                    @if (item.safetyCritical) {
+                      <span class="badge badge--danger">{{ 'trips.inspection.safetyCritical' | t }}</span>
+                    }
+                  </p>
+                  <p class="text-sm">{{ item.notes }}</p>
+                  @if (item.photoFileNames.length) {
+                    <app-record-photos kind="inspections" [recordId]="inspection.id" [fileNames]="item.photoFileNames" [receivedFiles]="inspection.receivedFiles" />
+                  }
+                </li>
+              }
+            </ul>
+          }
+          @if (inspection.incidentId) {
+            <a class="text-sm" [routerLink]="['/incidents', inspection.incidentId]">{{ 'trips.inspection.openIncident' | t }}</a>
+          }
+        </article>
+      }
+    </div>
+  </section>
+}

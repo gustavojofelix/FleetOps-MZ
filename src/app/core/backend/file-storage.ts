@@ -1,9 +1,9 @@
 /** What a stored file belongs to; also the folder in the bucket. */
-export type FileKind = 'documents' | 'fuel' | 'expenses' | 'company' | 'deliveries';
+export type FileKind = 'documents' | 'fuel' | 'expenses' | 'company' | 'deliveries' | 'incidents' | 'inspections';
 
 /**
- * Files attached to records (document scans, fuel and expense receipts, proof of delivery). Records keep only the
- * file name; the content lives in the backend's storage (SupabaseFileStorage).
+ * Files attached to records (document scans, receipts, proof of delivery, photos of incidents and
+ * inspections). Records keep only the file name; the content lives in the backend's storage (SupabaseFileStorage).
  */
 export abstract class FileStorage {
   /**

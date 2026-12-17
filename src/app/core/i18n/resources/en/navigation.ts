@@ -14,6 +14,7 @@ export const navigation: TranslationOf<typeof source> = {
   trailers: 'Trailers',
   trips: 'Trips',
   dispatch: 'Dispatch board',
+  incidents: 'Incidents',
   customers: 'Customers',
   fuel: 'Fuel management',
   expenses: 'Expenses',

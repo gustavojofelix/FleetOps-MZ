@@ -62,6 +62,17 @@ export const notifications = {
       title: 'Entrega parcial na viagem {trip}',
       body: '{driver}: {reason}',
     },
+    incidentReported: {
+      title: 'Incidente comunicado: {vehicle}',
+      body: '{driver}: {description}',
+    },
+    inspectionDefects: {
+      title: 'Defeitos encontrados na viatura {vehicle}',
+      body: {
+        one: '{driver} registou {count} defeito na inspecção pré-viagem.',
+        other: '{driver} registou {count} defeitos na inspecção pré-viagem.',
+      },
+    },
     tripDeclined: {
       title: 'O motorista não pode fazer a viagem {trip}',
       body: '{driver}: {reason}',

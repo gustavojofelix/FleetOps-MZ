@@ -117,6 +117,13 @@ export const common = {
     notFoundTitle: 'Registo não encontrado',
     notFoundDescription: 'O registo pode ter sido eliminado ou o endereço está incorrecto.',
   },
+  files: {
+    openPhoto: 'Abrir a fotografia',
+    onPhone: {
+      one: '{count} ficheiro ainda não chegou do telemóvel do motorista.',
+      other: '{count} ficheiros ainda não chegaram do telemóvel do motorista.',
+    },
+  },
   toasts: {
     saved: 'Alterações guardadas.',
     created: 'Registo criado.',

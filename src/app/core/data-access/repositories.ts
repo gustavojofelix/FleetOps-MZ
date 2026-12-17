@@ -29,6 +29,11 @@ import {
   Expense,
   ExpenseCategory,
   FleetDocument,
+  Incident,
+  IncidentReportSeverity,
+  IncidentStatus,
+  IncidentReportType,
+  Inspection,
   IsoDate,
   FuelRecord,
   MaintenanceDisplayStatus,
@@ -260,6 +265,30 @@ export abstract class ExchangeRateRepository {
 export abstract class DeliveryRepository {
   /** Deliveries and failed attempts of a trip, newest first. */
   abstract listForTrip(tripId: string): Promise<Delivery[]>;
+}
+
+export interface IncidentQuery extends ListQuery {
+  status?: IncidentStatus | null;
+  severity?: IncidentReportSeverity | null;
+  type?: IncidentReportType | null;
+  tripId?: string | null;
+}
+
+/** Incidents reported in the Driver app: the company reads and answers them. */
+export abstract class IncidentRepository {
+  abstract readonly changes: Signal<number>;
+  abstract list(query?: IncidentQuery): Promise<PagedResult<Incident>>;
+  abstract count(query?: IncidentQuery): Promise<number>;
+  abstract getById(id: string): Promise<Incident | undefined>;
+  /** Sets the status and the answer the driver reads. Who and when is recorded by the database. */
+  abstract respond(id: string, status: IncidentStatus, response: string): Promise<Incident>;
+}
+
+/** Vehicle inspections. Read-only: the Driver app records them. */
+export abstract class InspectionRepository {
+  /** Inspections of a trip, newest first. */
+  abstract listForTrip(tripId: string): Promise<Inspection[]>;
+  abstract getById(id: string): Promise<Inspection | undefined>;
 }
 
 /** Reference data: frequently operated routes. */

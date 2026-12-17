@@ -1,0 +1,121 @@
+<div class="page">
+  <app-page-header [title]="'incidents.title' | t" [subtitle]="'incidents.subtitle' | t" />
+
+  <section class="card" aria-labelledby="incidents-list-title">
+    <h2 class="visually-hidden" id="incidents-list-title">{{ 'incidents.title' | t }}</h2>
+    <div class="toolbar">
+      <div class="toolbar__search input-group">
+        <app-icon class="input-group__icon" name="search" [size]="16" />
+        <input
+          type="search"
+          class="input"
+          [placeholder]="'incidents.searchPlaceholder' | t"
+          [attr.aria-label]="'common.actions.search' | t"
+          [value]="list.searchInput()"
+          (input)="list.setSearch($any($event.target).value)"
+        />
+      </div>
+      <div class="toolbar__filters">
+        <select class="select" [attr.aria-label]="'incidents.fields.status' | t" (change)="setFilter('status', $event)">
+          <option value="" [selected]="!filters.status()">{{ 'incidents.filters.allStatuses' | t }}</option>
+          @for (status of statuses; track status) {
+            <option [value]="status" [selected]="filters.status() === status">{{ 'incidents.status.' + status | t }}</option>
+          }
+        </select>
+        <select class="select" [attr.aria-label]="'incidents.fields.severity' | t" (change)="setFilter('severity', $event)">
+          <option value="" [selected]="!filters.severity()">{{ 'incidents.filters.allSeverities' | t }}</option>
+          @for (severity of severities; track severity) {
+            <option [value]="severity" [selected]="filters.severity() === severity">{{ 'incidents.severities.' + severity | t }}</option>
+          }
+        </select>
+        <select class="select" [attr.aria-label]="'incidents.fields.type' | t" (change)="setFilter('type', $event)">
+          <option value="" [selected]="!filters.type()">{{ 'incidents.filters.allTypes' | t }}</option>
+          @for (type of types; track type) {
+            <option [value]="type" [selected]="filters.type() === type">{{ 'incidents.types.' + type | t }}</option>
+          }
+        </select>
+        @if (hasFilters()) {
+          <button type="button" class="btn btn--ghost" (click)="clearFilters()">
+            <app-icon name="x" [size]="16" />
+            {{ 'common.actions.clearFilters' | t }}
+          </button>
+        }
+      </div>
+      <span class="toolbar__spacer"></span>
+      <span class="toolbar__summary" aria-live="polite">{{ 'common.table.results' | t: { count: query.value()?.total ?? 0 } }}</span>
+    </div>
+
+    @if (query.initialLoading()) {
+      <app-table-skeleton [columns]="6" />
+    } @else if (query.error()) {
+      <app-empty-state tone="error" [title]="'common.states.errorTitle' | t" [description]="'common.states.errorDescription' | t">
+        <button type="button" class="btn btn--secondary" (click)="query.reload()">{{ 'common.actions.retry' | t }}</button>
+      </app-empty-state>
+    } @else {
+      @let result = query.value();
+      @if (!result?.items?.length) {
+        @if (hasFilters()) {
+          <app-empty-state icon="search" [title]="'common.states.noResultsTitle' | t" [description]="'common.states.noResultsDescription' | t">
+            <button type="button" class="btn btn--secondary" (click)="clearFilters()">{{ 'common.actions.clearFilters' | t }}</button>
+          </app-empty-state>
+        } @else {
+          <app-empty-state icon="shield-check" [title]="'incidents.empty.title' | t" [description]="'incidents.empty.description' | t" />
+        }
+      } @else {
+        <div class="table-wrap" [class.is-refreshing]="query.loading()">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'incidents.columns.incident' | t }}</th>
+                <th scope="col" [attr.aria-sort]="list.ariaSort('occurredAt')">
+                  <button type="button" class="sort-button" [attr.data-active]="list.isSorted('occurredAt')" (click)="list.toggleSort('occurredAt')">
+                    {{ 'incidents.columns.occurredAt' | t }}
+                    <app-icon [name]="list.sortIcon('occurredAt')" [size]="14" />
+                  </button>
+                </th>
+                <th scope="col">{{ 'incidents.columns.vehicle' | t }}</th>
+                <th scope="col">{{ 'incidents.fields.trip' | t }}</th>
+                <th scope="col">{{ 'incidents.fields.severity' | t }}</th>
+                <th scope="col">{{ 'incidents.fields.status' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (i of result!.items; track i.id) {
+                <tr>
+                  <td class="data-table__primary">
+                    <a class="cell-link" [routerLink]="['/incidents', i.id]">{{ 'incidents.types.' + i.type | t }}</a>
+                    <span class="cell-sub description">{{ i.description }}</span>
+                  </td>
+                  <td class="nowrap" [attr.data-label]="'incidents.columns.occurredAt' | t">{{ i.occurredAt | fmtDate: 'datetime' }}</td>
+                  <td [attr.data-label]="'incidents.columns.vehicle' | t">
+                    {{ i.vehicleId ? directory.plate(i.vehicleId) : '—' }}
+                    <span class="cell-sub">{{ i.driverId ? directory.driverName(i.driverId) : '—' }}</span>
+                  </td>
+                  <td [attr.data-label]="'incidents.fields.trip' | t">
+                    @if (i.tripId) {
+                      <a class="cell-link" [routerLink]="['/trips', i.tripId]">{{ directory.tripReference(i.tripId) }}</a>
+                    } @else {
+                      —
+                    }
+                  </td>
+                  <td [attr.data-label]="'incidents.fields.severity' | t"><app-status-badge kind="incidentSeverity" [value]="i.severity" /></td>
+                  <td [attr.data-label]="'incidents.fields.status' | t"><app-status-badge kind="incident" [value]="i.status" /></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (result && result.total > 0) {
+        <app-pagination
+          [page]="result.page"
+          [pageSize]="list.pageSize()"
+          [total]="result.total"
+          (pageChange)="list.page.set($event)"
+          (pageSizeChange)="list.setPageSize($event)"
+        />
+      }
+    }
+  </section>
+</div>

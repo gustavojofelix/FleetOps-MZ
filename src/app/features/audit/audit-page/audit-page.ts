@@ -46,6 +46,7 @@ const DETAIL_PATHS: Partial<Record<AuditTable, string>> = {
   trailers: '/trailers',
   customers: '/customers',
   trips: '/trips',
+  incidents: '/incidents',
 };
 
 /** Columns shown per entry before "and N more". */

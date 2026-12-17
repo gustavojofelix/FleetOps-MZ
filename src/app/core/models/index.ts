@@ -7,6 +7,8 @@ export * from './trailer.model';
 export * from './customer.model';
 export * from './trip.model';
 export * from './delivery.model';
+export * from './incident.model';
+export * from './inspection.model';
 export * from './route.model';
 export * from './expense.model';
 export * from './fuel-record.model';

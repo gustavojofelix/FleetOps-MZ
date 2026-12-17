@@ -1,0 +1,180 @@
+<div class="page">
+  @if (incident(); as i) {
+    <app-page-header [title]="'incidents.types.' + i.type | t" [subtitle]="i.reference + ' · ' + (i.occurredAt | fmtDate: 'datetime')" [breadcrumbs]="breadcrumbs()">
+      <ng-container meta>
+        <app-status-badge kind="incident" [value]="i.status" />
+        <app-status-badge kind="incidentSeverity" [value]="i.severity" />
+      </ng-container>
+      <ng-container actions>
+        <ng-container *appCan="'trips.manage'">
+          @if (i.status === 'open') {
+            <button type="button" class="btn btn--secondary" (click)="open(i, 'acknowledged')">
+              <app-icon name="check" [size]="16" />
+              {{ 'incidents.actions.acknowledge' | t }}
+            </button>
+          }
+          @if (i.status === 'resolved') {
+            <button type="button" class="btn btn--secondary" (click)="open(i, 'acknowledged')">
+              <app-icon name="refresh" [size]="16" />
+              {{ 'incidents.actions.reopen' | t }}
+            </button>
+          } @else {
+            <button type="button" class="btn btn--primary" (click)="open(i, 'resolved')">
+              <app-icon name="circle-check" [size]="16" />
+              {{ 'incidents.actions.resolve' | t }}
+            </button>
+          }
+        </ng-container>
+      </ng-container>
+    </app-page-header>
+
+    @if (i.stopsTrip && i.status !== 'resolved') {
+      <p class="alert alert--danger" role="status">
+        <app-icon name="siren" [size]="16" />
+        <span>{{ 'incidents.detail.cannotContinue' | t }}</span>
+      </p>
+    }
+
+    <div class="grid grid--main-side">
+      <div class="stack">
+        <section class="card">
+          <header class="card__header">
+            <h2 class="card__title">{{ 'incidents.detail.report' | t }}</h2>
+          </header>
+          <div class="card__body stack">
+            <dl class="dl">
+              <div class="span-full">
+                <dt>{{ 'incidents.fields.description' | t }}</dt>
+                <dd>{{ i.description }}</dd>
+              </div>
+              @if (i.immediateAction) {
+                <div class="span-full">
+                  <dt>{{ 'incidents.fields.immediateAction' | t }}</dt>
+                  <dd>{{ i.immediateAction }}</dd>
+                </div>
+              }
+              @if (i.location) {
+                <div class="span-full">
+                  <dt>{{ 'common.labels.location' | t }}</dt>
+                  <dd>{{ i.location }}</dd>
+                </div>
+              }
+            </dl>
+            @if (i.photoFileNames.length) {
+              <app-record-photos kind="incidents" [recordId]="i.id" [fileNames]="i.photoFileNames" [receivedFiles]="i.receivedFiles" />
+            }
+            @if (i.source === 'inspection') {
+              <p class="text-sm muted">{{ 'incidents.detail.fromInspection' | t }}</p>
+              @if (inspection(); as source) {
+                @if (source.photoFileNames.length) {
+                  <app-record-photos kind="inspections" [recordId]="source.id" [fileNames]="source.photoFileNames" [receivedFiles]="source.receivedFiles" />
+                }
+              }
+            }
+          </div>
+        </section>
+
+        <section class="card">
+          <header class="card__header">
+            <div>
+              <h2 class="card__title">{{ 'incidents.fields.response' | t }}</h2>
+              <p class="card__subtitle">{{ 'incidents.detail.responseHint' | t }}</p>
+            </div>
+            <div class="card__actions">
+              <button *appCan="'trips.manage'" type="button" class="btn btn--ghost btn--sm" (click)="open(i, i.status)">
+                <app-icon name="pencil" [size]="14" /> {{ 'common.actions.edit' | t }}
+              </button>
+            </div>
+          </header>
+          <div class="card__body">
+            @if (i.response) {
+              <p>{{ i.response }}</p>
+            } @else {
+              <p class="muted text-sm">{{ 'incidents.detail.noResponse' | t }}</p>
+            }
+          </div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="card">
+          <header class="card__header">
+            <h2 class="card__title">{{ 'incidents.detail.context' | t }}</h2>
+          </header>
+          <div class="card__body">
+            <dl class="dl">
+              <div>
+                <dt>{{ 'incidents.fields.driver' | t }}</dt>
+                <dd>
+                  @if (i.driverId) {
+                    <a [routerLink]="['/drivers', i.driverId]">{{ directory.driverName(i.driverId) }}</a>
+                  } @else {
+                    —
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'incidents.fields.vehicle' | t }}</dt>
+                <dd>
+                  @if (i.vehicleId) {
+                    <a [routerLink]="['/vehicles', i.vehicleId]">{{ directory.plate(i.vehicleId) }}</a>
+                  } @else {
+                    —
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'incidents.fields.trip' | t }}</dt>
+                <dd>
+                  @if (i.tripId) {
+                    <a [routerLink]="['/trips', i.tripId]">{{ directory.tripReference(i.tripId) }}</a>
+                  } @else {
+                    {{ 'incidents.detail.noTrip' | t }}
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'incidents.detail.received' | t }}</dt>
+                <dd>{{ i.createdAt | fmtDate: 'datetime' }}</dd>
+              </div>
+              @if (i.acknowledgedAt) {
+                <div>
+                  <dt>{{ 'incidents.detail.acknowledged' | t }}</dt>
+                  <dd>{{ i.acknowledgedAt | fmtDate: 'datetime' }} · {{ i.acknowledgedByName || '—' }}</dd>
+                </div>
+              }
+              @if (i.resolvedAt) {
+                <div>
+                  <dt>{{ 'incidents.detail.resolved' | t }}</dt>
+                  <dd>{{ i.resolvedAt | fmtDate: 'datetime' }} · {{ i.resolvedByName || '—' }}</dd>
+                </div>
+              }
+            </dl>
+          </div>
+        </section>
+      </div>
+    </div>
+  } @else if (query.initialLoading()) {
+    <div class="card">
+      <div class="card__body stack">
+        <span class="skeleton skeleton--title"></span>
+        <span class="skeleton skeleton--text"></span>
+        <span class="skeleton skeleton--text"></span>
+      </div>
+    </div>
+  } @else if (query.error()) {
+    <div class="card">
+      <app-empty-state tone="error" [title]="'common.states.errorTitle' | t" [description]="'common.states.errorDescription' | t">
+        <button type="button" class="btn btn--secondary" (click)="query.reload()">{{ 'common.actions.retry' | t }}</button>
+      </app-empty-state>
+    </div>
+  } @else {
+    <div class="card">
+      <app-empty-state icon="search" [title]="'incidents.detail.notFound' | t">
+        <a class="btn btn--secondary" routerLink="/incidents">{{ 'incidents.title' | t }}</a>
+      </app-empty-state>
+    </div>
+  }
+</div>
+
+<app-incident-response-dialog [answer]="answer()" [saving]="saving()" (confirmed)="respond($event)" (closed)="answer.set(null)" />

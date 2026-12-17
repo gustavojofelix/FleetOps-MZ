@@ -50,7 +50,7 @@
                     [recordId]="view.delivery.id"
                     [fileName]="file.name"
                     [previewUrl]="file.url"
-                    [label]="(file.signature ? 'trips.delivery.openSignature' : 'trips.delivery.openPhoto') | t"
+                    [label]="(file.signature ? 'trips.delivery.openSignature' : 'common.files.openPhoto') | t"
                   />
                   <span class="text-xs muted">{{ (file.signature ? 'trips.delivery.signature' : 'trips.delivery.photo') | t }}</span>
                 </li>
@@ -60,7 +60,7 @@
           @if (view.missing) {
             <p class="delivery__missing text-sm muted" role="status">
               <app-icon name="hourglass" [size]="14" />
-              {{ 'trips.delivery.missingFiles' | t: { count: view.missing } }}
+              {{ 'common.files.onPhone' | t: { count: view.missing } }}
             </p>
           }
         </article>

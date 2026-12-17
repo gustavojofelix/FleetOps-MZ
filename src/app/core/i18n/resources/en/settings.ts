@@ -13,6 +13,7 @@ export const settings: TranslationOf<typeof source> = {
   tabs: {
     company: 'Company profile',
     regional: 'Regional & financial',
+    operations: 'Operations',
     rates: 'Exchange rates',
     notifications: 'Notifications',
     subscription: 'Subscription',
@@ -87,6 +88,14 @@ export const settings: TranslationOf<typeof source> = {
     logoInvalid: 'Choose an image file.',
     logoTooLarge: 'The image is larger than 2 MB.',
     logoPlaceholder: 'No logo',
+  },
+  operations: {
+    title: 'Operations',
+    subtitle: 'What the company asks of its drivers in the FleetOps Driver app.',
+    departure: 'Before departure',
+    requirePreTripInspection: 'Require a pre-trip inspection',
+    requirePreTripInspectionHint:
+      'The driver can only mark the vehicle ready after an inspection without safety-critical failures. A critical failure always prevents departure, even with this option off.',
   },
   rates: {
     title: 'Exchange rates',

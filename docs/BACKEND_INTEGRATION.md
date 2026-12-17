@@ -28,6 +28,7 @@ the contracts in `src/app/core/data-access/repositories.ts`; `provideBackend()`
 | `20261217090000_driver_trip_progress` | `driver_apply_operation()` (accept, decline, ready, depart, delay, resume, arrive, deliver, complete), `trips.driver_step` and related columns, `trip_events.driver_action`; `driver_trips()` returns them |
 | `20261217140000_driver_expenses` | `driver_submit_expense()`, `driver_confirm_receipt()`, `driver_expenses()`, `private.driver_costs`; storage policies for a driver's receipts; `expenses.rejection_reason`, `expenses.submitted_by_driver_id`, category `accommodation` |
 | `20261217190000_driver_deliveries` | `deliveries` (proof of delivery, read-only for members), `driver_submit_delivery()`, `driver_confirm_delivery_files()`, `driver_deliveries()`; storage policies for signatures and photos; timeline action `deliver_failed` |
+| `20261217230000_driver_inspections_incidents` | `inspections` (read-only for members), `incidents` (members answer with `status` and `response`), `driver_submit_inspection()`, `driver_submit_incident()`, `driver_confirm_report_files()`, `driver_inspections()`, `driver_incidents()`; `trips.driver_block`, `organizations.require_pre_trip_inspection`; storage policies for their photos; steps `inspection_failed` and `incident` |
 
 Rules for new migrations:
 
@@ -52,7 +53,7 @@ Rules for new migrations:
 | Data | Write roles |
 |---|---|
 | vehicles, drivers, trailers, maintenance | owner, admin, fleet_manager |
-| trips, trip events, routes | owner, admin, fleet_manager, dispatcher |
+| trips, trip events, routes, answers to incidents | owner, admin, fleet_manager, dispatcher |
 | customers | everyone except viewer |
 | fuel, expenses | owner, admin, fleet_manager, finance — approving / rejecting: owner, admin, finance |
 | documents | owner, admin, fleet_manager |
@@ -114,6 +115,22 @@ an Auth user whose e-mail is an alias, `<phone digits>@<DRIVER_LOGIN_DOMAIN>`.
 - The delivery names its signature and photos. Only those files can be uploaded, each once, and
   `driver_confirm_delivery_files()` lists in `received_files` the ones that are stored. The trip page
   shows them and says how many are still on the driver's phone.
+- Inspections arrive through `driver_submit_inspection()` with the result of each item, and cannot be
+  changed. The reading moves the vehicle's odometer forward as fuel does. A failed item that is not
+  safety-critical notifies the company; a safety-critical one comes with an incident and holds the
+  trip (`trips.driver_block = 'inspection'`) until an inspection of the same vehicle passes.
+- Incidents arrive through `driver_submit_incident()`; the company is notified at once, as critical
+  for high and critical severity. Members with `trips.manage` acknowledge, answer or resolve them
+  under Incidents; the driver reads the status and the answer in the app. What the driver wrote
+  cannot be changed.
+- An incident that stops the truck is also a step of the trip: on the road the trip becomes
+  `delayed` with `driver_block = 'incident'`, until the driver resumes it. When dispatch changes
+  the status or the driver of the trip, either block is lifted; another vehicle lifts that of an
+  inspection.
+- `organizations.require_pre_trip_inspection` (Settings, Operations) makes the app ask for a passed
+  inspection before "ready". It is a rule of the app: `driver_apply_operation()` does not refuse a
+  trip that departs without one, because the truck has already left when the server hears of it.
+- Photos follow their record as for deliveries, confirmed by `driver_confirm_report_files()`.
 - An inactive driver loses access without losing the login. A driver login cannot create or join
   an organization.
 - Deploy: `npx supabase functions deploy driver-access`. Optional secret `DRIVER_LOGIN_DOMAIN`
@@ -121,10 +138,11 @@ an Auth user whose e-mail is an alias, `<phone digits>@<DRIVER_LOGIN_DOMAIN>`.
 
 ## Storage
 
-Private bucket `files`: `{organization_id}/{documents|fuel|expenses|company|deliveries}/{record_id}/{file}`.
+Private bucket `files`: `{organization_id}/{documents|fuel|expenses|company|deliveries|incidents|inspections}/{record_id}/{file}`.
 Records keep the file name; `FileStorage` uploads, removes and opens files with signed URLs.
 Drivers add and read only the `receipt-…` files of the expenses and fuel records they submitted and
-the `signature-…` and `photo-…` files their deliveries name. No member can write under `deliveries`.
+the `signature-…` and `photo-…` files their deliveries, incidents and inspections name. No member can
+write under those three folders.
 
 ## Demo data
 

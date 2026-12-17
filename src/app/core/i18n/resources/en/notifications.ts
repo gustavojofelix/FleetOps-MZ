@@ -65,6 +65,17 @@ export const notifications: TranslationOf<typeof source> = {
       title: 'Partial delivery on trip {trip}',
       body: '{driver}: {reason}',
     },
+    incidentReported: {
+      title: 'Incident reported: {vehicle}',
+      body: '{driver}: {description}',
+    },
+    inspectionDefects: {
+      title: 'Defects found on vehicle {vehicle}',
+      body: {
+        one: '{driver} recorded {count} defect in the pre-trip inspection.',
+        other: '{driver} recorded {count} defects in the pre-trip inspection.',
+      },
+    },
     tripDeclined: {
       title: 'Driver cannot take trip {trip}',
       body: '{driver}: {reason}',

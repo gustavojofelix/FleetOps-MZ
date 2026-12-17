@@ -10,6 +10,7 @@ export const settings = {
   tabs: {
     company: 'Perfil da empresa',
     regional: 'Regional e financeiro',
+    operations: 'Operações',
     rates: 'Taxas de câmbio',
     notifications: 'Notificações',
     subscription: 'Subscrição',
@@ -84,6 +85,14 @@ export const settings = {
     logoInvalid: 'Escolha um ficheiro de imagem.',
     logoTooLarge: 'A imagem excede 2 MB.',
     logoPlaceholder: 'Sem logótipo',
+  },
+  operations: {
+    title: 'Operações',
+    subtitle: 'O que a empresa pede aos motoristas na aplicação FleetOps Driver.',
+    departure: 'Antes da partida',
+    requirePreTripInspection: 'Exigir inspecção pré-viagem',
+    requirePreTripInspectionHint:
+      'O motorista só pode marcar a viatura como pronta depois de uma inspecção sem falhas críticas de segurança. Uma falha crítica impede sempre a partida, mesmo com esta opção desligada.',
   },
   rates: {
     title: 'Taxas de câmbio',
