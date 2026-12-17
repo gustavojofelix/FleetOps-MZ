@@ -29,6 +29,7 @@ the contracts in `src/app/core/data-access/repositories.ts`; `provideBackend()`
 | `20261217140000_driver_expenses` | `driver_submit_expense()`, `driver_confirm_receipt()`, `driver_expenses()`, `private.driver_costs`; storage policies for a driver's receipts; `expenses.rejection_reason`, `expenses.submitted_by_driver_id`, category `accommodation` |
 | `20261217190000_driver_deliveries` | `deliveries` (proof of delivery, read-only for members), `driver_submit_delivery()`, `driver_confirm_delivery_files()`, `driver_deliveries()`; storage policies for signatures and photos; timeline action `deliver_failed` |
 | `20261217230000_driver_inspections_incidents` | `inspections` (read-only for members), `incidents` (members answer with `status` and `response`), `driver_submit_inspection()`, `driver_submit_incident()`, `driver_confirm_report_files()`, `driver_inspections()`, `driver_incidents()`; `trips.driver_block`, `organizations.require_pre_trip_inspection`; storage policies for their photos; steps `inspection_failed` and `incident` |
+| `20261218090000_driver_documents_notifications` | `driver_documents()`, `driver_inbox()`, `driver_mark_notifications_read()`, `driver_register_device()`, `driver_unregister_device()`; `private.driver_notifications`, `private.driver_devices`; triggers on trips, expenses, incidents and documents that notify the driver; the push queue (`claim_driver_pushes()`, `settle_driver_pushes()`, service role only); storage policy for the documents; pg_cron jobs |
 
 Rules for new migrations:
 
@@ -131,6 +132,18 @@ an Auth user whose e-mail is an alias, `<phone digits>@<DRIVER_LOGIN_DOMAIN>`.
   inspection before "ready". It is a rule of the app: `driver_apply_operation()` does not refuse a
   trip that departs without one, because the truck has already left when the server hears of it.
 - Photos follow their record as for deliveries, confirmed by `driver_confirm_report_files()`.
+- A driver reads the documents that concern them through `driver_documents()`: their own, those of
+  the assigned vehicle and its trailer, those of the vehicles and trailers of their open trips, and
+  those of their trips. Contracts and documents of customers are never among them, and the notes are
+  not sent. The storage policy opens the files of exactly those documents.
+- What the office does reaches the driver as a notification (`driver_inbox()`): a trip assigned,
+  changed, cancelled or given to someone else; an expense approved or rejected; an answer to an
+  incident; a delivery confirmed without proof; a document about to expire or expired (daily job,
+  same number of days as the company's own warning). Triggers write them, so it does not matter
+  which screen made the change. Nothing is written for a driver without app access, nor for what
+  the driver did. A newer one replaces an unread one of the same kind about the same record.
+- The same notifications go out as push messages when that is set up: see
+  [DEPLOYMENT.md](DEPLOYMENT.md#push-messages-to-drivers).
 - An inactive driver loses access without losing the login. A driver login cannot create or join
   an organization.
 - Deploy: `npx supabase functions deploy driver-access`. Optional secret `DRIVER_LOGIN_DOMAIN`
@@ -141,8 +154,9 @@ an Auth user whose e-mail is an alias, `<phone digits>@<DRIVER_LOGIN_DOMAIN>`.
 Private bucket `files`: `{organization_id}/{documents|fuel|expenses|company|deliveries|incidents|inspections}/{record_id}/{file}`.
 Records keep the file name; `FileStorage` uploads, removes and opens files with signed URLs.
 Drivers add and read only the `receipt-…` files of the expenses and fuel records they submitted and
-the `signature-…` and `photo-…` files their deliveries, incidents and inspections name. No member can
-write under those three folders.
+the `signature-…` and `photo-…` files their deliveries, incidents and inspections name; they read, but
+never write, the files of the documents that concern them. No member can write under `deliveries`,
+`incidents` and `inspections`.
 
 ## Demo data
 

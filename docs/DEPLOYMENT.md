@@ -86,6 +86,41 @@ When the trial or the paid period ends the company becomes read-only: restrictiv
 company profile, its users and the subscription screen keep working. The vehicle limit counts
 vehicles in service (every status but inactive) and is enforced by a trigger on `vehicles`.
 
+## Push messages to drivers
+
+Optional. Without it, drivers see the same notifications while the app is open. With it, the
+database calls the edge function `driver-push`, which sends them through Firebase Cloud Messaging.
+The text names the trip or record only: no customer, amount or reason.
+
+1. In the [Firebase console](https://console.firebase.google.com) create a project and add an
+   Android app with the package name `mz.fleetops.driver`.
+2. Download `google-services.json` into `android/app/` of the Driver app, set `push: true` in its
+   `src/environments/backend.ts`, then build and install the app. Never one without the other:
+   registering without that file closes the app.
+3. In Project settings, Service accounts, generate a new private key. Keep the JSON file out of
+   both repositories.
+4. Make up a long random secret. In the Supabase dashboard, under Edge Functions, Secrets, add
+   `DRIVER_PUSH_SECRET` (that secret) and `FCM_SERVICE_ACCOUNT` (the whole content of the JSON
+   file). Then deploy the function:
+
+   ```bash
+   npx supabase functions deploy driver-push --project-ref <ref>
+   ```
+
+5. Tell the database where the function is, in the SQL editor:
+
+   ```sql
+   select vault.create_secret('https://<ref>.supabase.co/functions/v1/driver-push', 'driver_push_url');
+   select vault.create_secret('<secret>', 'driver_push_secret');
+   ```
+
+To check it: the driver turns messages on under Alerts, then assign them a trip. If nothing arrives,
+look at the function's log, then at the calls the database made:
+`select status_code, content, created from net._http_response order by created desc limit 5;`
+(403: the two secrets differ; 503: `FCM_SERVICE_ACCOUNT` is missing).
+
+To stop it: `delete from vault.secrets where name = 'driver_push_url';`
+
 ## Scheduled jobs
 
 Migration `…170000_scheduled_jobs` enables `pg_cron` and schedules two daily jobs: the
@@ -98,6 +133,10 @@ select jobname, status, start_time, return_message
   from cron.job_run_details d join cron.job j using (jobid)
  order by start_time desc limit 10;
 ```
+
+Migration `20261218090000` adds the drivers' document warnings (04:15 UTC) and, every five minutes, the
+retry of push messages that could not be sent. The clean-up then also covers drivers' notifications
+(180 days) and phones not seen for 90 days.
 
 If `cron.job` does not exist, enable the extension in Database → Extensions and run the `do $$ … $$`
 block at the end of that migration again.

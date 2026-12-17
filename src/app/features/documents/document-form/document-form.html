@@ -39,6 +39,7 @@
         </select>
         <app-field-error [control]="form.controls.entityId" />
       </div>
+      <p class="field__hint field--full">{{ (driverSees() ? 'documents.hints.driverSees' : 'documents.hints.driverDoesNotSee') | t }}</p>
       <div class="field field--full">
         <label class="field__label" for="d-title">{{ 'documents.fields.title' | t }}<span class="field__required" aria-hidden="true">*</span></label>
         <input id="d-title" class="input" formControlName="title" maxlength="120" aria-describedby="d-title-hint" (input)="onTitleInput()" />

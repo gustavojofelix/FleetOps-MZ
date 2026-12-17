@@ -84,6 +84,8 @@ export const documents: TranslationOf<typeof source> = {
     reference: 'Assigned automatically on save.',
     title: 'Suggested from the type and record; you can change it.',
     selectEntity: 'Select a record',
+    driverSees: 'Drivers who use this vehicle, trailer or trip, or the driver it belongs to, see this document in the Driver app. The notes stay here.',
+    driverDoesNotSee: 'Drivers do not see this document in the Driver app.',
     expiryDate: 'Leave empty for documents without an expiry.',
     useSuggestion: 'Use suggestion: {title}',
   },

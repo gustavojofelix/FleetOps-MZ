@@ -88,6 +88,8 @@ export class DocumentForm {
     const value = this.value();
     return this.facade.suggestTitle(value.type ?? 'insurance', value.entityType ?? 'vehicle', value.entityId || null);
   });
+  /** The same rule as `private.driver_documents_of()` in the database. */
+  protected readonly driverSees = computed(() => this.value().type !== 'contract' && this.value().entityType !== 'customer');
   protected readonly showSuggestion = computed(() => !!this.value().entityId && this.suggestion() !== (this.value().title ?? '').trim());
 
   constructor() {

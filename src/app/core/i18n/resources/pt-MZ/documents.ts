@@ -81,6 +81,8 @@ export const documents = {
     reference: 'Atribuída automaticamente ao guardar.',
     title: 'Sugerido a partir do tipo e do registo; pode alterar.',
     selectEntity: 'Seleccione o registo',
+    driverSees: 'O motorista a quem pertence, ou que usa esta viatura, reboque ou viagem, vê este documento na aplicação do motorista. As notas ficam aqui.',
+    driverDoesNotSee: 'Os motoristas não vêem este documento na aplicação do motorista.',
     expiryDate: 'Deixe em branco para documentos sem validade.',
     useSuggestion: 'Usar sugestão: {title}',
   },
