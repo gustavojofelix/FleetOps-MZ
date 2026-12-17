@@ -299,6 +299,8 @@ export class FuelForm {
   private populate(): void {
     const record = this.record();
     if (record) {
+      // Fuel recorded in the Driver app may come without a place: the rest can still be corrected.
+      if (!record.location) this.form.controls.location.removeValidators(Validators.required);
       this.form.reset({
         vehicleId: record.vehicleId,
         driverId: record.driverId ?? '',

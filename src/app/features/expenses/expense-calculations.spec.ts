@@ -16,6 +16,8 @@ function expense(id: string, category: ExpenseCategory, amount: Money, approvalS
     description: '',
     paymentMethod: 'cash',
     approvalStatus,
+    rejectionReason: '',
+    submittedByDriverId: null,
     submittedByUserId: 'u1',
     receiptFileName: null,
     notes: '',

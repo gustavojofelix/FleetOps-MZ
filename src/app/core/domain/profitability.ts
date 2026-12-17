@@ -34,6 +34,7 @@ const CATEGORY_BUCKET: Record<ExpenseCategory, CostBucket> = {
   tyres: 'other',
   insurance: 'other',
   fines: 'other',
+  accommodation: 'other',
   other: 'other',
 };
 

@@ -107,6 +107,12 @@
         </select>
         <p class="field__hint" id="e-approval-hint">{{ 'expenses.hints.approval' | t }}</p>
       </div>
+      @if (value().approvalStatus === 'rejected') {
+        <div class="field field--full">
+          <label class="field__label" for="e-rejection">{{ 'expenses.fields.rejectionReason' | t }}</label>
+          <input id="e-rejection" class="input" type="text" formControlName="rejectionReason" maxlength="300" />
+        </div>
+      }
       <div class="field field--full">
         <span class="field__label"
           >{{ 'expenses.fields.receipt' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></span

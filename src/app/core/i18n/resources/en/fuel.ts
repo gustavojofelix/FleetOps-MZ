@@ -126,6 +126,7 @@ export const fuel: TranslationOf<typeof source> = {
     formats: 'Image or PDF',
     remove: 'Remove receipt',
     attached: 'Receipt: {name}',
+    open: 'Open receipt: {name}',
     none: 'No receipt',
   },
   review: {

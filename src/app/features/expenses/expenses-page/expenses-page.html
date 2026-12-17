@@ -310,6 +310,9 @@
                   <td class="data-table__wide description-cell" [attr.data-label]="'expenses.columns.description' | t">
                     <span class="description-cell__text">{{ expense.description }}</span>
                     <span class="cell-sub">{{ expense.vendor }}</span>
+                    @if (expense.submittedByDriverId) {
+                      <span class="cell-sub">{{ 'expenses.submittedInDriverApp' | t: { name: submitter(expense) } }}</span>
+                    }
                   </td>
                   <td [attr.data-label]="'expenses.columns.vehicleTrip' | t">
                     @if (expense.vehicleId) {
@@ -327,13 +330,18 @@
                   <td [attr.data-label]="'expenses.columns.paymentMethod' | t">{{ 'expenses.paymentMethods.' + expense.paymentMethod | t }}</td>
                   <td [attr.data-label]="'expenses.columns.approval' | t">
                     <app-status-badge kind="expense" [value]="expense.approvalStatus" />
+                    @if (expense.rejectionReason) {
+                      <span class="cell-sub">{{ expense.rejectionReason }}</span>
+                    }
                   </td>
                   <td [attr.data-label]="'expenses.columns.receipt' | t">
                     @if (expense.receiptFileName) {
-                      <span class="receipt-indicator" tabindex="0" [appTooltip]="expense.receiptFileName">
-                        <app-icon name="paperclip" [size]="16" />
-                        <span class="visually-hidden">{{ 'expenses.receipt.attached' | t: { name: expense.receiptFileName } }}</span>
-                      </span>
+                      <app-receipt-link
+                        kind="expenses"
+                        [recordId]="expense.id"
+                        [fileName]="expense.receiptFileName"
+                        [label]="'expenses.receipt.open' | t: { name: expense.receiptFileName }"
+                      />
                     } @else {
                       <span class="subtle" aria-hidden="true">—</span>
                       <span class="visually-hidden">{{ 'expenses.receipt.none' | t }}</span>
@@ -358,7 +366,7 @@
                           class="btn btn--ghost btn--icon btn--sm row-actions__reject"
                           [attr.aria-label]="'expenses.actions.reject' | t: { reference: expense.reference }"
                           [appTooltip]="'common.actions.reject' | t"
-                          (click)="reject(expense)"
+                          (click)="rejecting.set(expense)"
                         >
                           <app-icon name="ban" [size]="16" />
                         </button>
@@ -428,3 +436,5 @@
     <app-expense-form [expense]="editing()" [defaults]="formDefaults()" (saved)="onSaved($event)" (cancelled)="formOpen.set(false)" />
   }
 </app-modal>
+
+<app-reject-expense-dialog [expense]="rejecting()" [saving]="busy()" (confirmed)="reject($event)" (closed)="rejecting.set(null)" />

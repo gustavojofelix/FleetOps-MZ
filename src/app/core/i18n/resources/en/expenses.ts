@@ -18,6 +18,7 @@ export const expenses: TranslationOf<typeof source> = {
   noVehicle: 'No vehicle',
   noTrip: 'No linked trip',
   noDriver: 'No driver',
+  submittedInDriverApp: 'Recorded by {name} in the Driver app',
   summaryScope: 'Summary for the period, with the category, currency, vehicle and trip filters applied.',
   approvalRule: 'Only the owner, administrators and finance can approve or reject expenses.',
   kpis: {
@@ -84,6 +85,7 @@ export const expenses: TranslationOf<typeof source> = {
     receipt: 'Receipt',
     notes: 'Notes',
     submittedBy: 'Submitted by',
+    rejectionReason: 'Reason for rejection',
   },
   hints: {
     currency: 'The amount is stored in the currency it was paid in and is never converted.',
@@ -102,6 +104,7 @@ export const expenses: TranslationOf<typeof source> = {
     formats: 'Image or PDF',
     remove: 'Remove receipt',
     attached: 'Receipt: {name}',
+    open: 'Open receipt: {name}',
     none: 'No receipt',
   },
   selection: {
@@ -123,6 +126,9 @@ export const expenses: TranslationOf<typeof source> = {
   confirmReject: {
     title: 'Reject expense {reference}?',
     message: 'A rejected expense no longer counts towards trip costs. You can set it back to pending later.',
+    driverMessage: 'The driver sees the reason in the app and can correct the expense and submit it again.',
+    placeholder: 'e.g. The receipt cannot be read',
+    reasonRequired: 'Give a reason with at least 3 characters.',
   },
   confirmDelete: {
     title: 'Delete expense {reference}?',
@@ -154,6 +160,7 @@ export const expenses: TranslationOf<typeof source> = {
     insurance: 'Insurance',
     permits: 'Permits & licences',
     fines: 'Fines',
+    accommodation: 'Accommodation',
     other: 'Other',
   },
   approval: {

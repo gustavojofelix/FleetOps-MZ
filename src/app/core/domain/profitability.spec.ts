@@ -70,6 +70,8 @@ function expense(amount: number, category: Expense['category'], approvalStatus: 
     description: '',
     paymentMethod: 'cash',
     approvalStatus,
+    rejectionReason: '',
+    submittedByDriverId: null,
     submittedByUserId: 'u1',
     receiptFileName: null,
     notes: '',

@@ -15,6 +15,7 @@ export const expenses = {
   noVehicle: 'Sem viatura',
   noTrip: 'Sem viagem associada',
   noDriver: 'Sem motorista',
+  submittedInDriverApp: 'Registada por {name} na aplicação do motorista',
   summaryScope: 'Resumo do período, com os filtros de categoria, moeda, viatura e viagem aplicados.',
   approvalRule: 'Só o proprietário, os administradores e o financeiro podem aprovar ou rejeitar despesas.',
   kpis: {
@@ -81,6 +82,7 @@ export const expenses = {
     receipt: 'Recibo',
     notes: 'Observações',
     submittedBy: 'Submetida por',
+    rejectionReason: 'Motivo da rejeição',
   },
   hints: {
     currency: 'O valor é guardado na moeda em que foi pago e nunca é convertido.',
@@ -99,6 +101,7 @@ export const expenses = {
     formats: 'Imagem ou PDF',
     remove: 'Remover recibo',
     attached: 'Recibo: {name}',
+    open: 'Abrir recibo: {name}',
     none: 'Sem recibo',
   },
   selection: {
@@ -120,6 +123,9 @@ export const expenses = {
   confirmReject: {
     title: 'Rejeitar a despesa {reference}?',
     message: 'Uma despesa rejeitada deixa de contar nos custos das viagens. Pode voltar a colocá-la como pendente.',
+    driverMessage: 'O motorista vê o motivo na aplicação e pode corrigir a despesa e voltar a submetê-la.',
+    placeholder: 'ex.: Não se consegue ler o recibo',
+    reasonRequired: 'Indique um motivo com pelo menos 3 caracteres.',
   },
   confirmDelete: {
     title: 'Eliminar a despesa {reference}?',
@@ -151,6 +157,7 @@ export const expenses = {
     insurance: 'Seguros',
     permits: 'Licenças e autorizações',
     fines: 'Multas',
+    accommodation: 'Alojamento',
     other: 'Outras',
   },
   approval: {

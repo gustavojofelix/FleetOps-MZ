@@ -12,8 +12,11 @@ export abstract class FileStorage {
    */
   abstract sync(kind: FileKind, recordId: string, file: File | null, cleared: boolean): Promise<void>;
 
-  /** Short-lived URL to open the record's file, or null when there is none. */
-  abstract openUrl(kind: FileKind, recordId: string): Promise<string | null>;
+  /**
+   * Short-lived URL to open the record's file, or null when there is none. `fileName` picks the
+   * one the record names: a receipt replaced in the Driver app leaves the earlier file behind.
+   */
+  abstract openUrl(kind: FileKind, recordId: string, fileName?: string | null): Promise<string | null>;
 
   /** Removes every file of the record (when the record is deleted). */
   abstract removeAll(kind: FileKind, recordId: string): Promise<void>;

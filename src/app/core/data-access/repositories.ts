@@ -136,7 +136,7 @@ export interface ExpenseQuery extends ListQuery, DateRangeFilter {
   tripId?: string | null;
 }
 export abstract class ExpenseRepository extends CrudRepository<Expense, ExpenseQuery> {
-  abstract setApproval(id: string, status: ApprovalStatus): Promise<Expense>;
+  abstract setApproval(id: string, status: ApprovalStatus, rejectionReason?: string): Promise<Expense>;
 }
 
 export interface MaintenanceQuery extends ListQuery, DateRangeFilter {

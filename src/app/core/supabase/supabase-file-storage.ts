@@ -27,8 +27,10 @@ export class SupabaseFileStorage extends FileStorage {
     if (error) throw toError(error);
   }
 
-  async openUrl(kind: FileKind, recordId: string): Promise<string | null> {
-    const [name] = await this.list(kind, recordId);
+  async openUrl(kind: FileKind, recordId: string, fileName?: string | null): Promise<string | null> {
+    const names = await this.list(kind, recordId);
+    const wanted = fileName ? storageName(fileName) : null;
+    const name = names.find((candidate) => candidate === wanted) ?? names[0];
     if (!name) return null;
     const { data, error } = await this.client.storage.from(BUCKET).createSignedUrl(`${this.folder(kind, recordId)}/${name}`, SIGNED_URL_SECONDS);
     if (error) throw toError(error);

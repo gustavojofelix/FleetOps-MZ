@@ -24,13 +24,14 @@ export class SupabaseFuelRepository extends SupabaseCollection<FuelRecord, FuelQ
 export class SupabaseExpenseRepository extends SupabaseCollection<Expense, ExpenseQuery> implements ExpenseRepository {
   protected readonly table = 'expenses';
   protected override readonly select =
-    'id, organization_id, reference, date, category, amount_amount, amount_currency, vehicle_id, trip_id, driver_id, vendor, description, payment_method, approval_status, submitted_by_user_id, receipt_file_name, notes, created_at, updated_at';
+    'id, organization_id, reference, date, category, amount_amount, amount_currency, vehicle_id, trip_id, driver_id, vendor, description, payment_method, approval_status, rejection_reason, submitted_by_user_id, submitted_by_driver_id, receipt_file_name, notes, created_at, updated_at';
   protected readonly searchColumns = ['reference', 'vendor', 'description'];
   protected readonly defaultSort: SortSpec = { field: 'date', direction: 'desc' };
   protected override readonly sortAliases = { 'amount.amount': 'amount_amount' };
   protected override readonly moneyFields = ['amount'];
   protected override readonly emptyAsNull = ['vehicleId', 'tripId', 'driverId', 'submittedByUserId', 'receiptFileName'];
   protected override readonly nullAsEmpty = ['submittedByUserId'];
+  protected override readonly readOnlyFields = ['submittedByDriverId'];
 
   protected applyFilters(request: FilterBuilder, query: ExpenseQuery): FilterBuilder {
     request = eqIf(eqIf(eqIf(request, 'category', query.category), 'approval_status', query.approvalStatus), 'amount_currency', query.currency);
@@ -39,8 +40,8 @@ export class SupabaseExpenseRepository extends SupabaseCollection<Expense, Expen
   }
 
   /** Allowed for owner / admin / finance only (enforced by a database trigger). */
-  setApproval(id: string, status: ApprovalStatus): Promise<Expense> {
-    return this.update(id, { approvalStatus: status });
+  setApproval(id: string, status: ApprovalStatus, rejectionReason = ''): Promise<Expense> {
+    return this.update(id, { approvalStatus: status, rejectionReason });
   }
 }
 

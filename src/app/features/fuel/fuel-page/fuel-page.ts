@@ -37,6 +37,7 @@ import { consumptionByVehicle, fuelChartMonths, monthlyFuel, summariseFuel } fro
 import { FuelFacade } from '../fuel.facade';
 import { FuelForm, FuelFormDefaults, FuelSaveResult } from '../fuel-form/fuel-form';
 import { CanDirective } from '../../../shared/ui/can/can.directive';
+import { ReceiptLink } from '../../../shared/ui/receipt-link/receipt-link';
 
 type ChartMetric = 'litres' | 'cost';
 
@@ -76,6 +77,7 @@ interface FuelListParams {
     Modal,
     TooltipDirective,
     FuelForm,
+    ReceiptLink,
     CanDirective,
   ],
   templateUrl: './fuel-page.html',

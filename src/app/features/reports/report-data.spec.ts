@@ -91,6 +91,8 @@ function expense(amount: number, overrides: Partial<Expense> = {}): Expense {
     description: '',
     paymentMethod: 'cash',
     approvalStatus: 'approved',
+    rejectionReason: '',
+    submittedByDriverId: null,
     submittedByUserId: 'u1',
     receiptFileName: null,
     notes: '',

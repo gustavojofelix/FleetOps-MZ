@@ -34,6 +34,8 @@ import { PeriodSelection, resolvePeriod } from '../../../shared/utils/period';
 import { approvalCounts, categoryBreakdown, summariseExpenses } from '../expense-calculations';
 import { ExpenseForm, ExpenseFormDefaults, ExpenseSaveResult } from '../expense-form/expense-form';
 import { ExpensesFacade } from '../expenses.facade';
+import { RejectExpenseDialog } from '../reject-expense-dialog/reject-expense-dialog';
+import { ReceiptLink } from '../../../shared/ui/receipt-link/receipt-link';
 import { CanDirective } from '../../../shared/ui/can/can.directive';
 
 /** Fixed chart colour slot per category (tied to the category, never to its rank). */
@@ -68,6 +70,8 @@ const OTHERS_COLOR: DonutSlice['color'] = 6;
     Modal,
     TooltipDirective,
     ExpenseForm,
+    RejectExpenseDialog,
+    ReceiptLink,
     CanDirective,
   ],
   templateUrl: './expenses-page.html',
@@ -110,6 +114,8 @@ export class ExpensesPage {
   protected readonly busy = signal(false);
   protected readonly formOpen = signal(false);
   protected readonly editing = signal<Expense | null>(null);
+  /** The expense whose reason for rejection is being asked. */
+  protected readonly rejecting = signal<Expense | null>(null);
   protected readonly formDefaults = signal<ExpenseFormDefaults | null>(null);
 
   protected readonly query = createQuery(
@@ -273,15 +279,21 @@ export class ExpensesPage {
     await this.changeApproval(expense, 'approved', 'expenses.toasts.approved');
   }
 
-  protected async reject(expense: Expense): Promise<void> {
-    const confirmed = await this.confirm.ask({
-      title: this.i18n.t('expenses.confirmReject.title', { reference: expense.reference }),
-      message: this.i18n.t('expenses.confirmReject.message'),
-      confirmLabel: this.i18n.t('common.actions.reject'),
-      tone: 'danger',
-    });
-    if (!confirmed) return;
-    await this.changeApproval(expense, 'rejected', 'expenses.toasts.rejected');
+  protected async reject(reason: string): Promise<void> {
+    const expense = this.rejecting();
+    if (!expense || this.busy()) return;
+    this.busy.set(true);
+    try {
+      // On failure the dialog stays open with the reason typed.
+      if (await this.changeApproval(expense, 'rejected', 'expenses.toasts.rejected', reason)) this.rejecting.set(null);
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  /** Who submitted it: a member of the company, or the driver who recorded it in the Driver app. */
+  protected submitter(expense: Expense): string {
+    return expense.submittedByDriverId ? this.directory.driverName(expense.submittedByDriverId) : (this.directory.user(expense.submittedByUserId)?.fullName ?? '');
   }
 
   protected async resetPending(expense: Expense): Promise<void> {
@@ -362,7 +374,7 @@ export class ExpensesPage {
         e.amount.currency,
         t(`expenses.paymentMethods.${e.paymentMethod}`),
         t(`expenses.approval.${e.approvalStatus}`),
-        this.directory.user(e.submittedByUserId)?.fullName ?? '',
+        this.submitter(e),
         e.receiptFileName ?? '',
       ]),
     );
@@ -383,9 +395,9 @@ export class ExpensesPage {
     };
   }
 
-  private async changeApproval(expense: Expense, status: ApprovalStatus, toastKey: string): Promise<void> {
+  private async changeApproval(expense: Expense, status: ApprovalStatus, toastKey: string, reason = ''): Promise<boolean> {
     try {
-      await this.facade.setApproval(expense.id, status);
+      await this.facade.setApproval(expense.id, status, reason);
       if (status !== 'pending') {
         const next = new Set(this.selection());
         next.delete(expense.id);
@@ -394,8 +406,10 @@ export class ExpensesPage {
       const message = this.i18n.t(toastKey, { reference: expense.reference });
       if (status === 'rejected') this.toast.info(message);
       else this.toast.success(message);
+      return true;
     } catch {
       this.toast.error(this.i18n.t('common.toasts.error'));
+      return false;
     }
   }
 

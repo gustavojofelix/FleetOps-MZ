@@ -353,10 +353,12 @@
                   </td>
                   <td [attr.data-label]="'fuel.columns.receipt' | t">
                     @if (record.receiptFileName) {
-                      <span class="receipt-indicator" tabindex="0" [appTooltip]="record.receiptFileName">
-                        <app-icon name="paperclip" [size]="16" />
-                        <span class="visually-hidden">{{ 'fuel.receipt.attached' | t: { name: record.receiptFileName } }}</span>
-                      </span>
+                      <app-receipt-link
+                        kind="fuel"
+                        [recordId]="record.id"
+                        [fileName]="record.receiptFileName"
+                        [label]="'fuel.receipt.open' | t: { name: record.receiptFileName }"
+                      />
                     } @else {
                       <span class="subtle" aria-hidden="true">—</span>
                       <span class="visually-hidden">{{ 'fuel.receipt.none' | t }}</span>

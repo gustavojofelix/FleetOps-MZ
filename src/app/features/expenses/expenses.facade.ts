@@ -22,8 +22,8 @@ export class ExpensesFacade {
     return id ? this.expenses.update(id, input) : this.expenses.create(input);
   }
 
-  setApproval(id: string, status: ApprovalStatus): Promise<Expense> {
-    return this.expenses.setApproval(id, status);
+  setApproval(id: string, status: ApprovalStatus, rejectionReason = ''): Promise<Expense> {
+    return this.expenses.setApproval(id, status, rejectionReason);
   }
 
   /** Approves each expense in turn; returns how many succeeded. */

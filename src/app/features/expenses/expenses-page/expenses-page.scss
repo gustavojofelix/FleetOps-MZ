@@ -129,17 +129,3 @@
     color: var(--color-danger-text);
   }
 }
-
-.receipt-indicator {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  color: var(--color-text-secondary);
-
-  &:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-  }
-}

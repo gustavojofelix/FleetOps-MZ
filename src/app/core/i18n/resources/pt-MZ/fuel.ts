@@ -123,6 +123,7 @@ export const fuel = {
     formats: 'Imagem ou PDF',
     remove: 'Remover recibo',
     attached: 'Recibo: {name}',
+    open: 'Abrir recibo: {name}',
     none: 'Sem recibo',
   },
   review: {

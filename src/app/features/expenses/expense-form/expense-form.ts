@@ -88,9 +88,10 @@ export class ExpenseForm {
     tripId: [''],
     driverId: [''],
     vendor: ['', [Validators.required, Validators.maxLength(120)]],
-    description: ['', [Validators.required, Validators.maxLength(200)]],
+    description: ['', [Validators.required, Validators.maxLength(500)]],
     paymentMethod: ['cash' as PaymentMethod, Validators.required],
     approvalStatus: ['pending' as ApprovalStatus, Validators.required],
+    rejectionReason: ['', Validators.maxLength(300)],
     receiptFileName: [''],
     notes: ['', Validators.maxLength(500)],
   });
@@ -154,6 +155,8 @@ export class ExpenseForm {
   }
 
   protected readonly submittedBy = computed(() => {
+    const driverId = this.expense()?.submittedByDriverId;
+    if (driverId) return this.directory.driverName(driverId);
     const userId = this.expense()?.submittedByUserId ?? this.users.currentUserId();
     return this.directory.user(userId)?.fullName ?? null;
   });
@@ -223,7 +226,9 @@ export class ExpenseForm {
         description: value.description.trim(),
         paymentMethod: value.paymentMethod,
         approvalStatus: value.approvalStatus,
+        rejectionReason: value.approvalStatus === 'rejected' ? value.rejectionReason.trim() : '',
         submittedByUserId: existing?.submittedByUserId ?? this.users.currentUserId(),
+        submittedByDriverId: existing?.submittedByDriverId ?? null,
         receiptFileName: emptyToNull(value.receiptFileName.trim()),
         notes: value.notes.trim(),
       });
@@ -249,6 +254,8 @@ export class ExpenseForm {
   private populate(): void {
     const expense = this.expense();
     if (expense) {
+      // Optional in the Driver app: correcting the rest must not force the office to make one up.
+      if (expense.submittedByDriverId) this.form.controls.description.removeValidators(Validators.required);
       this.form.reset({
         date: expense.date,
         category: expense.category,
@@ -261,6 +268,7 @@ export class ExpenseForm {
         description: expense.description,
         paymentMethod: expense.paymentMethod,
         approvalStatus: expense.approvalStatus,
+        rejectionReason: expense.rejectionReason,
         receiptFileName: expense.receiptFileName ?? '',
         notes: expense.notes,
       });

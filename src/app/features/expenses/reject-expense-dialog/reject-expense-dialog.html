@@ -1,0 +1,40 @@
+@let target = expense();
+<app-modal
+  size="sm"
+  [open]="!!target"
+  [title]="target ? ('expenses.confirmReject.title' | t: { reference: target.reference }) : ''"
+  [description]="(target?.submittedByDriverId ? 'expenses.confirmReject.driverMessage' : 'expenses.confirmReject.message') | t"
+  [dismissible]="!saving()"
+  (closed)="closed.emit()"
+>
+  <form id="reject-expense-form" class="stack" novalidate (submit)="$event.preventDefault(); submit()">
+    <div class="field">
+      <label class="field__label" for="reject-reason">{{ 'expenses.fields.rejectionReason' | t }}<span class="field__required" aria-hidden="true">*</span></label>
+      <textarea
+        id="reject-reason"
+        class="textarea"
+        rows="3"
+        required
+        maxlength="300"
+        [attr.aria-invalid]="showError()"
+        [attr.aria-describedby]="showError() ? 'reject-reason-error' : null"
+        [placeholder]="'expenses.confirmReject.placeholder' | t"
+        [value]="reason()"
+        [disabled]="saving()"
+        (input)="reason.set($any($event.target).value)"
+      ></textarea>
+      @if (showError()) {
+        <p class="field__error" id="reject-reason-error" role="alert">
+          <app-icon name="circle-alert" [size]="14" />
+          <span>{{ 'expenses.confirmReject.reasonRequired' | t }}</span>
+        </p>
+      }
+    </div>
+  </form>
+  <ng-container modal-footer>
+    <button type="button" class="btn btn--secondary" [disabled]="saving()" (click)="closed.emit()">{{ 'common.actions.cancel' | t }}</button>
+    <button type="submit" form="reject-expense-form" class="btn btn--danger" [class.btn--loading]="saving()" [disabled]="saving()">
+      {{ 'common.actions.reject' | t }}
+    </button>
+  </ng-container>
+</app-modal>
