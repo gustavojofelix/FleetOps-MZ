@@ -150,7 +150,9 @@ an Auth user whose e-mail is an alias, `<phone digits>@<DRIVER_LOGIN_DOMAIN>`.
   arrival, and only of the trip's current driver, are kept; others are answered `accepted` with the
   code `notKept`, because there is nothing the driver should do about them. The trip page shows the
   track and the dashboard map the last position, both read again every minute. The map marks a
-  position as GPS for 15 minutes and estimates from it afterwards (`core/domain/fleet-tracking.ts`).
+  position as GPS for 15 minutes; afterwards the driver stays there as "no recent position". A
+  driver who shares is never moved by an estimate, and a phone under 5 km/h is shown as standing
+  (`core/domain/fleet-tracking.ts`).
 - An inactive driver loses access without losing the login. A driver login cannot create or join
   an organization.
 - Deploy: `npx supabase functions deploy driver-access`. Optional secret `DRIVER_LOGIN_DOMAIN`

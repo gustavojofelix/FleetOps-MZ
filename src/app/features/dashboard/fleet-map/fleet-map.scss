@@ -4,13 +4,15 @@
 :host {
   display: block;
   --phase-moving: var(--color-accent);
+  --phase-still: var(--color-info);
+  --phase-silent: var(--color-text-muted);
   --phase-stopped: var(--color-danger);
   --phase-loading: var(--color-warning);
   --phase-arrived: var(--color-success);
   --phase-idle: var(--color-text-muted);
 }
 
-$phases: moving, stopped, loading, arrived, idle;
+$phases: moving, still, silent, stopped, loading, arrived, idle;
 
 .fleet-map__controls {
   flex-wrap: wrap;

@@ -93,15 +93,22 @@ describe('fleet tracking', () => {
       expect(unit.etaMs!).toBeLessThan(planned.etaMs!);
     });
 
-    it('goes on from it as an estimate, up to the destination', () => {
+    it('stands where the phone stands', () => {
+      const standing = { ...shared('09:00'), speedKmh: 0 };
+      expect(trackTrip(trip({}), at('09:10'), ROUTE, standing)).toMatchObject({ live: true, phase: 'still', speedKmh: 0, etaMs: null });
+      expect(trackTrip(trip({}), at('09:10'), ROUTE, { ...standing, speedKmh: 62 }).phase).toBe('moving');
+      // A phone that does not say how fast it goes is not said to stand.
+      expect(trackTrip(trip({}), at('09:10'), ROUTE, { ...standing, speedKmh: null }).phase).toBe('moving');
+    });
+
+    it('stays there when nothing more comes: movement is not made up', () => {
       const seen = trackTrip(trip({}), at('09:00'), ROUTE, shared('09:00'));
       const later = trackTrip(trip({}), at('09:30'), ROUTE, shared('09:00'));
-      expect(later).toMatchObject({ live: false, phase: 'moving' });
+      expect(later).toMatchObject({ live: false, phase: 'silent', position: [-19.15, 33.95], etaMs: null });
       expect(later.lastPosition).not.toBeNull();
-      expect(later.progress).toBeCloseTo(seen.progress + 30 / 240);
+      expect(later.progress).toBeCloseTo(seen.progress);
       const end = trackTrip(trip({}), at('15:00'), ROUTE, shared('09:00'));
-      expect(end).toMatchObject({ phase: 'arrived', progress: 1 });
-      expect(end.position[0]).toBeCloseTo(PLACES['Chimoio'][0]);
+      expect(end).toMatchObject({ phase: 'silent', position: [-19.15, 33.95] });
     });
 
     it('stands where it was last seen during a delay, unless the delay was reported later elsewhere', () => {

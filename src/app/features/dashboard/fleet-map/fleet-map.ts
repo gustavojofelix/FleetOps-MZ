@@ -26,9 +26,11 @@ const TICK_MS = 200;
 /** Drivers share a position every 5 minutes. */
 const REFRESH_MS = 60_000;
 
-const PHASE_ORDER: readonly TrackingPhase[] = ['moving', 'stopped', 'loading', 'arrived', 'idle'];
+const PHASE_ORDER: readonly TrackingPhase[] = ['moving', 'still', 'silent', 'stopped', 'loading', 'arrived', 'idle'];
 const PHASE_BADGE: Record<TrackingPhase, string> = {
   moving: 'badge--accent',
+  still: 'badge--info',
+  silent: '',
   stopped: 'badge--danger',
   loading: 'badge--warning',
   arrived: 'badge--success',

@@ -1,0 +1,8 @@
+# Prospects' names and phone numbers: keep them out of every git remote.
+pipeline_tracker.csv
+
+# Video clips cut from tools/demo-video and FleetOps Driver/demo-video (the sources aren't tracked either).
+assets/
+
+# Partner pack (deck, prospect workbook, videos). The deck and the workbook carry prospects' names and phone numbers.
+parceiro/

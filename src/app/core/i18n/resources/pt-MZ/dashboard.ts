@@ -181,6 +181,8 @@ export const dashboard = {
     errorDescription: 'Verifique a ligação à internet e actualize a página.',
     phases: {
       moving: 'Em movimento',
+      still: 'Parado',
+      silent: 'Sem posição recente',
       stopped: 'Parado (atraso)',
       loading: 'Em carregamento',
       arrived: 'No destino',
@@ -196,7 +198,7 @@ export const dashboard = {
       inPlace: 'Em {place}',
       nearPlace: 'A {distance} de {place}',
       fromGps: 'Posição GPS às {time} (± {accuracy} m)',
-      sinceGps: 'Estimada a partir da posição GPS de {time}',
+      sinceGps: 'Última posição GPS: {time}. Nada recebido desde então.',
       fromSchedule: 'Estimada a partir do horário da viagem',
       crossBorder: 'Transfronteiriço',
       licence: 'Carta {category}',

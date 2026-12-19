@@ -2,6 +2,8 @@
 
 $phases: (
   moving: var(--color-accent),
+  still: var(--color-info),
+  silent: var(--color-text-muted),
   stopped: var(--color-danger),
   loading: var(--color-warning),
   arrived: var(--color-success),

@@ -184,6 +184,8 @@ export const dashboard: TranslationOf<typeof source> = {
     errorDescription: 'Check your internet connection and refresh the page.',
     phases: {
       moving: 'Moving',
+      still: 'Standing',
+      silent: 'No recent position',
       stopped: 'Stopped (delay)',
       loading: 'Loading',
       arrived: 'At destination',
@@ -199,7 +201,7 @@ export const dashboard: TranslationOf<typeof source> = {
       inPlace: 'In {place}',
       nearPlace: '{distance} from {place}',
       fromGps: 'GPS position at {time} (± {accuracy} m)',
-      sinceGps: 'Estimated from the GPS position of {time}',
+      sinceGps: 'Last GPS position: {time}. Nothing received since.',
       fromSchedule: 'Estimated from the schedule of the trip',
       crossBorder: 'Cross-border',
       licence: 'Licence {category}',

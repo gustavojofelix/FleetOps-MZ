@@ -22,12 +22,23 @@ interface QuickMessage {
   icon: IconName;
 }
 
+const ON_THE_ROAD: readonly TrackingPhase[] = ['moving', 'still', 'silent', 'stopped'];
+
 /** Quick WhatsApp messages that make sense for what the driver is doing right now. */
 const QUICK_MESSAGES: Record<TrackingPhase, QuickMessage[]> = {
   moving: [
     { key: 'location', icon: 'map-pin' },
     { key: 'eta', icon: 'clock' },
     { key: 'rest', icon: 'coffee' },
+  ],
+  still: [
+    { key: 'status', icon: 'circle-alert' },
+    { key: 'eta', icon: 'clock' },
+    { key: 'rest', icon: 'coffee' },
+  ],
+  silent: [
+    { key: 'location', icon: 'map-pin' },
+    { key: 'status', icon: 'circle-alert' },
   ],
   stopped: [
     { key: 'status', icon: 'circle-alert' },
@@ -106,7 +117,7 @@ export class DriverPopup {
   protected readonly hoursOnRoad = computed(() => {
     const unit = this.view()?.unit;
     const trip = unit?.trip;
-    if (!unit || !trip || (unit.phase !== 'moving' && unit.phase !== 'stopped')) return null;
+    if (!unit || !trip || !ON_THE_ROAD.includes(unit.phase)) return null;
     const start = Date.parse(trip.actualDeparture ?? trip.plannedDeparture);
     return Math.max(0, (this.nowMs() - start) / 3_600_000);
   });

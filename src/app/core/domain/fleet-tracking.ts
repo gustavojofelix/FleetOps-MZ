@@ -16,6 +16,8 @@ const NO_POSITIONS: LastPositionOf = () => undefined;
 
 /** Phones share every 5 minutes while the app is open: after this the driver may be well past it. */
 export const GPS_FRESH_MS = 15 * 60_000;
+/** Below this a phone is standing: GPS speed is never exactly zero. */
+export const STILL_KMH = 5;
 
 export interface GeoPath {
   points: LatLng[];
@@ -26,8 +28,11 @@ export interface GeoPath {
   lengthKm: number;
 }
 
-/** What the unit is doing at the estimated instant. */
-export type TrackingPhase = 'moving' | 'stopped' | 'loading' | 'arrived' | 'idle';
+/**
+ * What the unit is doing at the estimated instant. `still` and `silent` only come from positions
+ * the driver shared: the phone is not moving, or it has sent nothing for a while.
+ */
+export type TrackingPhase = 'moving' | 'still' | 'silent' | 'stopped' | 'loading' | 'arrived' | 'idle';
 
 export interface TrackedUnit {
   driverId: string;
@@ -146,8 +151,8 @@ export const TRACKED_TRIP_STATUSES: readonly TripStatus[] = ['preparing', 'in_tr
  * (actual or planned) departure and the planned duration; delayed trips stay where the delay
  * was reported; trips in preparation load at the origin until their planned departure.
  *
- * A position the driver shared counts for more than the schedule: while it is recent the trip is
- * exactly there, and afterwards the estimate goes on from it.
+ * A position the driver shared counts for more than the schedule: the trip is exactly there, and
+ * stays there when nothing more comes. Movement is never made up for a driver who shares.
  */
 export function trackTrip(trip: Trip, nowMs: number, waypoints?: readonly string[], shared?: TripPosition): TrackedUnit {
   const path = tripPath(trip, waypoints);
@@ -180,14 +185,10 @@ export function trackTrip(trip: Trip, nowMs: number, waypoints?: readonly string
     } else {
       progress = located ?? clamp01((nowMs - start) / durationMs) * 0.5;
     }
-  } else if (point && path) {
-    const reached = fractionNear(path, point);
-    progress = live ? reached : clamp01(reached + ageMs / durationMs);
-    phase = progress >= 1 && !live ? 'arrived' : 'moving';
-    // The road is not the straight line of the path: the difference fades out towards the end.
-    const [line, onPath] = [pointAlong(path, reached), pointAlong(path, progress)];
-    const fade = reached >= 1 ? 0 : (1 - progress) / (1 - reached);
-    position = live ? point : [onPath[0] + (point[0] - line[0]) * fade, onPath[1] + (point[1] - line[1]) * fade];
+  } else if (point && last) {
+    progress = path ? fractionNear(path, point) : 0;
+    position = point;
+    phase = !live ? 'silent' : last.speedKmh != null && last.speedKmh < STILL_KMH ? 'still' : 'moving';
   } else if (nowMs < start) {
     phase = 'loading';
     progress = 0;
