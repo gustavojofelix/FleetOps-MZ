@@ -17,6 +17,9 @@
             <app-icon name="map-pin" [size]="14" />
             {{ location() }}
           </span>
+          @if (source(); as text) {
+            <span class="text-sm muted">{{ text }}</span>
+          }
           @if (d) {
             <span class="driver-popup__licence text-sm muted">
               {{ 'dashboard.map.popup.licence' | t: { category: d.licenceCategory } }}

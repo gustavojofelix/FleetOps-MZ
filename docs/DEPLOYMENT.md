@@ -136,7 +136,9 @@ select jobname, status, start_time, return_message
 
 Migration `20261218090000` adds the drivers' document warnings (04:15 UTC) and, every five minutes, the
 retry of push messages that could not be sent. The clean-up then also covers drivers' notifications
-(180 days) and phones not seen for 90 days.
+(180 days) and phones not seen for 90 days. Migration `20261219090000` makes it delete shared
+positions after 90 days as well; the privacy policy and the Driver app promise this, so check that
+the job runs.
 
 If `cron.job` does not exist, enable the extension in Database → Extensions and run the `do $$ … $$`
 block at the end of that migration again.

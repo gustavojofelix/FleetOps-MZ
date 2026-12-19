@@ -8,4 +8,6 @@ export interface UnitView {
   plate: string;
   place: string;
   badge: string;
+  /** When the driver's phone was there; null when the position is estimated. */
+  gpsTime: string | null;
 }

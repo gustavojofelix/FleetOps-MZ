@@ -30,6 +30,7 @@ the contracts in `src/app/core/data-access/repositories.ts`; `provideBackend()`
 | `20261217190000_driver_deliveries` | `deliveries` (proof of delivery, read-only for members), `driver_submit_delivery()`, `driver_confirm_delivery_files()`, `driver_deliveries()`; storage policies for signatures and photos; timeline action `deliver_failed` |
 | `20261217230000_driver_inspections_incidents` | `inspections` (read-only for members), `incidents` (members answer with `status` and `response`), `driver_submit_inspection()`, `driver_submit_incident()`, `driver_confirm_report_files()`, `driver_inspections()`, `driver_incidents()`; `trips.driver_block`, `organizations.require_pre_trip_inspection`; storage policies for their photos; steps `inspection_failed` and `incident` |
 | `20261218090000_driver_documents_notifications` | `driver_documents()`, `driver_inbox()`, `driver_mark_notifications_read()`, `driver_register_device()`, `driver_unregister_device()`; `private.driver_notifications`, `private.driver_devices`; triggers on trips, expenses, incidents and documents that notify the driver; the push queue (`claim_driver_pushes()`, `settle_driver_pushes()`, service role only); storage policy for the documents; pg_cron jobs |
+| `20261219090000_driver_positions` | `trip_positions` (read-only for members, kept 90 days), view `trip_last_positions`, `driver_submit_position()` |
 
 Rules for new migrations:
 
@@ -144,6 +145,12 @@ an Auth user whose e-mail is an alias, `<phone digits>@<DRIVER_LOGIN_DOMAIN>`.
   the driver did. A newer one replaces an unread one of the same kind about the same record.
 - The same notifications go out as push messages when that is set up: see
   [DEPLOYMENT.md](DEPLOYMENT.md#push-messages-to-drivers).
+- A driver who turns on location sharing for a trip sends a position about every five minutes while
+  the app is open, through `driver_submit_position()`. Only positions between the departure and the
+  arrival, and only of the trip's current driver, are kept; others are answered `accepted` with the
+  code `notKept`, because there is nothing the driver should do about them. The trip page shows the
+  track and the dashboard map the last position, both read again every minute. The map marks a
+  position as GPS for 15 minutes and estimates from it afterwards (`core/domain/fleet-tracking.ts`).
 - An inactive driver loses access without losing the login. A driver login cannot create or join
   an organization.
 - Deploy: `npx supabase functions deploy driver-access`. Optional secret `DRIVER_LOGIN_DOMAIN`
@@ -173,7 +180,7 @@ by the caller and the other users added as members without login. To change the 
 generate one notification per fact (delays, expiring documents and licences,
 maintenance due/overdue, pending expenses, impossible fuel readings), honouring the company settings.
 Read state is per user (`notification_reads`). Notifications older than 180 days and application
-errors older than 90 days are deleted by the daily retention job.
+errors and shared positions older than 90 days are deleted by the daily retention job.
 
 ## Still to do
 
@@ -181,6 +188,7 @@ errors older than 90 days are deleted by the daily retention job.
 - E-mail also blocks password recovery (needs a custom SMTP sender in Supabase Auth).
 - Exchange rates: a market-rate source writing the platform defaults to `exchange_rates`
   (companies enter their own rates in Settings → Exchange rates).
-- Telematics: real vehicle positions for the fleet map (positions are estimated from the trips).
+- Telematics: positions from a device in the vehicle. Today they come from the phones of drivers who
+  share their location, only while the app is open; the rest is estimated from the trips.
 - Payments: plans are activated by hand in the platform area; no payment gateway or invoices.
 - A screen to manage routes and their waypoints.

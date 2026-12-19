@@ -1,5 +1,5 @@
-import { Driver, Trip } from '../models';
-import { buildPath, nearestPlace, tripPath, fractionOfPlace, pointAlong, splitPath, trackFleet, trackTrip } from './fleet-tracking';
+import { Driver, Trip, TripPosition } from '../models';
+import { buildPath, fractionNear, nearestPlace, tripPath, fractionOfPlace, pointAlong, splitPath, trackFleet, trackTrip } from './fleet-tracking';
 import { PLACES, findPlace, placeName } from './places';
 
 const trip = (overrides: Partial<Trip>) =>
@@ -67,6 +67,79 @@ describe('fleet tracking', () => {
     expect(fleet.units.map((unit) => unit.driverId)).toEqual(['d2']);
     expect(fleet.units[0].path?.names).toEqual(['Maputo', 'Ressano Garcia', 'Nelspruit', 'Joanesburgo']);
     expect(fleet.unlocatedTrips.map((item) => item.id)).toEqual(['l']);
+  });
+
+  describe('with a position the driver shared', () => {
+    const ROUTE = ['Beira', 'Inchope', 'Chimoio'];
+    /** A little north of the straight line: the road is not the line. */
+    const shared = (time: string, [latitude, longitude] = [-19.15, 33.95]) =>
+      ({ tripId: 'trp1', latitude, longitude, accuracyM: 12, recordedAt: new Date(at(time)).toISOString() }) as TripPosition;
+
+    it('finds how far along the path it is', () => {
+      const path = buildPath(ROUTE)!;
+      expect(fractionNear(path, PLACES['Beira'])).toBeCloseTo(0);
+      expect(fractionNear(path, PLACES['Inchope'])).toBeCloseTo(path.cumulativeKm[1] / path.lengthKm);
+      expect(fractionNear(path, PLACES['Chimoio'])).toBeCloseTo(1);
+      expect(fractionNear(path, pointAlong(path, 0.3))).toBeCloseTo(0.3, 2);
+      expect(fractionNear(path, PLACES['Maputo'])).toBeGreaterThanOrEqual(0);
+    });
+
+    it('is exactly there while it is recent, whatever the schedule says', () => {
+      const unit = trackTrip(trip({}), at('09:10'), ROUTE, shared('09:00'));
+      expect(unit).toMatchObject({ live: true, phase: 'moving', position: [-19.15, 33.95] });
+      const planned = trackTrip(trip({}), at('09:10'), ROUTE);
+      expect(planned).toMatchObject({ live: false, lastPosition: null });
+      expect(unit.progress).toBeGreaterThan(planned.progress);
+      expect(unit.etaMs!).toBeLessThan(planned.etaMs!);
+    });
+
+    it('goes on from it as an estimate, up to the destination', () => {
+      const seen = trackTrip(trip({}), at('09:00'), ROUTE, shared('09:00'));
+      const later = trackTrip(trip({}), at('09:30'), ROUTE, shared('09:00'));
+      expect(later).toMatchObject({ live: false, phase: 'moving' });
+      expect(later.lastPosition).not.toBeNull();
+      expect(later.progress).toBeCloseTo(seen.progress + 30 / 240);
+      const end = trackTrip(trip({}), at('15:00'), ROUTE, shared('09:00'));
+      expect(end).toMatchObject({ phase: 'arrived', progress: 1 });
+      expect(end.position[0]).toBeCloseTo(PLACES['Chimoio'][0]);
+    });
+
+    it('stands where it was last seen during a delay, unless the delay was reported later elsewhere', () => {
+      const delayed = (timestamp: string) =>
+        trip({
+          status: 'delayed',
+          timeline: [{ id: 'e', type: 'delay', timestamp: new Date(at(timestamp)).toISOString(), location: 'Chimoio' }] as unknown as Trip['timeline'],
+        });
+      expect(trackTrip(delayed('08:50'), at('10:00'), ROUTE, shared('09:00'))).toMatchObject({ phase: 'stopped', live: false, position: [-19.15, 33.95] });
+      expect(trackTrip(delayed('09:30'), at('10:00'), ROUTE, shared('09:00')).position).toEqual(PLACES['Chimoio']);
+    });
+
+    it('does not move a driver who has arrived, or who has not left', () => {
+      expect(trackTrip(trip({ driverStep: 'arrived' }), at('09:30'), ROUTE, shared('08:30'))).toMatchObject({ phase: 'arrived', position: PLACES['Chimoio'] });
+      expect(trackTrip(trip({ status: 'preparing', actualDeparture: null }), at('07:00'), ROUTE, shared('06:59'))).toMatchObject({
+        phase: 'loading',
+        live: false,
+        lastPosition: null,
+      });
+    });
+
+    it('draws a trip between places the map does not know', () => {
+      const nowhere = { city: 'Somewhere', country: 'MZ', site: '' } as Trip['origin'];
+      const lost = trip({ origin: nowhere, destination: nowhere });
+      const fleet = trackFleet([lost], [], at('09:05'), undefined, () => shared('09:00'));
+      expect(fleet.unlocatedTrips).toEqual([]);
+      expect(fleet.units[0]).toMatchObject({ live: true, path: null, position: [-19.15, 33.95] });
+    });
+  });
+
+  it('shows each driver once, on the trip they are on', () => {
+    const next = trip({ id: 'next', status: 'preparing', actualDeparture: null, plannedDeparture: '2026-10-24T07:00:00+02:00' });
+    const afterNext = trip({ id: 'afterNext', status: 'preparing', actualDeparture: null, plannedDeparture: '2026-10-25T07:00:00+02:00' });
+    const shown = (...trips: Trip[]) => trackFleet(trips, [], at('09:00')).units.map((unit) => unit.trip?.id);
+    expect(shown(next, trip({}))).toEqual(['trp1']);
+    expect(shown(trip({}), next)).toEqual(['trp1']);
+    expect(shown(afterNext, next)).toEqual(['next']);
+    expect(shown(next, trip({ id: 'other', driverId: 'd2' }))).toEqual(['next', 'other']);
   });
 
   it('finds the nearest place to a position', () => {

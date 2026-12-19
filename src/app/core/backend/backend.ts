@@ -12,6 +12,7 @@ import {
   FuelRepository,
   IncidentRepository,
   InspectionRepository,
+  TripPositionRepository,
   MaintenanceRepository,
   NotificationRepository,
   OrganizationRepository,
@@ -34,6 +35,7 @@ import {
 } from '../supabase/repositories/master-data.repositories';
 import { SupabaseDocumentRepository, SupabaseNotificationRepository } from '../supabase/repositories/admin.repositories';
 import { SupabaseDeliveryRepository } from '../supabase/repositories/delivery.repository';
+import { SupabaseTripPositionRepository } from '../supabase/repositories/trip-position.repository';
 import { SupabaseIncidentRepository, SupabaseInspectionRepository } from '../supabase/repositories/incident.repository';
 import { SupabaseFileStorage } from '../supabase/supabase-file-storage';
 import { SupabaseExpenseRepository, SupabaseFuelRepository, SupabaseMaintenanceRepository } from '../supabase/repositories/cost.repositories';
@@ -65,6 +67,7 @@ export function provideBackend(): EnvironmentProviders {
     { provide: DeliveryRepository, useClass: SupabaseDeliveryRepository },
     { provide: IncidentRepository, useClass: SupabaseIncidentRepository },
     { provide: InspectionRepository, useClass: SupabaseInspectionRepository },
+    { provide: TripPositionRepository, useClass: SupabaseTripPositionRepository },
     { provide: FuelRepository, useClass: SupabaseFuelRepository },
     { provide: ExpenseRepository, useClass: SupabaseExpenseRepository },
     { provide: MaintenanceRepository, useClass: SupabaseMaintenanceRepository },

@@ -21,7 +21,7 @@ export const legal: TranslationOf<typeof source> = {
     sections: {
       service: {
         title: '1. The service',
-        body: 'FleetOps MZ lets a transport company record and follow its vehicles, drivers, trailers, customers, trips, fuel, expenses, maintenance and documents, and obtain indicators and reports from those records. The positions shown on the map are estimated from the trips and their schedule; they are not GPS readings. Currency conversions use the rates entered by the company itself and are indicative.',
+        body: 'FleetOps MZ lets a transport company record and follow its vehicles, drivers, trailers, customers, trips, fuel, expenses, maintenance and documents, and obtain indicators and reports from those records. The positions on the map marked as GPS are shared by the drivers from their phone, at the time shown; the others are estimated from the trips and their schedule. Currency conversions use the rates entered by the company itself and are indicative.',
       },
       account: {
         title: '2. Account and access',
@@ -75,7 +75,7 @@ export const legal: TranslationOf<typeof source> = {
       },
       collected: {
         title: '2. Data we process',
-        body: 'Account data: name, e-mail and password (stored encrypted, never in readable text). Company data: identification and contacts of the company and of its users. Operational data recorded by the company: drivers (name, contacts, driving licence and its validity), vehicles, customers, trips, costs and uploaded documents. Technical records: who changed each record and when (audit) and the failures that occurred in the application (error message, screen where it happened, type of browser and user), used to fix problems.',
+        body: 'Account data: name, e-mail and password (stored encrypted, never in readable text). Company data: identification and contacts of the company and of its users. Operational data recorded by the company: drivers (name, contacts, driving licence and its validity), vehicles, customers, trips, costs and uploaded documents. Data recorded by drivers in the Driver app: trip steps, expenses and receipts, inspections, incidents, photos, and the name and signature of whoever receives a delivery. Location: the position of the phone when the driver records a step and allows it and, only if the driver turns on sharing for a trip, one position about every 5 minutes with the app open, between departure and arrival. If the driver accepts notifications, an identifier of the phone to deliver them. Technical records: who changed each record and when (audit) and the failures that occurred in the application (error message, screen where it happened, type of browser and user), used to fix problems.',
       },
       purposes: {
         title: '3. What we use it for',
@@ -87,7 +87,7 @@ export const legal: TranslationOf<typeof source> = {
       },
       processors: {
         title: '5. Who provides services to us',
-        body: 'The data is hosted with infrastructure providers: Supabase (database, authentication and files) and Netlify (hosting of the application). The map uses OpenStreetMap images, requested directly by the browser. These providers may have servers outside Mozambique and are bound to protect the data.',
+        body: "The data is hosted with infrastructure providers: Supabase (database, authentication and files) and Netlify (hosting of the application). The map uses OpenStreetMap images, requested directly by the browser. Notifications on drivers' phones are delivered by Google (Firebase Cloud Messaging). These providers may have servers outside Mozambique and are bound to protect the data.",
       },
       security: {
         title: '6. Security',
@@ -95,7 +95,7 @@ export const legal: TranslationOf<typeof source> = {
       },
       retention: {
         title: '7. For how long',
-        body: 'Data is kept while the company uses the service. When use ends, the company may ask for its data to be exported and deleted; backups are deleted in their normal rotation cycle. Error records are deleted periodically.',
+        body: 'Data is kept while the company uses the service. When use ends, the company may ask for its data to be exported and deleted; backups are deleted in their normal rotation cycle. Shared positions are deleted after 90 days. Error records are deleted periodically.',
       },
       rights: {
         title: '8. Rights of individuals',

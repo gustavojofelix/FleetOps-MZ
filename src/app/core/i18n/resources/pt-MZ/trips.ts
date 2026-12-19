@@ -55,6 +55,18 @@ export const trips = {
     inspection: 'A viatura falhou a inspecção pré-viagem e não pode partir',
     incident: 'O motorista comunicou um incidente e está parado',
   },
+  location: {
+    title: 'Localização partilhada',
+    description: 'Partilhada pelo motorista na estrada. Apagada ao fim de 90 dias.',
+    last: 'Última posição',
+    near: 'Local mais próximo',
+    nearPlace: 'A {distance} de {place}',
+    accuracy: 'Precisão',
+    speed: 'Velocidade',
+    count: 'Posições recebidas',
+    openMap: 'Abrir no Google Maps',
+    mapAria: 'Mapa com as posições partilhadas durante a viagem',
+  },
   inspection: {
     title: 'Inspecção pré-viagem',
     outcomes: {

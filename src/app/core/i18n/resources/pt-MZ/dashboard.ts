@@ -159,10 +159,11 @@ export const dashboard = {
   },
   map: {
     title: 'Localização da frota',
-    subtitle: 'Onde está cada motorista em serviço, segundo as viagens em curso e o seu horário',
+    subtitle: 'Onde está cada motorista em serviço: a posição que partilha, ou uma estimativa a partir da viagem e do seu horário',
     simulated: 'Posição estimada',
     simulatedHint:
-      'Sem GPS: as posições são estimadas a partir das viagens, do horário previsto e dos pontos de passagem da rota. Podem não coincidir com a posição real da viatura.',
+      'As posições marcadas GPS foram partilhadas pelo motorista na sua aplicação, à hora indicada. As restantes são estimadas a partir das viagens, do horário previsto e dos pontos de passagem da rota, e podem não coincidir com a posição real da viatura.',
+    gpsAt: 'GPS · {time}',
     simTime: 'Hora simulada',
     play: 'Iniciar simulação',
     pause: 'Pausar simulação',
@@ -194,6 +195,9 @@ export const dashboard = {
     popup: {
       inPlace: 'Em {place}',
       nearPlace: 'A {distance} de {place}',
+      fromGps: 'Posição GPS às {time} (± {accuracy} m)',
+      sinceGps: 'Estimada a partir da posição GPS de {time}',
+      fromSchedule: 'Estimada a partir do horário da viagem',
       crossBorder: 'Transfronteiriço',
       licence: 'Carta {category}',
       contact: 'Contactar motorista',

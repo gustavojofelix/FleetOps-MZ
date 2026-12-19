@@ -47,6 +47,7 @@ import {
   TrailerType,
   Trip,
   TripEvent,
+  TripPosition,
   TripStatus,
   UserRole,
   UserStatus,
@@ -289,6 +290,14 @@ export abstract class InspectionRepository {
   /** Inspections of a trip, newest first. */
   abstract listForTrip(tripId: string): Promise<Inspection[]>;
   abstract getById(id: string): Promise<Inspection | undefined>;
+}
+
+/** Positions shared by drivers. Read-only: the Driver app records them. */
+export abstract class TripPositionRepository {
+  /** The most recent positions of a trip, oldest first. */
+  abstract listForTrip(tripId: string): Promise<TripPosition[]>;
+  /** The last position of each of these trips; nothing for the ones that share none. */
+  abstract latest(tripIds: readonly string[]): Promise<TripPosition[]>;
 }
 
 /** Reference data: frequently operated routes. */

@@ -208,43 +208,18 @@ $phases: moving, stopped, loading, arrived, idle;
   flex: 1;
 }
 
+.fleet-map__gps {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-xs);
+  color: var(--color-success-text);
+}
+
 // ---------------------------------------------------------------- Leaflet content
 // Created by Leaflet outside Angular's view, hence ::ng-deep (scoped to this component).
 
 :host ::ng-deep {
-  .leaflet-container {
-    font-family: inherit;
-    background: var(--color-surface-sunken);
-  }
-
-  .leaflet-tile-pane {
-    transition: filter var(--duration-fast) var(--ease-standard);
-  }
-
-  .leaflet-tooltip {
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface-raised);
-    color: var(--color-text);
-    box-shadow: var(--shadow-md);
-    font-size: var(--text-xs);
-  }
-
-  .leaflet-bar a {
-    background: var(--color-surface-raised);
-    color: var(--color-text);
-    border-color: var(--color-border);
-  }
-
-  .leaflet-control-attribution {
-    background: color-mix(in srgb, var(--color-surface) 80%, transparent);
-    color: var(--color-text-muted);
-
-    a {
-      color: var(--color-text-secondary);
-    }
-  }
-
   .fleet-pin-host {
     background: none;
     border: 0;
@@ -281,6 +256,12 @@ $phases: moving, stopped, loading, arrived, idle;
       border: 2px solid var(--phase-moving);
       opacity: 0;
       animation: fleet-pin-pulse 2s ease-out infinite;
+    }
+
+    // Where the phone was, not an estimate.
+    &.is-live {
+      border-color: var(--color-success);
+      outline: 2px solid var(--color-surface);
     }
 
     &.is-selected {
@@ -333,9 +314,7 @@ $phases: moving, stopped, loading, arrived, idle;
   }
 }
 
-:host-context([data-theme='dark']) ::ng-deep .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6);
-}
+@include leaflet-theme;
 
 @keyframes fleet-pin-pulse {
   0% {

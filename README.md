@@ -28,7 +28,7 @@ npx supabase db push --remote      # CLI v3: without --remote it targets a local
 
 | Area | Modules |
 |---|---|
-| Overview | Executive dashboard, fleet map (positions are estimated from the trips until telematics are connected) |
+| Overview | Executive dashboard, fleet map (positions shared from the Driver app, estimated from the trips for the others) |
 | Fleet operations | Vehicles, Drivers, Trailers, Trips (create / edit / detail / timeline), Dispatch board, Customers |
 | Fleet costs | Fuel (consistency checks), Expenses (approval by owner / admin / finance), Maintenance work orders, Trip profitability, Financial reports (CSV export) |
 | Administration | Documents (expiry tracking, file storage), Notifications, Users & permissions (invitations, roles), Audit trail, Company settings (exchange rates, subscription) |
@@ -80,7 +80,8 @@ npm run test:e2e    # Playwright, against a local Supabase (see docs/DEPLOYMENT.
   not available for the same reason.
 - Exchange rates are entered by each company (no live market feed) and conversions are indicative.
 - Outstanding customer balances need an invoicing module.
-- Fleet-map positions are estimated from active trips and the waypoints of their route (no GPS).
+- Fleet-map positions are real only for drivers who share their location, while the Driver app is
+  open on their phone; the others are estimated from the trips and the waypoints of their route.
 - Plans are activated by hand after a payment: there is no payment gateway.
 - The terms of use and the privacy policy are a base text that must be reviewed by a lawyer.
 

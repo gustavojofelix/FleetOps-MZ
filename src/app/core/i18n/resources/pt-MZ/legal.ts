@@ -18,7 +18,7 @@ export const legal = {
     sections: {
       service: {
         title: '1. O serviço',
-        body: 'O FleetOps MZ permite registar e acompanhar viaturas, motoristas, semi-reboques, clientes, viagens, combustível, despesas, manutenção e documentos de uma empresa de transporte, e obter indicadores e relatórios a partir desses registos. As posições mostradas no mapa são estimadas a partir das viagens e do seu horário, não são leituras de GPS. As conversões entre moedas usam as taxas introduzidas pela própria empresa e são indicativas.',
+        body: 'O FleetOps MZ permite registar e acompanhar viaturas, motoristas, semi-reboques, clientes, viagens, combustível, despesas, manutenção e documentos de uma empresa de transporte, e obter indicadores e relatórios a partir desses registos. As posições marcadas no mapa como GPS são partilhadas pelos motoristas a partir do telemóvel, à hora indicada; as restantes são estimadas a partir das viagens e do seu horário. As conversões entre moedas usam as taxas introduzidas pela própria empresa e são indicativas.',
       },
       account: {
         title: '2. Conta e acesso',
@@ -72,7 +72,7 @@ export const legal = {
       },
       collected: {
         title: '2. Dados que tratamos',
-        body: 'Dados da conta: nome, e-mail e palavra-passe (guardada de forma cifrada, nunca em texto legível). Dados da empresa: identificação e contactos da empresa e dos seus utilizadores. Dados operacionais registados pela empresa: motoristas (nome, contactos, carta de condução e respectivas validades), viaturas, clientes, viagens, custos e documentos carregados. Registos técnicos: quem alterou cada registo e quando (auditoria) e as falhas ocorridas na aplicação (mensagem do erro, ecrã onde ocorreu, tipo de navegador e utilizador), usadas para corrigir problemas.',
+        body: 'Dados da conta: nome, e-mail e palavra-passe (guardada de forma cifrada, nunca em texto legível). Dados da empresa: identificação e contactos da empresa e dos seus utilizadores. Dados operacionais registados pela empresa: motoristas (nome, contactos, carta de condução e respectivas validades), viaturas, clientes, viagens, custos e documentos carregados. Dados registados pelos motoristas na aplicação do motorista: etapas da viagem, despesas e recibos, inspecções, incidentes, fotografias, e o nome e a assinatura de quem recebe uma entrega. Localização: a posição do telemóvel quando o motorista regista uma etapa e o permite e, apenas se o motorista activar a partilha numa viagem, uma posição cerca de cada 5 minutos com a aplicação aberta, entre a partida e a chegada. Se o motorista aceitar notificações, um identificador do telemóvel para as entregar. Registos técnicos: quem alterou cada registo e quando (auditoria) e as falhas ocorridas na aplicação (mensagem do erro, ecrã onde ocorreu, tipo de navegador e utilizador), usadas para corrigir problemas.',
       },
       purposes: {
         title: '3. Para que os usamos',
@@ -84,7 +84,7 @@ export const legal = {
       },
       processors: {
         title: '5. Quem nos presta serviços',
-        body: 'Os dados são alojados em fornecedores de infra-estrutura: Supabase (base de dados, autenticação e ficheiros) e Netlify (alojamento da aplicação). O mapa utiliza imagens do OpenStreetMap, pedidas directamente pelo navegador. Estes fornecedores podem ter servidores fora de Moçambique e estão obrigados a proteger os dados.',
+        body: 'Os dados são alojados em fornecedores de infra-estrutura: Supabase (base de dados, autenticação e ficheiros) e Netlify (alojamento da aplicação). O mapa utiliza imagens do OpenStreetMap, pedidas directamente pelo navegador. As notificações nos telemóveis dos motoristas são entregues pela Google (Firebase Cloud Messaging). Estes fornecedores podem ter servidores fora de Moçambique e estão obrigados a proteger os dados.',
       },
       security: {
         title: '6. Segurança',
@@ -92,7 +92,7 @@ export const legal = {
       },
       retention: {
         title: '7. Durante quanto tempo',
-        body: 'Os dados são conservados enquanto a empresa utilizar o serviço. Terminada a utilização, a empresa pode pedir a exportação e a eliminação dos seus dados; cópias de segurança são eliminadas no ciclo normal de rotação. Os registos de erros são eliminados periodicamente.',
+        body: 'Os dados são conservados enquanto a empresa utilizar o serviço. Terminada a utilização, a empresa pode pedir a exportação e a eliminação dos seus dados; cópias de segurança são eliminadas no ciclo normal de rotação. As posições partilhadas são apagadas ao fim de 90 dias. Os registos de erros são eliminados periodicamente.',
       },
       rights: {
         title: '8. Direitos das pessoas',

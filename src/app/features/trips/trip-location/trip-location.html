@@ -1,0 +1,48 @@
+@if (last(); as position) {
+  <section class="card">
+    <header class="card__header">
+      <div>
+        <h2 class="card__title">{{ 'trips.location.title' | t }}</h2>
+        <p class="card__subtitle">{{ 'trips.location.description' | t }}</p>
+      </div>
+      <div class="card__actions">
+        <a class="btn btn--secondary btn--sm" [href]="url()" target="_blank" rel="noopener">
+          <app-icon name="navigation" [size]="14" /> {{ 'trips.location.openMap' | t }}
+        </a>
+      </div>
+    </header>
+    <div class="card__body stack">
+      <dl class="dl dl--3">
+        <div>
+          <dt>{{ 'trips.location.last' | t }}</dt>
+          <dd>{{ position.recordedAt | fmtDate: 'datetime' }}</dd>
+        </div>
+        @if (place(); as near) {
+          <div>
+            <dt>{{ 'trips.location.near' | t }}</dt>
+            <dd>{{ inPlace() ? near.name : ('trips.location.nearPlace' | t: { distance: (near.km | distance), place: near.name }) }}</dd>
+          </div>
+        }
+        <div>
+          <dt>{{ 'trips.location.accuracy' | t }}</dt>
+          <dd>± {{ position.accuracyM | num }} m</dd>
+        </div>
+        @if (position.speedKmh !== null) {
+          <div>
+            <dt>{{ 'trips.location.speed' | t }}</dt>
+            <dd>{{ position.speedKmh | num }} km/h</dd>
+          </div>
+        }
+        <div>
+          <dt>{{ 'trips.location.count' | t }}</dt>
+          <dd>{{ count() | num }}</dd>
+        </div>
+      </dl>
+      @if (mapFailed()) {
+        <p class="muted text-sm">{{ 'dashboard.map.errorTitle' | t }}</p>
+      } @else {
+        <div #canvas class="track-map" role="region" [attr.aria-label]="'trips.location.mapAria' | t"></div>
+      }
+    </div>
+  </section>
+}

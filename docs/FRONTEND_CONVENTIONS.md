@@ -140,7 +140,7 @@ Component SCSS: `@use 'mixins' as *;` → `up(md)`, `down(md)` (sm 480, md 768, 
 - Forms in drawers (`app-modal variant="drawer"`) unless the workflow is long (trip creation is a full page).
 - Deleting asks for confirmation; success and failure give a toast.
 - Status is never colour-only (badges carry text). Interactive elements are keyboard reachable with visible focus.
-- Fuel warnings are "to review", never accusations of fraud. Currency conversions are indicative and always labelled; map positions are estimates and labelled as such.
+- Fuel warnings are "to review", never accusations of fraud. Currency conversions are indicative and always labelled; a map position is labelled GPS with its time only while a driver shared it recently, and as an estimate otherwise.
 - Contribution margin ≠ net profit; label actual / estimated / allocated values explicitly.
 
 ## Query-param conventions (deep links from dashboard, notifications, search)

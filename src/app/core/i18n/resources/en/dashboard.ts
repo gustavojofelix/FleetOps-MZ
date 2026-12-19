@@ -162,10 +162,11 @@ export const dashboard: TranslationOf<typeof source> = {
   },
   map: {
     title: 'Fleet location',
-    subtitle: 'Where every on-duty driver is, according to the trips under way and their schedule',
+    subtitle: 'Where every on-duty driver is: the position they share, or an estimate from the trip and its schedule',
     simulated: 'Estimated position',
     simulatedHint:
-      'No GPS: positions are estimated from the trips, their planned schedule and the waypoints of the route. They may differ from where the vehicle really is.',
+      'Positions marked GPS were shared by the driver from the Driver app, at the time shown. All others are estimated from the trips, their planned schedule and the waypoints of the route, and may differ from where the vehicle really is.',
+    gpsAt: 'GPS · {time}',
     simTime: 'Simulated time',
     play: 'Start simulation',
     pause: 'Pause simulation',
@@ -197,6 +198,9 @@ export const dashboard: TranslationOf<typeof source> = {
     popup: {
       inPlace: 'In {place}',
       nearPlace: '{distance} from {place}',
+      fromGps: 'GPS position at {time} (± {accuracy} m)',
+      sinceGps: 'Estimated from the GPS position of {time}',
+      fromSchedule: 'Estimated from the schedule of the trip',
       crossBorder: 'Cross-border',
       licence: 'Licence {category}',
       contact: 'Contact driver',

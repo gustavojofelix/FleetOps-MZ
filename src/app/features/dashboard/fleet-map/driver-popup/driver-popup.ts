@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TrackingPhase, nearestPlace } from '../../../../core/domain/fleet-tracking';
+import { IN_PLACE_KM, TrackingPhase, nearestPlace } from '../../../../core/domain/fleet-tracking';
 import { FORMAT_PIPES } from '../../../../core/formatting/format.pipes';
 import { FormatService } from '../../../../core/formatting/format.service';
 import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../../core/i18n/translation.service';
 import { EntityDirectory } from '../../../../core/services/entity-directory.service';
+import { googleMapsUrl } from '../../../../shared/maps/leaflet';
 import { ExpiryBadge } from '../../../../shared/ui/expiry-badge/expiry-badge';
 import { Icon } from '../../../../shared/ui/icon/icon';
 import { IconName } from '../../../../shared/ui/icon/icon-registry';
@@ -47,9 +48,6 @@ const QUICK_MESSAGES: Record<TrackingPhase, QuickMessage[]> = {
   ],
 };
 
-/** Places closer than this are reported as "in <place>" rather than "<n> km from <place>". */
-const IN_PLACE_KM = 5;
-
 /**
  * Popup opened from the fleet map for one driver: contact options (call, WhatsApp, SMS, quick
  * messages adapted to the trip phase), the live trip summary and shortcuts to related actions.
@@ -87,6 +85,16 @@ export class DriverPopup {
     return near.km < IN_PLACE_KM
       ? this.i18n.t('dashboard.map.popup.inPlace', { place: near.name })
       : this.i18n.t('dashboard.map.popup.nearPlace', { distance: this.format.distance(near.km), place: near.name });
+  });
+
+  /** Where the position comes from: the driver's phone, or an estimate and from what. */
+  protected readonly source = computed(() => {
+    const unit = this.view()?.unit;
+    if (!unit?.trip) return '';
+    const { lastPosition, live } = unit;
+    if (!lastPosition) return this.i18n.t('dashboard.map.popup.fromSchedule');
+    const time = this.format.date(lastPosition.recordedAt, live ? 'time' : 'datetime');
+    return live ? this.i18n.t('dashboard.map.popup.fromGps', { time, accuracy: lastPosition.accuracyM }) : this.i18n.t('dashboard.map.popup.sinceGps', { time });
   });
 
   protected readonly eta = computed(() => {
@@ -134,16 +142,15 @@ export class DriverPopup {
     await this.copy(this.driver()?.phone ?? '');
   }
 
-  /** Copies a Google Maps link to the simulated position, ready to paste into a chat. */
+  /** Copies a Google Maps link to the position shown, ready to paste into a chat. */
   protected async shareLocation(): Promise<void> {
     const view = this.view();
     if (!view) return;
-    const [lat, lng] = view.unit.position.map((value) => value.toFixed(5));
     const text = this.i18n.t('dashboard.map.popup.shareText', {
       name: view.name,
       plate: view.plate,
       location: this.location(),
-      url: `https://www.google.com/maps?q=${lat},${lng}`,
+      url: googleMapsUrl(view.unit.position),
     });
     await this.copy(text);
   }

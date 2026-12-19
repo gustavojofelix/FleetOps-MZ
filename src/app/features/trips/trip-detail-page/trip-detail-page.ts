@@ -24,6 +24,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { TooltipDirective } from '../../../shared/ui/tooltip/tooltip.directive';
 import { ProofOfDelivery } from '../proof-of-delivery/proof-of-delivery';
 import { TripIncidents } from '../trip-incidents/trip-incidents';
+import { TripLocation } from '../trip-location/trip-location';
 import { TripInspections } from '../trip-inspections/trip-inspections';
 import { TripActions } from '../trip-actions.service';
 import { isTripEditable } from '../trip-filters';
@@ -70,6 +71,7 @@ const EVENT_ICONS: Record<TripEvent['type'], IconName> = {
     TooltipDirective,
     ProofOfDelivery,
     TripIncidents,
+    TripLocation,
     TripInspections,
     TripStatusDialog,
     TripNoteDialog,

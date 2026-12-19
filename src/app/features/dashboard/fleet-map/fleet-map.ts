@@ -2,14 +2,17 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRe
 import { RouterLink } from '@angular/router';
 import type * as Leaflet from 'leaflet';
 import { createQuery } from '../../../core/data-access/query';
-import { TripRepository } from '../../../core/data-access/repositories';
+import { refreshEvery } from '../../../core/data-access/refresh-timer';
+import { TripPositionRepository, TripRepository } from '../../../core/data-access/repositories';
 import { TRACKED_TRIP_STATUSES, TrackingPhase, splitPath, trackFleet } from '../../../core/domain/fleet-tracking';
 import { DEFAULT_MAP_BOUNDS } from '../../../core/domain/places';
 import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
+import { FormatService } from '../../../core/formatting/format.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../core/i18n/translation.service';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
+import { loadLeaflet, streetTiles } from '../../../shared/maps/leaflet';
 import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
 import { Icon } from '../../../shared/ui/icon/icon';
 import { TooltipDirective } from '../../../shared/ui/tooltip/tooltip.directive';
@@ -20,6 +23,8 @@ import { ErrorLogService } from '../../../core/services/error-log.service';
 /** Clock milliseconds per real millisecond. */
 const SPEEDS = [1, 60, 600, 3600] as const;
 const TICK_MS = 200;
+/** Drivers share a position every 5 minutes. */
+const REFRESH_MS = 60_000;
 
 const PHASE_ORDER: readonly TrackingPhase[] = ['moving', 'stopped', 'loading', 'arrived', 'idle'];
 const PHASE_BADGE: Record<TrackingPhase, string> = {
@@ -29,10 +34,6 @@ const PHASE_BADGE: Record<TrackingPhase, string> = {
   arrived: 'badge--success',
   idle: '',
 };
-
-// Standard OpenStreetMap tiles; the dark theme darkens them with a CSS filter (see fleet-map.scss).
-const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
@@ -46,9 +47,10 @@ interface UnitLayers {
 }
 
 /**
- * Map of where every on-duty driver is. There is no GPS: positions are estimated from the active
- * trips, their schedule and the waypoints of their route (see core/domain/fleet-tracking.ts), on
- * a clock that can be paused and accelerated to look ahead.
+ * Map of where every on-duty driver is: the position they shared from the Driver app while it is
+ * recent, marked as GPS, and otherwise an estimate from the trip, its schedule and the waypoints
+ * of its route (see core/domain/fleet-tracking.ts), on a clock that can be paused and accelerated
+ * to look ahead.
  */
 @Component({
   selector: 'app-fleet-map',
@@ -61,6 +63,8 @@ export class FleetMap {
   private readonly errors = inject(ErrorLogService);
   private readonly directory = inject(EntityDirectory);
   private readonly tripRepo = inject(TripRepository);
+  private readonly positionRepo = inject(TripPositionRepository);
+  private readonly format = inject(FormatService);
   private readonly clock = inject(ClockService);
   private readonly i18n = inject(TranslationService);
   private readonly canvas = viewChild.required<ElementRef<HTMLElement>>('canvas');
@@ -73,11 +77,19 @@ export class FleetMap {
     () => this.tripRepo.list({ statuses: [...TRACKED_TRIP_STATUSES], withTimeline: false }),
   );
   private readonly trips = computed(() => this.tripsQuery.value()?.items ?? []);
+  private readonly refresh = refreshEvery(REFRESH_MS);
+  private readonly positionsQuery = createQuery(
+    () => ({ tripIds: this.trips().map((trip) => trip.id), refresh: this.refresh() }),
+    ({ tripIds }) => this.positionRepo.latest(tripIds),
+  );
+  private readonly lastPositions = computed(() => new Map((this.positionsQuery.value() ?? []).map((position) => [position.tripId, position])));
   protected readonly loading = computed(() => this.directory.loading() || this.tripsQuery.initialLoading());
 
   private readonly startMs = Date.parse(this.clock.now());
   protected readonly simMs = signal(this.startMs);
-  protected readonly speed = signal<number>(600);
+  private readonly chosenSpeed = signal<number | null>(null);
+  /** Where drivers really are is worth seeing as it is; a schedule only says something looking ahead. */
+  protected readonly speed = computed(() => this.chosenSpeed() ?? (this.lastPositions().size ? 1 : 600));
   protected readonly playing = signal(!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   protected readonly selectedId = signal<string | null>(null);
   /** Driver whose popup is open. */
@@ -90,7 +102,14 @@ export class FleetMap {
 
   private readonly positions = computed(() => {
     const routes = this.directory.routeById();
-    return trackFleet(this.trips(), this.directory.drivers(), this.simMs(), (routeId) => (routeId ? routes.get(routeId)?.waypoints : undefined));
+    const last = this.lastPositions();
+    return trackFleet(
+      this.trips(),
+      this.directory.drivers(),
+      this.simMs(),
+      (routeId) => (routeId ? routes.get(routeId)?.waypoints : undefined),
+      (tripId) => last.get(tripId),
+    );
   });
 
   protected readonly units = computed<UnitView[]>(() =>
@@ -105,6 +124,7 @@ export class FleetMap {
           plate: this.directory.plate(unit.vehicleId),
           place: unit.trip ? this.directory.routeLabel(unit.trip) : (driver?.city ?? '—'),
           badge: PHASE_BADGE[unit.phase],
+          gpsTime: unit.live && unit.lastPosition ? this.format.date(unit.lastPosition.recordedAt, 'time') : null,
         };
       }),
   );
@@ -139,15 +159,12 @@ export class FleetMap {
 
     afterNextRender(() => {
       let resize: ResizeObserver | null = null;
-      import('leaflet')
-        // Leaflet is CommonJS/UMD: the production bundle exposes it only as the default export,
-        // while the dev server also adds named exports. Use whichever exists.
-        .then((module) => ((module as unknown as { default?: typeof Leaflet }).default ?? module) as typeof Leaflet)
+      loadLeaflet()
         .then((L) => {
           if (this.map || !this.canvas()) return;
           this.leaflet = L;
           this.map = L.map(this.canvas().nativeElement, { zoomControl: true, attributionControl: true, minZoom: 4, maxZoom: 13 });
-          L.tileLayer(TILES, { attribution: ATTRIBUTION, maxZoom: 19 }).addTo(this.map);
+          streetTiles(L).addTo(this.map);
           this.map.fitBounds(L.latLngBounds(DEFAULT_MAP_BOUNDS.southWest, DEFAULT_MAP_BOUNDS.northEast));
           resize = new ResizeObserver(() => this.map?.invalidateSize());
           resize.observe(this.canvas().nativeElement);
@@ -185,7 +202,7 @@ export class FleetMap {
   }
 
   protected reset(): void {
-    this.simMs.set(this.startMs);
+    this.simMs.set(Date.parse(this.clock.now()));
   }
 
   /** Highlights the driver, centres the map on them and opens their popup. */
@@ -221,6 +238,10 @@ export class FleetMap {
     this.fitFleet();
   }
 
+  protected chooseSpeed(speed: number): void {
+    this.chosenSpeed.set(speed);
+  }
+
   protected speedLabel(speed: number): string {
     return `${speed}×`;
   }
@@ -241,7 +262,7 @@ export class FleetMap {
         // A placeholder divIcon avoids Leaflet's default image icon; the real one is set below.
         const icon = L.divIcon({ className: 'fleet-pin-host', iconSize: [28, 28] });
         const marker = L.marker(unit.position, { icon, title: `${view.name} · ${view.plate}`, riseOnHover: true })
-          .bindTooltip(`<strong>${escapeHtml(view.name)}</strong><br>${escapeHtml(`${view.plate} · ${view.place}`)}`, { direction: 'top', offset: [0, -14] })
+          .bindTooltip('', { direction: 'top', offset: [0, -14] })
           .on('click', () => this.open(unit.driverId))
           .addTo(map);
         layers = { marker, iconKey: '', done: null, ahead: null };
@@ -253,13 +274,15 @@ export class FleetMap {
       }
 
       layers.marker.setLatLng(unit.position);
-      const iconKey = `${unit.phase}|${isSelected}|${dimmed}`;
+      const iconKey = `${unit.phase}|${isSelected}|${dimmed}|${view.gpsTime}`;
       if (iconKey !== layers.iconKey) {
         layers.iconKey = iconKey;
+        const source = view.gpsTime ? this.i18n.t('dashboard.map.gpsAt', { time: view.gpsTime }) : this.i18n.t('dashboard.map.simulated');
+        layers.marker.setTooltipContent(`<strong>${escapeHtml(view.name)}</strong><br>${escapeHtml(`${view.plate} · ${view.place}`)}<br>${escapeHtml(source)}`);
         layers.marker.setIcon(
           L.divIcon({
             className: 'fleet-pin-host',
-            html: `<span class="fleet-pin fleet-pin--${unit.phase}${isSelected ? ' is-selected' : ''}${dimmed ? ' is-dimmed' : ''}">${escapeHtml(view.initials)}</span>`,
+            html: `<span class="fleet-pin fleet-pin--${unit.phase}${view.gpsTime ? ' is-live' : ''}${isSelected ? ' is-selected' : ''}${dimmed ? ' is-dimmed' : ''}">${escapeHtml(view.initials)}</span>`,
             iconSize: [28, 28],
             iconAnchor: [14, 14],
           }),

@@ -58,6 +58,18 @@ export const trips: TranslationOf<typeof source> = {
     inspection: 'The vehicle failed the pre-trip inspection and cannot leave',
     incident: 'The driver reported an incident and has stopped',
   },
+  location: {
+    title: 'Shared location',
+    description: 'Shared by the driver on the road. Deleted after 90 days.',
+    last: 'Last position',
+    near: 'Nearest place',
+    nearPlace: '{distance} from {place}',
+    accuracy: 'Accuracy',
+    speed: 'Speed',
+    count: 'Positions received',
+    openMap: 'Open in Google Maps',
+    mapAria: 'Map with the positions shared during the trip',
+  },
   inspection: {
     title: 'Pre-trip inspection',
     outcomes: {

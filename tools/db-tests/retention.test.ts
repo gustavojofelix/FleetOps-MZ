@@ -25,7 +25,7 @@ describe('retention', () => {
     );
 
     const [{ result }] = await db.admin<{ result: Record<string, number> }>(`select private.run_retention() as result`);
-    expect(result).toEqual({ client_errors: 1, notifications: 1, driver_notifications: 0, driver_devices: 0 });
+    expect(result).toEqual({ client_errors: 1, notifications: 1, driver_notifications: 0, driver_devices: 0, trip_positions: 0 });
     expect(await db.admin(`select message from public.client_errors`)).toEqual([{ message: 'recent' }]);
     expect(await db.admin(`select id from public.notifications where organization_id = $1`, [org])).toHaveLength(1);
   });

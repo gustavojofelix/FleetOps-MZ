@@ -2,7 +2,7 @@
 export const LEGAL_OPERATOR = 'Alvor Software';
 
 /** Day the legal texts (i18n namespace `legal`) were last changed. */
-export const LEGAL_UPDATED_ON = '2026-12-05';
+export const LEGAL_UPDATED_ON = '2026-12-17';
 
 export type LegalDocument = 'terms' | 'privacy';
 

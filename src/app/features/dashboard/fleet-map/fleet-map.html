@@ -28,7 +28,7 @@
       </button>
       <div class="segmented" role="group" [attr.aria-label]="'dashboard.map.speed' | t">
         @for (option of speeds; track option) {
-          <button type="button" [attr.aria-pressed]="speed() === option" (click)="speed.set(option)">{{ speedLabel(option) }}</button>
+          <button type="button" [attr.aria-pressed]="speed() === option" (click)="chooseSpeed(option)">{{ speedLabel(option) }}</button>
         }
       </div>
       <button
@@ -119,6 +119,9 @@
                   }
                 </span>
                 <span class="fleet-map__meta">{{ view.plate }} · {{ view.place }}</span>
+                @if (view.gpsTime) {
+                  <span class="fleet-map__gps"><app-icon name="locate-fixed" [size]="12" />{{ 'dashboard.map.gpsAt' | t: { time: view.gpsTime } }}</span>
+                }
               </span>
               <span class="badge {{ view.badge }}"><span class="badge__dot"></span>{{ phaseLabel(unit.phase) }}</span>
             </button>
