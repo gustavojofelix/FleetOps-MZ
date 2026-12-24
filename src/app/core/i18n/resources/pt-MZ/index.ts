@@ -9,6 +9,7 @@ import { drivers } from './drivers';
 import { expenses } from './expenses';
 import { fuel } from './fuel';
 import { incidents } from './incidents';
+import { landing } from './landing';
 import { legal } from './legal';
 import { maintenance } from './maintenance';
 import { navigation } from './navigation';
@@ -57,6 +58,7 @@ export const translations = {
   platform,
   settings,
   subscription,
+  landing,
   legal,
 };
 

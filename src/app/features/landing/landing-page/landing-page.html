@@ -1,0 +1,714 @@
+<div class="lp">
+  <!-- Sticky Header -->
+  <header class="lp-nav">
+    <div class="lp-container lp-nav__inner">
+      <a class="lp-brand" href="#top" (click)="closeMobileMenu()">
+        <span class="lp-brand__mark" aria-hidden="true"><app-icon name="truck" [size]="20" /></span>
+        <span class="lp-brand__name">{{ config.brandName }}</span>
+      </a>
+
+      <nav class="lp-nav__links" aria-label="Principal">
+        <a href="#features">{{ 'landing.nav.features' | t }}</a>
+        <a href="#driver-app">{{ 'landing.nav.driverApp' | t }}</a>
+        <a href="#calculator">{{ 'landing.nav.calculator' | t }}</a>
+        <a href="#pricing">{{ 'landing.nav.program' | t }}</a>
+        <a href="#faq">{{ 'landing.nav.faq' | t }}</a>
+      </nav>
+
+      <div class="lp-nav__actions">
+        <div class="segmented lp-nav__lang" role="group" [attr.aria-label]="'shell.language.label' | t">
+          @for (language of i18n.languages; track language.code) {
+            <button type="button" [attr.aria-pressed]="i18n.language() === language.code" (click)="setLanguage(language.code)">
+              {{ language.code === 'pt-MZ' ? 'PT' : 'EN' }}
+            </button>
+          }
+        </div>
+        <button
+          type="button"
+          class="btn btn--ghost btn--icon lp-nav__theme"
+          [attr.aria-label]="'landing.nav.toggleTheme' | t"
+          (click)="toggleTheme()"
+        >
+          <app-icon [name]="theme.resolved() === 'dark' ? 'sun' : 'moon'" [size]="18" />
+        </button>
+        @if (isSignedIn()) {
+          <a routerLink="/dashboard" class="btn btn--secondary btn--sm lp-nav__auth">{{ 'landing.nav.openApp' | t }}</a>
+        } @else {
+          <a routerLink="/login" class="btn btn--ghost btn--sm lp-nav__auth">{{ 'landing.nav.signIn' | t }}</a>
+        }
+        <a [href]="heroWhatsappUrl()" target="_blank" rel="noopener" class="btn btn--primary btn--sm lp-nav__cta">
+          <app-icon name="message-circle" [size]="15" />
+          <span>{{ 'landing.nav.whatsappCta' | t }}</span>
+        </a>
+        <button
+          type="button"
+          class="btn btn--ghost btn--icon lp-nav__menu-btn"
+          [attr.aria-label]="(mobileMenuOpen() ? 'landing.nav.closeMenu' : 'landing.nav.openMenu') | t"
+          [attr.aria-expanded]="mobileMenuOpen()"
+          (click)="toggleMobileMenu()"
+        >
+          <app-icon [name]="mobileMenuOpen() ? 'x' : 'menu'" [size]="20" />
+        </button>
+      </div>
+    </div>
+
+    @if (mobileMenuOpen()) {
+      <div class="lp-mobile-menu">
+        <a href="#features" (click)="closeMobileMenu()">{{ 'landing.nav.features' | t }}</a>
+        <a href="#driver-app" (click)="closeMobileMenu()">{{ 'landing.nav.driverApp' | t }}</a>
+        <a href="#calculator" (click)="closeMobileMenu()">{{ 'landing.nav.calculator' | t }}</a>
+        <a href="#pricing" (click)="closeMobileMenu()">{{ 'landing.nav.program' | t }}</a>
+        <a href="#faq" (click)="closeMobileMenu()">{{ 'landing.nav.faq' | t }}</a>
+        <div class="lp-mobile-menu__divider"></div>
+        <div class="lp-mobile-menu__controls">
+          <div class="segmented" role="group" [attr.aria-label]="'shell.language.label' | t">
+            @for (language of i18n.languages; track language.code) {
+              <button type="button" [attr.aria-pressed]="i18n.language() === language.code" (click)="setLanguage(language.code)">
+                {{ language.nativeName }}
+              </button>
+            }
+          </div>
+          <button type="button" class="btn btn--ghost btn--icon" [attr.aria-label]="'landing.nav.toggleTheme' | t" (click)="toggleTheme()">
+            <app-icon [name]="theme.resolved() === 'dark' ? 'sun' : 'moon'" [size]="18" />
+          </button>
+        </div>
+        <a [routerLink]="isSignedIn() ? '/dashboard' : '/login'" class="btn btn--secondary btn--block" (click)="closeMobileMenu()">
+          {{ (isSignedIn() ? 'landing.nav.openApp' : 'landing.nav.signIn') | t }}
+        </a>
+        <a [href]="heroWhatsappUrl()" target="_blank" rel="noopener" class="btn btn--primary btn--block" (click)="closeMobileMenu()">
+          <app-icon name="message-circle" [size]="16" />
+          <span>{{ 'landing.nav.whatsappCta' | t }}</span>
+        </a>
+      </div>
+    }
+  </header>
+
+  <main id="top">
+    <!-- Full-Bleed Photographic Hero -->
+    <section class="lp-hero">
+      <div class="lp-hero__photo" aria-hidden="true"></div>
+      <div class="lp-hero__scrim" aria-hidden="true"></div>
+
+      <div class="lp-container lp-hero__grid">
+        <div class="lp-hero__copy lp-anim-in">
+          <span class="lp-hero-pill">
+            <app-icon name="map-pin" [size]="14" />
+            <span>{{ 'landing.hero.badge' | t }}</span>
+          </span>
+
+          <h1 class="lp-hero__title">{{ 'landing.hero.title' | t }}</h1>
+          <p class="lp-hero__subtitle">{{ 'landing.hero.subtitle' | t }}</p>
+
+          <div class="lp-hero__ctas">
+            <a [href]="heroWhatsappUrl()" target="_blank" rel="noopener" class="btn btn--lg lp-btn-light">
+              <app-icon name="message-circle" [size]="18" />
+              <span>{{ 'landing.hero.primaryCta' | t }}</span>
+            </a>
+            <a href="#calculator" class="btn btn--lg lp-btn-glass">
+              <span>{{ 'landing.hero.secondaryCta' | t }}</span>
+              <app-icon name="arrow-right" [size]="16" />
+            </a>
+          </div>
+
+          <ul class="lp-chips">
+            <li><app-icon name="check" [size]="13" /><span>{{ 'landing.hero.trust.noHardware' | t }}</span></li>
+            <li><app-icon name="check" [size]="13" /><span>{{ 'landing.hero.trust.setup7Days' | t }}</span></li>
+            <li><app-icon name="check" [size]="13" /><span>{{ 'landing.hero.trust.guarantee' | t }}</span></li>
+            <li><app-icon name="check" [size]="13" /><span>{{ 'landing.hero.trust.invoice' | t }}</span></li>
+          </ul>
+        </div>
+
+        <!-- Floating Glass Preview Card -->
+        <div class="lp-hero__visual lp-anim-in lp-anim-in--delay">
+          <div class="lp-float-pill lp-float-pill--top">
+            <app-icon name="trending-up" [size]="14" />
+            <span>{{ 'landing.hero.floatingStat1Label' | t }}</span>
+            <strong>{{ 'landing.hero.floatingStat1Value' | t }}</strong>
+          </div>
+
+          <div class="lp-preview">
+            <div class="lp-preview__bar">
+              <div class="lp-preview__dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span class="lp-preview__eyebrow">{{ 'landing.preview.eyebrow' | t }}</span>
+            </div>
+
+            <div class="lp-preview__tabs" role="tablist">
+              <button type="button" role="tab" [attr.aria-selected]="activePreviewTab() === 'margin'" [class.is-active]="activePreviewTab() === 'margin'" (click)="setPreviewTab('margin')">
+                <app-icon name="trending-up" [size]="14" />
+                <span>{{ 'landing.preview.tabs.margin' | t }}</span>
+              </button>
+              <button type="button" role="tab" [attr.aria-selected]="activePreviewTab() === 'fuel'" [class.is-active]="activePreviewTab() === 'fuel'" (click)="setPreviewTab('fuel')">
+                <app-icon name="fuel" [size]="14" />
+                <span>{{ 'landing.preview.tabs.fuel' | t }}</span>
+              </button>
+              <button type="button" role="tab" [attr.aria-selected]="activePreviewTab() === 'docs'" [class.is-active]="activePreviewTab() === 'docs'" (click)="setPreviewTab('docs')">
+                <app-icon name="file-check" [size]="14" />
+                <span>{{ 'landing.preview.tabs.docs' | t }}</span>
+              </button>
+            </div>
+
+            <div class="lp-preview__body">
+              @switch (activePreviewTab()) {
+                @case ('margin') {
+                  <div class="lp-preview__summary">
+                    <div>
+                      <div class="lp-preview__label">{{ 'landing.preview.margin.headline' | t }}</div>
+                      <div class="lp-preview__big">{{ formatDecimal(previewTotals().marginPct, 1) }}%</div>
+                      <div class="lp-preview__meta">{{ 'landing.preview.margin.period' | t }}</div>
+                    </div>
+                    <div class="lp-preview__totals">
+                      <div><span>{{ 'landing.preview.margin.totalRevenue' | t }}</span><strong class="num">{{ formatMzn(previewTotals().revenue) }}</strong></div>
+                      <div><span>{{ 'landing.preview.margin.totalCosts' | t }}</span><strong class="num">{{ formatMzn(previewTotals().costs) }}</strong></div>
+                    </div>
+                  </div>
+                  <div class="lp-preview__list">
+                    @for (trip of previewTrips; track trip.code) {
+                      <div class="lp-trip-row">
+                        <div class="lp-trip-row__top">
+                          <div class="lp-trip-row__route">
+                            <span class="mono lp-trip-row__code">{{ trip.code }}</span>
+                            <strong>{{ trip.route }}</strong>
+                          </div>
+                          <span class="badge" [class.badge--success]="trip.statusKey === 'delivered'" [class.badge--info]="trip.statusKey === 'inTransit'" [class.badge--warning]="trip.statusKey === 'review'">
+                            {{ 'landing.preview.margin.statuses.' + trip.statusKey | t }}
+                          </span>
+                        </div>
+                        <div class="lp-trip-row__sub">
+                          <span>{{ trip.cargo }} · {{ formatNumber(trip.distanceKm) }} km</span>
+                          <span class="num strong" [class.text-success]="trip.marginPct >= 30" [class.text-warning]="trip.marginPct < 30">{{ formatDecimal(trip.marginPct, 1) }}%</span>
+                        </div>
+                        <div class="lp-meter">
+                          <span class="lp-meter__fill" [class.lp-meter__fill--warn]="trip.marginPct < 30" [style.width.%]="trip.marginPct"></span>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                  <p class="lp-preview__disclaimer">{{ 'landing.preview.margin.disclaimer' | t }}</p>
+                }
+                @case ('fuel') {
+                  <div class="lp-preview__head-row">
+                    <div>
+                      <div class="lp-preview__label strong">{{ 'landing.preview.fuel.headline' | t }}</div>
+                      <div class="lp-preview__meta">{{ 'landing.preview.fuel.subtitle' | t }}</div>
+                    </div>
+                    <span class="badge badge--warning">{{ 'landing.preview.fuel.flaggedCount' | t }}</span>
+                  </div>
+                  <div class="lp-preview__list">
+                    @for (entry of previewFuelChecks; track entry.truck) {
+                      <div class="lp-fuel-row">
+                        <div>
+                          <div class="mono strong text-sm">{{ entry.truck }}</div>
+                          <div class="lp-preview__meta">{{ entry.litres }} L · {{ entry.expectedRange }}</div>
+                        </div>
+                        <span class="badge" [class.badge--success]="entry.ok" [class.badge--warning]="!entry.ok">
+                          <app-icon [name]="entry.ok ? 'circle-check' : 'triangle-alert'" [size]="12" />
+                          <span>{{ 'landing.preview.fuel.flags.' + entry.flagKey | t }}</span>
+                        </span>
+                      </div>
+                    }
+                  </div>
+                }
+                @case ('docs') {
+                  <div class="lp-preview__head-row">
+                    <div>
+                      <div class="lp-preview__label strong">{{ 'landing.preview.docs.headline' | t }}</div>
+                      <div class="lp-preview__meta">{{ 'landing.preview.docs.subtitle' | t }}</div>
+                    </div>
+                  </div>
+                  <div class="lp-preview__list">
+                    @for (item of previewDocs; track item.key) {
+                      <div class="lp-fuel-row">
+                        <div class="lp-doc-item">
+                          <app-icon [name]="item.urgent ? 'triangle-alert' : 'file-check'" [size]="15" />
+                          <span>{{ 'landing.preview.docs.' + item.key + '.doc' | t }}</span>
+                        </div>
+                        <span class="badge" [class.badge--danger]="item.urgent" [class.badge--success]="!item.urgent">
+                          {{ 'landing.preview.docs.' + item.key + '.status' | t }}
+                        </span>
+                      </div>
+                    }
+                  </div>
+                }
+              }
+            </div>
+          </div>
+
+          <div class="lp-float-pill lp-float-pill--bottom">
+            <app-icon name="fuel" [size]="14" />
+            <span>{{ 'landing.hero.floatingStat2Label' | t }}</span>
+            <strong>{{ 'landing.hero.floatingStat2Value' | t }}</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Strip -->
+    <section class="lp-context">
+      <div class="lp-container lp-context__grid" data-reveal>
+        @for (key of contextKeys; track key) {
+          <div class="lp-stat-card">
+            <div class="lp-stat-card__value">
+              <span class="num">{{ 'landing.context.' + key + '.value' | t }}</span>
+              <span class="lp-stat-card__unit">{{ 'landing.context.' + key + '.unit' | t }}</span>
+            </div>
+            <p class="lp-stat-card__label">{{ 'landing.context.' + key + '.label' | t }}</p>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Interactive Dashboard Showcase -->
+    <section class="lp-section">
+      <div class="lp-container">
+        <div class="lp-section-head" data-reveal>
+          <span class="lp-kicker">{{ 'landing.showcase.eyebrow' | t }}</span>
+          <h2 class="lp-h2">{{ 'landing.showcase.title' | t }}</h2>
+          <div class="lp-showcase-tabs" role="tablist">
+            <button type="button" role="tab" [attr.aria-selected]="activeShowcaseTab() === 'exec'" [class.is-active]="activeShowcaseTab() === 'exec'" (click)="setShowcaseTab('exec')">
+              <app-icon name="chart-column" [size]="15" />
+              <span>{{ 'landing.showcase.tab1' | t }}</span>
+            </button>
+            <button type="button" role="tab" [attr.aria-selected]="activeShowcaseTab() === 'map'" [class.is-active]="activeShowcaseTab() === 'map'" (click)="setShowcaseTab('map')">
+              <app-icon name="map-pinned" [size]="15" />
+              <span>{{ 'landing.showcase.tab2' | t }}</span>
+            </button>
+            <button type="button" role="tab" [attr.aria-selected]="activeShowcaseTab() === 'costs'" [class.is-active]="activeShowcaseTab() === 'costs'" (click)="setShowcaseTab('costs')">
+              <app-icon name="wallet" [size]="15" />
+              <span>{{ 'landing.showcase.tab3' | t }}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lp-app-frame" data-reveal>
+          <aside class="lp-app-frame__side" aria-hidden="true">
+            <div class="lp-app-frame__logo"><app-icon name="truck" [size]="16" /><span>FleetOps</span></div>
+            <div class="lp-side-item" [class.is-active]="activeShowcaseTab() === 'exec'"><app-icon name="dashboard" [size]="14" /><span>Painel</span></div>
+            <div class="lp-side-item" [class.is-active]="activeShowcaseTab() === 'map'"><app-icon name="map-pinned" [size]="14" /><span>Mapa</span></div>
+            <div class="lp-side-item"><app-icon name="route" [size]="14" /><span>Viagens</span></div>
+            <div class="lp-side-item" [class.is-active]="activeShowcaseTab() === 'costs'"><app-icon name="fuel" [size]="14" /><span>Gasóleo</span></div>
+            <div class="lp-side-item"><app-icon name="receipt" [size]="14" /><span>Despesas</span></div>
+            <div class="lp-side-item"><app-icon name="file-text" [size]="14" /><span>Docs</span></div>
+          </aside>
+
+          <div class="lp-app-frame__main">
+            @switch (activeShowcaseTab()) {
+              @case ('exec') {
+                <div class="lp-mini-kpis">
+                  <div><span>{{ 'landing.showcase.statRev' | t }}</span><strong class="num">2,4M MZN</strong></div>
+                  <div><span>{{ 'landing.showcase.statCost' | t }}</span><strong class="num">1,5M MZN</strong></div>
+                  <div><span>{{ 'landing.showcase.statMargin' | t }}</span><strong class="num text-success">37,4%</strong></div>
+                  <div><span>{{ 'landing.showcase.statAlerts' | t }}</span><strong class="num text-warning">4</strong></div>
+                </div>
+                <div class="lp-chart-box">
+                  <div class="lp-chart-box__head">
+                    <strong>{{ 'landing.showcase.chartTitle' | t }}</strong>
+                    <span class="badge badge--neutral">{{ 'landing.showcase.chartBadge' | t }}</span>
+                  </div>
+                  <div class="lp-bars">
+                    @for (bar of showcaseBars; track bar.label) {
+                      <div class="lp-bar-group">
+                        <div class="lp-bar-pair">
+                          <span class="lp-bar lp-bar--rev" [style.height.%]="bar.revPct"></span>
+                          <span class="lp-bar lp-bar--cost" [style.height.%]="bar.costPct"></span>
+                        </div>
+                        <span class="lp-bar-label">{{ bar.label }}</span>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+              @case ('map') {
+                <div class="lp-map-box">
+                  <svg viewBox="0 0 600 260" class="lp-map-svg" aria-label="Beira Corridor map">
+                    <path class="lp-map-grid" d="M0 65h600M0 130h600M0 195h600M150 0v260M300 0v260M450 0v260" />
+                    <path class="lp-route-line" d="M90 190 Q210 155 310 130 T495 80" />
+                    <path class="lp-route-line lp-route-line--alt" d="M310 130 Q370 185 505 205" />
+                    <circle class="lp-pin lp-pin--hub" cx="90" cy="190" r="9" />
+                    <circle class="lp-pin" cx="310" cy="130" r="6" />
+                    <circle class="lp-pin" cx="495" cy="80" r="6" />
+                    <circle class="lp-pin" cx="505" cy="205" r="6" />
+                    <circle class="lp-pulse" cx="218" cy="154" r="10" />
+                    <circle class="lp-truck-dot" cx="218" cy="154" r="5" />
+                    <circle class="lp-pulse lp-pulse--2" cx="410" cy="108" r="10" />
+                    <circle class="lp-truck-dot" cx="410" cy="108" r="5" />
+                    <text x="64" y="218" class="lp-map-label">Beira</text>
+                    <text x="282" y="114" class="lp-map-label">Chimoio</text>
+                    <text x="468" y="64" class="lp-map-label">Mutare</text>
+                    <text x="486" y="232" class="lp-map-label">Tete</text>
+                  </svg>
+                  <p class="lp-map-note"><app-icon name="info" [size]="14" /><span>{{ 'landing.showcase.mapNote' | t }}</span></p>
+                </div>
+              }
+              @case ('costs') {
+                <div class="lp-routes-list">
+                  @for (row of showcaseRoutes; track row.name) {
+                    <div class="lp-route-bar-card">
+                      <div class="lp-route-bar-card__top">
+                        <strong>{{ row.name }}</strong>
+                        <span class="num strong" [class.text-success]="!row.warn" [class.text-warning]="row.warn">{{ formatDecimal(row.pct, 1) }}% · {{ row.val }}</span>
+                      </div>
+                      <div class="lp-meter">
+                        <span class="lp-meter__fill" [class.lp-meter__fill--warn]="row.warn" [style.width.%]="row.pct"></span>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Three Pillars -->
+    <section id="features" class="lp-section lp-section--alt">
+      <div class="lp-container">
+        <div class="lp-section-head" data-reveal>
+          <span class="lp-kicker">{{ 'landing.pillars.eyebrow' | t }}</span>
+          <h2 class="lp-h2">{{ 'landing.pillars.title' | t }}</h2>
+          <p class="lp-lead">{{ 'landing.pillars.subtitle' | t }}</p>
+        </div>
+
+        <div class="lp-pillars" data-reveal>
+          @for (pillar of pillars; track pillar.key) {
+            <article class="lp-pillar-card">
+              <div class="lp-pillar-card__top">
+                <span class="lp-icon-box" aria-hidden="true"><app-icon [name]="pillar.icon" [size]="22" /></span>
+                <span class="lp-pillar-card__tag mono">{{ 'landing.pillars.' + pillar.key + '.tag' | t }}</span>
+              </div>
+              <h3>{{ 'landing.pillars.' + pillar.key + '.title' | t }}</h3>
+              <p>{{ 'landing.pillars.' + pillar.key + '.body' | t }}</p>
+              <ul class="lp-check-list">
+                <li><app-icon name="circle-check" [size]="14" /><span>{{ 'landing.pillars.' + pillar.key + '.b1' | t }}</span></li>
+                <li><app-icon name="circle-check" [size]="14" /><span>{{ 'landing.pillars.' + pillar.key + '.b2' | t }}</span></li>
+                <li><app-icon name="circle-check" [size]="14" /><span>{{ 'landing.pillars.' + pillar.key + '.b3' | t }}</span></li>
+              </ul>
+            </article>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Driver App Spotlight with Real Photo + Phone Frame -->
+    <section id="driver-app" class="lp-section">
+      <div class="lp-container lp-driver-grid">
+        <div class="lp-driver-copy" data-reveal>
+          <span class="lp-kicker">{{ 'landing.driverApp.eyebrow' | t }}</span>
+          <h2 class="lp-h2">{{ 'landing.driverApp.title' | t }}</h2>
+          <p class="lp-lead">{{ 'landing.driverApp.subtitle' | t }}</p>
+          <div class="lp-driver-points">
+            @for (key of driverPointKeys; track key) {
+              <div class="lp-driver-point">
+                <span class="lp-driver-point__dot" aria-hidden="true"></span>
+                <div>
+                  <strong>{{ 'landing.driverApp.' + key + '.title' | t }}</strong>
+                  <p>{{ 'landing.driverApp.' + key + '.body' | t }}</p>
+                </div>
+              </div>
+            }
+          </div>
+          <div class="lp-driver-note">
+            <app-icon name="info" [size]="15" />
+            <span>{{ 'landing.driverApp.note' | t }}</span>
+          </div>
+        </div>
+
+        <div class="lp-driver-stage" data-reveal>
+          <img src="landing/driver-spot.jpg" alt="Driver checking FleetOps app beside truck" class="lp-driver-photo" loading="lazy" />
+          <div class="lp-phone" aria-hidden="true">
+            <div class="lp-phone__screen">
+              <div class="lp-phone__offline"><app-icon name="clock" [size]="12" /><span>{{ 'landing.driverApp.phone.offlineBadge' | t }}</span></div>
+              <div class="lp-phone__card">
+                <span class="mono text-xs muted">{{ 'landing.driverApp.phone.greeting' | t }}</span>
+                <strong class="lp-phone__route">{{ 'landing.driverApp.phone.route' | t }}</strong>
+                <span class="text-xs muted">{{ 'landing.driverApp.phone.plate' | t }}</span>
+              </div>
+              <div class="lp-phone__steps">
+                <div class="lp-phone__step is-done"><app-icon name="circle-check" [size]="14" /><span>{{ 'landing.driverApp.phone.step1' | t }} · {{ 'landing.driverApp.phone.step1Status' | t }}</span></div>
+                <div class="lp-phone__step is-done"><app-icon name="camera" [size]="14" /><span>{{ 'landing.driverApp.phone.step2' | t }}</span></div>
+                <div class="lp-phone__step"><app-icon name="clipboard-check" [size]="14" /><span>{{ 'landing.driverApp.phone.step3' | t }}</span></div>
+              </div>
+              <div class="lp-phone__cta"><span>{{ 'landing.driverApp.phone.btnLabel' | t }}</span><app-icon name="arrow-right" [size]="13" /></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive ROI Calculator -->
+    <section id="calculator" class="lp-section lp-section--alt">
+      <div class="lp-container">
+        <div class="lp-section-head" data-reveal>
+          <span class="lp-kicker">{{ 'landing.calculator.eyebrow' | t }}</span>
+          <h2 class="lp-h2">{{ 'landing.calculator.title' | t }}</h2>
+          <p class="lp-lead">{{ 'landing.calculator.subtitle' | t }}</p>
+        </div>
+
+        <div class="lp-calc" data-reveal>
+          <div class="lp-calc__inputs">
+            <div class="lp-slider">
+              <div class="lp-slider__head"><label for="calc-trucks">{{ 'landing.calculator.inputs.trucks' | t }}</label><strong class="num">{{ calcTrucks() }}</strong></div>
+              <input id="calc-trucks" type="range" min="5" max="50" step="1" [value]="calcTrucks()" (input)="onTrucksChange($any($event.target).value)" />
+            </div>
+            <div class="lp-slider">
+              <div class="lp-slider__head"><label for="calc-km">{{ 'landing.calculator.inputs.km' | t }}</label><strong class="num">{{ formatNumber(calcMonthlyKm()) }} km</strong></div>
+              <input id="calc-km" type="range" min="2000" max="15000" step="500" [value]="calcMonthlyKm()" (input)="onKmChange($any($event.target).value)" />
+            </div>
+            <div class="lp-slider">
+              <div class="lp-slider__head"><label for="calc-consumption">{{ 'landing.calculator.inputs.consumption' | t }}</label><strong class="num">{{ formatDecimal(calcConsumption(), 0) }} L/100 km</strong></div>
+              <input id="calc-consumption" type="range" min="24" max="60" step="1" [value]="calcConsumption()" (input)="onConsumptionChange($any($event.target).value)" />
+            </div>
+            <div class="lp-slider">
+              <div class="lp-slider__head"><label for="calc-price">{{ 'landing.calculator.inputs.dieselPrice' | t }}</label><strong class="num">{{ formatDecimal(calcDieselPrice(), 2) }} MZN/L</strong></div>
+              <input id="calc-price" type="range" min="75" max="160" step="0.25" [value]="calcDieselPrice()" (input)="onDieselPriceChange($any($event.target).value)" />
+            </div>
+            <div class="lp-slider">
+              <div class="lp-slider__head"><span>{{ 'landing.calculator.inputs.unaccounted' | t }}</span><strong class="num">{{ calcVariancePct() }}%</strong></div>
+              <div class="segmented" role="group">
+                @for (pct of varianceOptions; track pct) {
+                  <button type="button" [attr.aria-pressed]="calcVariancePct() === pct" (click)="calcVariancePct.set(pct)">{{ pct }}%</button>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="lp-calc__results">
+            <div class="lp-result-pair">
+              <div><span>{{ 'landing.calculator.outputs.monthlyLitres' | t }}</span><strong class="num">{{ formatNumber(roi().monthlyLitres) }} L</strong></div>
+              <div><span>{{ 'landing.calculator.outputs.monthlySpend' | t }}</span><strong class="num">{{ formatMzn(roi().monthlySpend) }}</strong></div>
+            </div>
+            <div class="lp-result-row">
+              <span>{{ 'landing.calculator.outputs.extraSinceApril' | t }}</span>
+              <strong class="num lp-warn-gold">+{{ formatMzn(roi().extraSinceApril) }}</strong>
+            </div>
+            <div class="lp-result-highlight">
+              <div class="lp-result-highlight__top">
+                <span>{{ 'landing.calculator.outputs.pilotFee' | t }}</span>
+                <strong class="num">{{ formatMzn(roi().pilotFee) }}</strong>
+              </div>
+              <div class="lp-result-highlight__sub">
+                <span>{{ formatDecimal(roi().pilotSharePct, 2) }}% {{ 'landing.calculator.outputs.pilotShareOfDiesel' | t }}</span>
+                <span>· {{ formatDecimal(roi().litresPerTruck, 1) }} {{ 'landing.calculator.outputs.equivalentLitres' | t }}</span>
+              </div>
+            </div>
+            <div class="lp-result-recovery">
+              <div>
+                <span>{{ 'landing.calculator.outputs.recoveryLabel' | t: { pct: calcVariancePct() } }}</span>
+                <strong class="num">{{ formatMzn(roi().recoveredValue) }}</strong>
+              </div>
+              <span class="lp-multiple-pill">{{ 'landing.calculator.outputs.recoveryMultiple' | t: { multiple: formatNumber(roi().multiple, 0) } }}</span>
+            </div>
+            <a [href]="calculatorWhatsappUrl()" target="_blank" rel="noopener" class="btn btn--lg lp-btn-light lp-w-full">
+              <app-icon name="message-circle" [size]="18" />
+              <span>{{ 'landing.calculator.outputs.cta' | t }}</span>
+            </a>
+            <p class="lp-calc__disclaimer">{{ 'landing.calculator.outputs.disclaimer' | t }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Founding Fleets Pricing -->
+    <section id="pricing" class="lp-section">
+      <div class="lp-container">
+        <div class="lp-section-head" data-reveal>
+          <span class="lp-kicker">{{ 'landing.pricing.eyebrow' | t }}</span>
+          <h2 class="lp-h2">{{ 'landing.pricing.title' | t }}</h2>
+          <p class="lp-lead">{{ 'landing.pricing.subtitle' | t }}</p>
+          <span class="lp-slot-badge">
+            <span class="lp-slot-badge__dot" aria-hidden="true"></span>
+            <span>{{ 'landing.pricing.slotsBadge' | t: { remaining: config.pricing.founderRemainingSlots, total: config.pricing.founderTotalSlots } }}</span>
+          </span>
+        </div>
+
+        <div class="lp-pricing-card" data-reveal>
+          <div class="lp-pricing-card__top">
+            <div>
+              <p class="strong text-sm">{{ 'landing.pricing.perTruck' | t }}</p>
+              <p class="text-xs muted">{{ 'landing.pricing.trailersNote' | t }}</p>
+            </div>
+            <div class="lp-tier-pills" role="group">
+              @for (tier of config.pricing.tiers; track tier) {
+                <button type="button" class="lp-tier-pill" [class.is-selected]="selectedTierTrucks() === tier" (click)="selectTier(tier)">{{ tier }}</button>
+              }
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table lp-pricing-table">
+              <thead>
+                <tr>
+                  <th>{{ 'landing.pricing.columns.trucks' | t }}</th>
+                  <th class="num">{{ 'landing.pricing.columns.pilot' | t }}</th>
+                  <th class="num lp-col-accent">{{ 'landing.pricing.columns.founder' | t }}</th>
+                  <th class="num">{{ 'landing.pricing.columns.list' | t }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (tier of config.pricing.tiers; track tier) {
+                  <tr [class.is-selected]="selectedTierTrucks() === tier" (click)="selectTier(tier)">
+                    <td [attr.data-label]="'landing.pricing.columns.trucks' | t" class="strong num">{{ tier }}</td>
+                    <td [attr.data-label]="'landing.pricing.columns.pilot' | t" class="num strong">{{ formatMzn(tier * config.pricing.pilotPerTruckMzn) }}</td>
+                    <td [attr.data-label]="'landing.pricing.columns.founder' | t" class="num strong lp-col-accent">{{ formatMzn(tier * config.pricing.founderPerTruckMzn) }}</td>
+                    <td [attr.data-label]="'landing.pricing.columns.list' | t" class="num muted">{{ formatMzn(tier * config.pricing.listPerTruckMzn) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="lp-pricing-details">
+            <div>
+              <h3 class="lp-subhead">{{ 'landing.pricing.includedTitle' | t }}</h3>
+              <ul class="lp-check-list">
+                @for (key of includedKeys; track key) {
+                  <li><app-icon name="circle-check" [size]="14" /><span>{{ 'landing.pricing.' + key | t }}</span></li>
+                }
+              </ul>
+            </div>
+            <div>
+              <h3 class="lp-subhead">{{ 'landing.pricing.timelineTitle' | t }}</h3>
+              <ol class="lp-timeline">
+                @for (key of timelineKeys; track key) {
+                  <li>
+                    <span class="lp-timeline__day">{{ 'landing.pricing.' + key + '.day' | t }}</span>
+                    <div><strong>{{ 'landing.pricing.' + key + '.title' | t }}</strong><p>{{ 'landing.pricing.' + key + '.desc' | t }}</p></div>
+                  </li>
+                }
+              </ol>
+            </div>
+          </div>
+
+          <div class="lp-pricing-card__footer">
+            <a [href]="pricingWhatsappUrl()" target="_blank" rel="noopener" class="btn btn--primary btn--lg">
+              <app-icon name="message-circle" [size]="18" />
+              <span>{{ 'landing.pricing.cta' | t }}</span>
+            </a>
+            <p class="lp-guarantee"><app-icon name="lock" [size]="14" /><span>{{ 'landing.pricing.guaranteeNote' | t }}</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Honesty + FAQ -->
+    <section class="lp-section lp-section--alt">
+      <div class="lp-container">
+        <div class="lp-section-head" data-reveal>
+          <span class="lp-kicker">{{ 'landing.honesty.eyebrow' | t }}</span>
+          <h2 class="lp-h2">{{ 'landing.honesty.title' | t }}</h2>
+        </div>
+
+        <div class="lp-honesty-grid" data-reveal>
+          <div class="lp-honesty-card lp-honesty-card--yes">
+            <h3><app-icon name="badge-check" [size]="18" /><span>{{ 'landing.honesty.yesTitle' | t }}</span></h3>
+            <ul>
+              @for (key of yesKeys; track key) {
+                <li><app-icon name="check" [size]="14" /><span>{{ 'landing.honesty.' + key | t }}</span></li>
+              }
+            </ul>
+          </div>
+          <div class="lp-honesty-card">
+            <h3><app-icon name="info" [size]="18" /><span>{{ 'landing.honesty.noTitle' | t }}</span></h3>
+            <ul>
+              @for (key of noKeys; track key) {
+                <li><app-icon name="arrow-right" [size]="14" /><span>{{ 'landing.honesty.' + key | t }}</span></li>
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="lp-section">
+      <div class="lp-container lp-container--narrow">
+        <div class="lp-section-head" data-reveal>
+          <span class="lp-kicker">{{ 'landing.faq.eyebrow' | t }}</span>
+          <h2 class="lp-h2">{{ 'landing.faq.title' | t }}</h2>
+        </div>
+
+        <div class="lp-faq" data-reveal>
+          @for (key of faqKeys; track key) {
+            <div class="lp-faq__item" [class.is-open]="openFaqKey() === key">
+              <button type="button" class="lp-faq__trigger" [attr.aria-expanded]="openFaqKey() === key" (click)="toggleFaq(key)">
+                <span>{{ 'landing.faq.' + key + '.q' | t }}</span>
+                <app-icon name="chevron-down" [size]="18" />
+              </button>
+              @if (openFaqKey() === key) {
+                <div class="lp-faq__answer"><p>{{ 'landing.faq.' + key + '.a' | t }}</p></div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Dusk Corridor Final CTA -->
+    <section class="lp-section lp-section--cta">
+      <div class="lp-container">
+        <div class="lp-final-cta" data-reveal>
+          <div class="lp-final-cta__bg" aria-hidden="true"></div>
+          <div class="lp-final-cta__content">
+            <h2>{{ 'landing.finalCta.title' | t }}</h2>
+            <p>{{ 'landing.finalCta.subtitle' | t }}</p>
+            <div class="lp-final-cta__actions">
+              <a [href]="finalWhatsappUrl()" target="_blank" rel="noopener" class="btn btn--lg lp-btn-light">
+                <app-icon name="message-circle" [size]="18" />
+                <span>{{ 'landing.finalCta.primaryCta' | t }}</span>
+              </a>
+              <a [routerLink]="isSignedIn() ? '/dashboard' : '/login'" class="btn btn--lg lp-btn-glass">
+                <span>{{ 'landing.finalCta.secondaryCta' | t }}</span>
+                <app-icon name="arrow-right" [size]="16" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="lp-footer">
+    <div class="lp-container lp-footer__grid">
+      <div>
+        <div class="lp-brand">
+          <span class="lp-brand__mark" aria-hidden="true"><app-icon name="truck" [size]="18" /></span>
+          <span class="lp-brand__name">{{ config.brandName }}</span>
+        </div>
+        <p class="lp-footer__tagline">{{ 'landing.footer.tagline' | t }}</p>
+        <p class="lp-footer__meta">{{ config.operatorName }} · {{ 'landing.footer.nuitLabel' | t }} {{ config.nuit }} · {{ config.location }}</p>
+      </div>
+      <div>
+        <h4>{{ 'landing.footer.contactTitle' | t }}</h4>
+        <ul class="lp-footer__links">
+          <li><a [href]="heroWhatsappUrl()" target="_blank" rel="noopener"><app-icon name="message-circle" [size]="14" /><span>{{ config.whatsappDisplay }}</span></a></li>
+          <li><a [href]="'mailto:' + config.contactEmail"><app-icon name="mail" [size]="14" /><span>{{ config.contactEmail }}</span></a></li>
+        </ul>
+        <p class="lp-footer__placeholder">{{ 'landing.footer.placeholderNote' | t }}</p>
+      </div>
+      <div>
+        <h4>{{ 'landing.footer.legalTitle' | t }}</h4>
+        <ul class="lp-footer__links">
+          <li><a routerLink="/terms">{{ 'landing.footer.terms' | t }}</a></li>
+          <li><a routerLink="/privacy">{{ 'landing.footer.privacy' | t }}</a></li>
+          <li><a [routerLink]="isSignedIn() ? '/dashboard' : '/login'">{{ (isSignedIn() ? 'landing.nav.openApp' : 'landing.nav.signIn') | t }}</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="lp-container lp-footer__bottom">
+      <span>{{ 'landing.footer.rights' | t: { year: currentYear, operator: config.operatorName } }}</span>
+      <div class="segmented" role="group" [attr.aria-label]="'shell.language.label' | t">
+        @for (language of i18n.languages; track language.code) {
+          <button type="button" [attr.aria-pressed]="i18n.language() === language.code" (click)="setLanguage(language.code)">
+            {{ language.nativeName }}
+          </button>
+        }
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Floating WhatsApp Button -->
+  <a [href]="heroWhatsappUrl()" target="_blank" rel="noopener" class="lp-fab" [attr.aria-label]="'landing.nav.whatsappCta' | t">
+    <app-icon name="message-circle" [size]="22" />
+    <span>WhatsApp</span>
+  </a>
+</div>

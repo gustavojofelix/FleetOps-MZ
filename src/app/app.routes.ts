@@ -6,6 +6,13 @@ import { Shell } from './layout/shell/shell';
 
 /** Every feature is lazy-loaded; `data.titleKey` drives the top bar and the document title. */
 export const routes: Routes = [
+  // Public landing page.
+  {
+    path: '',
+    pathMatch: 'full',
+    data: { titleKey: 'landing.meta.title' },
+    loadComponent: () => import('./features/landing/landing-page/landing-page').then((m) => m.LandingPage),
+  },
   // Sign-in / onboarding (Supabase build only; empty in the demo).
   ...authRoutes,
   // Terms of use and privacy policy: public.
@@ -22,7 +29,6 @@ export const routes: Routes = [
     component: Shell,
     canActivate: shellGuards,
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       { path: 'dashboard', data: { titleKey: 'navigation.dashboard' }, loadChildren: () => import('./features/dashboard/dashboard.routes') },
       { path: 'vehicles', data: { titleKey: 'navigation.vehicles' }, loadChildren: () => import('./features/vehicles/vehicles.routes') },
       { path: 'drivers', data: { titleKey: 'navigation.drivers' }, loadChildren: () => import('./features/drivers/drivers.routes') },

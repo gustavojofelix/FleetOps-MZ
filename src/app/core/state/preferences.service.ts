@@ -18,7 +18,7 @@ export interface UserPreferences {
 export const PREFERENCES_STORAGE_KEY = 'fleetops.preferences.v1';
 
 const DEFAULT_PREFERENCES: UserPreferences = {
-  theme: 'system',
+  theme: 'dark',
   language: null,
   displayCurrency: null,
   sidebarCollapsed: false,

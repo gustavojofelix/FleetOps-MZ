@@ -19,13 +19,14 @@
       (function () {
         try {
           var raw = localStorage.getItem('fleetops.preferences.v1');
-          var pref = raw ? JSON.parse(raw).theme : 'system';
-          var dark = pref === 'dark' || (pref !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var parsed = raw ? JSON.parse(raw) : null;
+          var pref = parsed && parsed.theme ? parsed.theme : 'dark';
+          var dark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-          var lang = raw ? JSON.parse(raw).language : null;
+          var lang = parsed ? parsed.language : null;
           if (lang) document.documentElement.setAttribute('lang', lang);
         } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'light');
+          document.documentElement.setAttribute('data-theme', 'dark');
         }
       })();
     </script>
