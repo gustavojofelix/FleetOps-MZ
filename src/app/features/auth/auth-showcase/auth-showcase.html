@@ -1,0 +1,56 @@
+<section class="showcase" role="region" aria-roledescription="carousel" [attr.aria-label]="'auth.showcase.label' | t">
+  <div class="showcase__stage" [attr.aria-live]="rotating() ? 'off' : 'polite'">
+    @for (slide of slides; track slide.key; let i = $index) {
+      <figure
+        class="slide"
+        role="group"
+        aria-roledescription="slide"
+        [class.is-active]="i === index()"
+        [attr.aria-hidden]="i === index() ? null : 'true'"
+        [attr.aria-label]="'auth.showcase.' + slide.key + '.title' | t"
+      >
+        <div class="slide__visual">
+          @if (slide.frame === 'browser') {
+            <div class="browser">
+              <div class="browser__bar" aria-hidden="true"><span></span><span></span><span></span></div>
+              <img loading="lazy" [src]="slide.images[0]" [alt]="'auth.showcase.' + slide.key + '.alt' | t" width="1280" height="800" />
+            </div>
+          } @else {
+            <div class="phones">
+              @for (image of slide.images; track image; let first = $first) {
+                <div class="phone">
+                  <img loading="lazy" [src]="image" [alt]="first ? ('auth.showcase.' + slide.key + '.alt' | t) : ''" width="390" height="800" />
+                </div>
+              }
+            </div>
+          }
+        </div>
+        <figcaption class="slide__text">
+          <h2>{{ 'auth.showcase.' + slide.key + '.title' | t }}</h2>
+          <p>{{ 'auth.showcase.' + slide.key + '.body' | t }}</p>
+        </figcaption>
+      </figure>
+    }
+  </div>
+
+  <div class="controls">
+    <div class="controls__dots">
+      @for (slide of slides; track slide.key; let i = $index) {
+        <button
+          type="button"
+          class="dot"
+          [class.is-active]="i === index()"
+          [attr.aria-current]="i === index() ? 'true' : null"
+          [attr.aria-label]="'auth.showcase.goTo' | t: { number: i + 1, total: slides.length, title: ('auth.showcase.' + slide.key + '.title' | t) }"
+          (click)="index.set(i)"
+        ></button>
+      }
+    </div>
+    <p class="controls__note">{{ 'auth.showcase.sample' | t }}</p>
+    <button type="button" class="control" [attr.aria-label]="(playing() ? 'auth.showcase.pause' : 'auth.showcase.play') | t" (click)="playing.set(!playing())">
+      <app-icon [name]="playing() ? 'pause' : 'play'" [size]="16" />
+    </button>
+    <button type="button" class="control" [attr.aria-label]="'auth.showcase.previous' | t" (click)="move(-1)"><app-icon name="chevron-left" [size]="18" /></button>
+    <button type="button" class="control" [attr.aria-label]="'auth.showcase.next' | t" (click)="move(1)"><app-icon name="chevron-right" [size]="18" /></button>
+  </div>
+</section>

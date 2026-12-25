@@ -31,6 +31,7 @@ the contracts in `src/app/core/data-access/repositories.ts`; `provideBackend()`
 | `20261217230000_driver_inspections_incidents` | `inspections` (read-only for members), `incidents` (members answer with `status` and `response`), `driver_submit_inspection()`, `driver_submit_incident()`, `driver_confirm_report_files()`, `driver_inspections()`, `driver_incidents()`; `trips.driver_block`, `organizations.require_pre_trip_inspection`; storage policies for their photos; steps `inspection_failed` and `incident` |
 | `20261218090000_driver_documents_notifications` | `driver_documents()`, `driver_inbox()`, `driver_mark_notifications_read()`, `driver_register_device()`, `driver_unregister_device()`; `private.driver_notifications`, `private.driver_devices`; triggers on trips, expenses, incidents and documents that notify the driver; the push queue (`claim_driver_pushes()`, `settle_driver_pushes()`, service role only); storage policy for the documents; pg_cron jobs |
 | `20261219090000_driver_positions` | `trip_positions` (read-only for members, kept 90 days), view `trip_last_positions`, `driver_submit_position()` |
+| `20261225090000_demo_and_registration` | `start_demo()`, `switch_demo_role()`, `private.demo_sandboxes`, `private.purge_demos()` and its pg_cron job; `company_registrations`, `register_company()`, `platform_set_application()`; an anonymous user can only belong to a demonstration |
 
 Rules for new migrations:
 
@@ -169,8 +170,8 @@ never write, the files of the documents that concern them. No member can write u
 
 ## Demo data
 
-`seed_demo_data()` (owner / admin, only for an organization without data — offered by the onboarding
-checkbox) copies the Beira Corridor scenario from `tools/demo-data` into the organization: fresh ids,
+`seed_demo_data()` (owner / admin, only for an organization without data — offered in the company
+settings, and used by `start_demo()` for each visitor of `/demo`) copies the Beira Corridor scenario from `tools/demo-data` into the organization: fresh ids,
 dates shifted so the scenario's reference day (24 Oct 2026) becomes today, the scenario's owner replaced
 by the caller and the other users added as members without login. To change the scenario: edit
 `tools/generate-mock-data.mjs`, run `npm run demo-data`, then generate a **new** migration with

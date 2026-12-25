@@ -75,7 +75,7 @@ export const legal: TranslationOf<typeof source> = {
       },
       collected: {
         title: '2. Data we process',
-        body: 'Account data: name, e-mail and password (stored encrypted, never in readable text). Company data: identification and contacts of the company and of its users. Operational data recorded by the company: drivers (name, contacts, driving licence and its validity), vehicles, customers, trips, costs and uploaded documents. Data recorded by drivers in the Driver app: trip steps, expenses and receipts, inspections, incidents, photos, and the name and signature of whoever receives a delivery. Location: the position of the phone when the driver records a step and allows it and, only if the driver turns on sharing for a trip, one position about every 5 minutes with the app open, between departure and arrival. If the driver accepts notifications, an identifier of the phone to deliver them. Technical records: who changed each record and when (audit) and the failures that occurred in the application (error message, screen where it happened, type of browser and user), used to fix problems.',
+        body: 'Account data: name, e-mail and password (stored encrypted, never in readable text). Company data: identification and contacts of the company and of its users and, at registration, the size of the fleet, the tools it uses, its reasons for changing and its plan and payment preferences. Operational data recorded by the company: drivers (name, contacts, driving licence and its validity), vehicles, customers, trips, costs and uploaded documents. Data recorded by drivers in the Driver app: trip steps, expenses and receipts, inspections, incidents, photos, and the name and signature of whoever receives a delivery. Location: the position of the phone when the driver records a step and allows it and, only if the driver turns on sharing for a trip, one position about every 5 minutes with the app open, between departure and arrival. If the driver accepts notifications, an identifier of the phone to deliver them. Technical records: who changed each record and when (audit) and the failures that occurred in the application (error message, screen where it happened, type of browser and user), used to fix problems.',
       },
       purposes: {
         title: '3. What we use it for',
@@ -95,7 +95,7 @@ export const legal: TranslationOf<typeof source> = {
       },
       retention: {
         title: '7. For how long',
-        body: 'Data is kept while the company uses the service. When use ends, the company may ask for its data to be exported and deleted; backups are deleted in their normal rotation cycle. Shared positions are deleted after 90 days. Error records are deleted periodically.',
+        body: 'Data is kept while the company uses the service. When use ends, the company may ask for its data to be exported and deleted; backups are deleted in their normal rotation cycle. Shared positions are deleted after 90 days. Error records are deleted periodically. Demonstrations without registration, with everything entered in them, are deleted after 24 hours.',
       },
       rights: {
         title: '8. Rights of individuals',

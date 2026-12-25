@@ -2,7 +2,18 @@ import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../../environments/environment';
 import { PagedResult } from '../../data-access/query.model';
 import { PlatformRepository } from '../../data-access/repositories';
-import { ClientError, ClientErrorReport, PaymentInput, Plan, PlatformOrganization, SubscriptionInput, SubscriptionPayment, SubscriptionStatus } from '../../models';
+import {
+  ApplicationStatus,
+  ClientError,
+  ClientErrorReport,
+  CompanyApplication,
+  PaymentInput,
+  Plan,
+  PlatformOrganization,
+  SubscriptionInput,
+  SubscriptionPayment,
+  SubscriptionStatus,
+} from '../../models';
 import { CurrentOrganization } from '../current-organization.service';
 import { SupabaseAuthService } from '../supabase-auth.service';
 import { SUPABASE, toError } from '../supabase-client';
@@ -27,6 +38,23 @@ function errorFromRow(row: Row): ClientError {
   };
 }
 
+function applicationFromRow(row: Row | null | undefined): CompanyApplication | null {
+  if (!row) return null;
+  return {
+    phone: text(row['contact_phone']),
+    truckCount: Number(row['truck_count']),
+    officeUsers: row['office_users'] as CompanyApplication['officeUsers'],
+    currentTools: row['current_tools'] as CompanyApplication['currentTools'],
+    previousSystem: text(row['previous_system']),
+    switchReasons: row['switch_reasons'] as CompanyApplication['switchReasons'],
+    notes: text(row['notes']),
+    offer: row['offer'] as CompanyApplication['offer'],
+    paymentMethod: (row['payment_method'] as CompanyApplication['paymentMethod']) ?? null,
+    status: row['application_status'] as ApplicationStatus,
+    createdAt: row['created_at'] as string,
+  };
+}
+
 function organizationFromRow(row: Row): PlatformOrganization {
   return {
     id: row['id'] as string,
@@ -45,6 +73,7 @@ function organizationFromRow(row: Row): PlatformOrganization {
     currentPeriodEnd: (row['current_period_end'] as string | null) ?? null,
     notes: text(row['notes']),
     lastPaymentOn: (row['last_payment_on'] as string | null) ?? null,
+    application: applicationFromRow(row['registration'] as Row | null),
   };
 }
 
@@ -103,6 +132,11 @@ export class SupabasePlatformRepository implements PlatformRepository {
       p_current_period_end: input.currentPeriodEnd,
       p_notes: input.notes,
     });
+    if (error) throw toError(error);
+  }
+
+  async setApplication(organizationId: string, status: ApplicationStatus): Promise<void> {
+    const { error } = await this.client.rpc('platform_set_application', { p_org: organizationId, p_status: status });
     if (error) throw toError(error);
   }
 

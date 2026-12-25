@@ -25,7 +25,7 @@ import {
   VehicleRepository,
 } from '../data-access/repositories';
 import { SupabaseAuthService } from '../supabase/supabase-auth.service';
-import { authGuard, noOrganizationGuard, organizationGuard } from '../supabase/supabase-guards';
+import { authGuard, leaveDemoGuard, noOrganizationGuard, organizationGuard, visitorGuard } from '../supabase/supabase-guards';
 import {
   SupabaseCustomerRepository,
   SupabaseDriverRepository,
@@ -86,14 +86,28 @@ export function provideBackend(): EnvironmentProviders {
 export const authRoutes: Routes = [
   {
     path: 'login',
+    canActivate: [leaveDemoGuard],
     data: { titleKey: 'auth.login.title' },
     loadComponent: () => import('../../features/auth/login-page/login-page').then((m) => m.LoginPage),
   },
   {
+    path: 'demo',
+    canActivate: [visitorGuard],
+    data: { titleKey: 'auth.demo.title' },
+    loadComponent: () => import('../../features/auth/demo-page/demo-page').then((m) => m.DemoPage),
+  },
+  {
+    path: 'register',
+    canActivate: [leaveDemoGuard, visitorGuard],
+    data: { titleKey: 'auth.register.title' },
+    loadComponent: () => import('../../features/auth/register-page/register-page').then((m) => m.RegisterPage),
+  },
+  // The same registration for somebody who has a login but no company yet.
+  {
     path: 'onboarding',
-    canActivate: [authGuard, noOrganizationGuard],
-    data: { titleKey: 'auth.onboarding.title' },
-    loadComponent: () => import('../../features/auth/onboarding-page/onboarding-page').then((m) => m.OnboardingPage),
+    canActivate: [leaveDemoGuard, authGuard, noOrganizationGuard],
+    data: { titleKey: 'auth.register.title' },
+    loadComponent: () => import('../../features/auth/register-page/register-page').then((m) => m.RegisterPage),
   },
 ];
 

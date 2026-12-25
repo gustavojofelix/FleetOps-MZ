@@ -72,7 +72,7 @@ export const legal = {
       },
       collected: {
         title: '2. Dados que tratamos',
-        body: 'Dados da conta: nome, e-mail e palavra-passe (guardada de forma cifrada, nunca em texto legível). Dados da empresa: identificação e contactos da empresa e dos seus utilizadores. Dados operacionais registados pela empresa: motoristas (nome, contactos, carta de condução e respectivas validades), viaturas, clientes, viagens, custos e documentos carregados. Dados registados pelos motoristas na aplicação do motorista: etapas da viagem, despesas e recibos, inspecções, incidentes, fotografias, e o nome e a assinatura de quem recebe uma entrega. Localização: a posição do telemóvel quando o motorista regista uma etapa e o permite e, apenas se o motorista activar a partilha numa viagem, uma posição cerca de cada 5 minutos com a aplicação aberta, entre a partida e a chegada. Se o motorista aceitar notificações, um identificador do telemóvel para as entregar. Registos técnicos: quem alterou cada registo e quando (auditoria) e as falhas ocorridas na aplicação (mensagem do erro, ecrã onde ocorreu, tipo de navegador e utilizador), usadas para corrigir problemas.',
+        body: 'Dados da conta: nome, e-mail e palavra-passe (guardada de forma cifrada, nunca em texto legível). Dados da empresa: identificação e contactos da empresa e dos seus utilizadores e, no registo, a dimensão da frota, as ferramentas que usa, os motivos da mudança e as preferências de plano e de pagamento. Dados operacionais registados pela empresa: motoristas (nome, contactos, carta de condução e respectivas validades), viaturas, clientes, viagens, custos e documentos carregados. Dados registados pelos motoristas na aplicação do motorista: etapas da viagem, despesas e recibos, inspecções, incidentes, fotografias, e o nome e a assinatura de quem recebe uma entrega. Localização: a posição do telemóvel quando o motorista regista uma etapa e o permite e, apenas se o motorista activar a partilha numa viagem, uma posição cerca de cada 5 minutos com a aplicação aberta, entre a partida e a chegada. Se o motorista aceitar notificações, um identificador do telemóvel para as entregar. Registos técnicos: quem alterou cada registo e quando (auditoria) e as falhas ocorridas na aplicação (mensagem do erro, ecrã onde ocorreu, tipo de navegador e utilizador), usadas para corrigir problemas.',
       },
       purposes: {
         title: '3. Para que os usamos',
@@ -92,7 +92,7 @@ export const legal = {
       },
       retention: {
         title: '7. Durante quanto tempo',
-        body: 'Os dados são conservados enquanto a empresa utilizar o serviço. Terminada a utilização, a empresa pode pedir a exportação e a eliminação dos seus dados; cópias de segurança são eliminadas no ciclo normal de rotação. As posições partilhadas são apagadas ao fim de 90 dias. Os registos de erros são eliminados periodicamente.',
+        body: 'Os dados são conservados enquanto a empresa utilizar o serviço. Terminada a utilização, a empresa pode pedir a exportação e a eliminação dos seus dados; cópias de segurança são eliminadas no ciclo normal de rotação. As posições partilhadas são apagadas ao fim de 90 dias. Os registos de erros são eliminados periodicamente. As demonstrações sem registo, com tudo o que nelas for introduzido, são apagadas ao fim de 24 horas.',
       },
       rights: {
         title: '8. Direitos das pessoas',

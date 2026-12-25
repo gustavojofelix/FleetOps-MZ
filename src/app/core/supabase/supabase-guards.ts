@@ -16,6 +16,26 @@ export const authGuard: CanActivateFn = async (_route, state) => {
   return auth.session() ? true : router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 };
 
+/**
+ * Sign-in and registration are for somebody who is leaving the demonstration: its session is
+ * closed first, with a reload, so nothing of the demo company stays in memory.
+ */
+export const leaveDemoGuard: CanActivateFn = async (_route, state) => {
+  const auth = inject(SupabaseAuthService);
+  await auth.ready;
+  if (!auth.isAnonymous()) return true;
+  await auth.signOut(state.url);
+  return false;
+};
+
+/** The demonstration is for visitors: somebody with an account goes to their company. */
+export const visitorGuard: CanActivateFn = async () => {
+  const auth = inject(SupabaseAuthService);
+  const router = inject(Router);
+  await auth.ready;
+  return auth.session() && !auth.isAnonymous() ? router.createUrlTree(['/dashboard']) : true;
+};
+
 /** Requires an organization membership; users without one go through onboarding. */
 export const organizationGuard: CanActivateFn = async () => {
   const organization = inject(CurrentOrganization);
@@ -25,12 +45,21 @@ export const organizationGuard: CanActivateFn = async () => {
   const errors = inject(ErrorLogService);
   const subscription = inject(SubscriptionService);
   const router = inject(Router);
+  const auth = inject(SupabaseAuthService);
   try {
     const membership = await organization.load();
+    // The demonstration of this visitor was deleted after its 24 hours.
+    if (!membership && auth.isAnonymous()) {
+      await auth.signOut('/demo?expired=1');
+      return false;
+    }
     if (!membership) return router.createUrlTree(['/onboarding']);
     // Company settings (currency, units, default language) for this organization.
-    if (settings.organization()?.id !== membership.organizationId) {
-      const [company] = await Promise.all([settings.load(), rates.load(), subscription.load()]);
+    // After a page reload the app initializer already has the settings, but not the rates and the subscription.
+    const loaded = settings.organization();
+    const current = loaded?.id === membership.organizationId ? loaded : null;
+    if (!current || !subscription.overview()) {
+      const [company] = await Promise.all([current ?? settings.load(), rates.load(), subscription.load()]);
       await i18n.applyCompanyDefault(company.defaultLanguage);
     }
     return true;

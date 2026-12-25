@@ -1,100 +1,74 @@
-@let signUp = mode() === 'signUp';
-<main class="auth">
-  <div class="auth__brand">
-    <span class="auth__mark" aria-hidden="true"><app-icon name="truck" [size]="22" /></span>
-    <div>
-      <div class="auth__name">{{ 'common.appName' | t }}</div>
-      <p class="auth__tagline">{{ 'auth.tagline' | t }}</p>
-    </div>
-  </div>
+<app-auth-layout>
+  <h1 class="auth-heading">{{ 'auth.login.heading' | t }}</h1>
+  <p class="auth-subtitle">{{ 'auth.login.subtitle' | t }}</p>
 
-  <section class="auth__card" aria-labelledby="auth-heading">
-    <h1 class="auth__heading" id="auth-heading">{{ (signUp ? 'auth.signUp.heading' : 'auth.login.heading') | t }}</h1>
-    <p class="auth__subtitle">{{ (signUp ? 'auth.signUp.subtitle' : 'auth.login.subtitle') | t }}</p>
+  @if (visibleError(); as key) {
+    <div class="alert alert--danger" role="alert">{{ key | t }}</div>
+  }
 
-    @if (confirmationSentTo(); as email) {
-      <div class="alert alert--success" role="status">{{ 'auth.signUp.checkEmail' | t: { email } }}</div>
-    }
-    @if (visibleError(); as key) {
-      <div class="alert alert--danger" role="alert">{{ key | t }}</div>
-    }
-
-    <form class="stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <fieldset class="stack" [disabled]="busy()">
-        @if (signUp) {
-          <div class="field">
-            <label class="field__label" for="auth-name">{{ 'auth.fields.fullName' | t }}<span class="field__required" aria-hidden="true">*</span></label>
-            <input id="auth-name" class="input" formControlName="fullName" autocomplete="name" />
-            <app-field-error [control]="form.controls.fullName" />
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <fieldset class="stack" [disabled]="busy()">
+      <div class="field">
+        <label class="field__label" for="auth-email">{{ 'auth.fields.email' | t }}</label>
+        <input id="auth-email" class="input" type="email" formControlName="email" autocomplete="email" inputmode="email" />
+        <app-field-error [control]="form.controls.email" />
+      </div>
+      <div class="field">
+        <div class="label-row">
+          <label class="field__label" for="auth-password">{{ 'auth.fields.password' | t }}</label>
+          <button
+            type="button"
+            class="link-button"
+            aria-controls="auth-recovery"
+            [attr.aria-label]="'auth.login.forgotLabel' | t"
+            [attr.aria-expanded]="recovering()"
+            (click)="recovering.set(!recovering())"
+          >
+            {{ 'auth.login.forgot' | t }}
+          </button>
+        </div>
+        <div class="password">
+          <input id="auth-password" class="input" [type]="showPassword() ? 'text' : 'password'" formControlName="password" autocomplete="current-password" />
+          <button
+            type="button"
+            class="password__toggle"
+            [attr.aria-label]="(showPassword() ? 'auth.password.hide' : 'auth.password.show') | t"
+            (click)="showPassword.set(!showPassword())"
+          >
+            <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="18" />
+          </button>
+        </div>
+        <app-field-error [control]="form.controls.password" />
+      </div>
+      <div id="auth-recovery" role="status">
+        @if (recovering()) {
+          <div class="recovery">
+            <p class="strong">{{ 'auth.login.forgotTitle' | t }}</p>
+            <p>{{ 'auth.login.forgotBody' | t }}</p>
+            <a class="btn btn--secondary" [href]="recoveryUrl()" target="_blank" rel="noopener">
+              <app-icon name="message-circle" [size]="16" />
+              {{ 'auth.login.forgotAction' | t }}
+            </a>
           </div>
         }
-        <div class="field">
-          <label class="field__label" for="auth-email">{{ 'auth.fields.email' | t }}<span class="field__required" aria-hidden="true">*</span></label>
-          <input id="auth-email" class="input" type="email" formControlName="email" autocomplete="email" inputmode="email" />
-          <app-field-error [control]="form.controls.email" />
-        </div>
-        <div class="field">
-          <label class="field__label" for="auth-password">{{ 'auth.fields.password' | t }}<span class="field__required" aria-hidden="true">*</span></label>
-          <input
-            id="auth-password"
-            class="input"
-            type="password"
-            formControlName="password"
-            [attr.autocomplete]="signUp ? 'new-password' : 'current-password'"
-            aria-describedby="auth-password-hint"
-          />
-          @if (signUp) {
-            <p class="field__hint" id="auth-password-hint">{{ 'auth.hints.password' | t }}</p>
-          }
-          <app-field-error [control]="form.controls.password" />
-        </div>
-        @if (signUp) {
-          <div class="field">
-            <label class="checkbox auth__accept" for="auth-accept">
-              <input id="auth-accept" type="checkbox" formControlName="acceptTerms" [attr.aria-invalid]="acceptMissing() ? 'true' : null" />
-              <span>
-                {{ 'legal.accept.prefix' | t }}
-                <a routerLink="/terms" target="_blank" rel="noopener">{{ 'legal.links.terms' | t }}</a>
-                {{ 'legal.accept.and' | t }}
-                <a routerLink="/privacy" target="_blank" rel="noopener">{{ 'legal.links.privacy' | t }}</a
-                >.
-              </span>
-            </label>
-            @if (acceptMissing()) {
-              <p class="field__error" role="alert">{{ 'legal.accept.required' | t }}</p>
-            }
-          </div>
-        }
-        <button type="submit" class="btn btn--primary btn--block" [class.btn--loading]="busy()">
-          {{ (signUp ? 'auth.signUp.submit' : 'auth.login.submit') | t }}
-        </button>
-      </fieldset>
-    </form>
+      </div>
+      <button type="submit" class="btn btn--primary btn--lg btn--block" [class.btn--loading]="busy()">{{ 'auth.login.submit' | t }}</button>
+    </fieldset>
+  </form>
 
-    <p class="auth__switch">
-      @if (signUp) {
-        {{ 'auth.signUp.hasAccount' | t }}
-        <button type="button" class="link-button" (click)="switchMode('signIn')">{{ 'auth.signUp.switchToSignIn' | t }}</button>
-      } @else {
-        {{ 'auth.login.noAccount' | t }}
-        <button type="button" class="link-button" (click)="switchMode('signUp')">{{ 'auth.login.switchToSignUp' | t }}</button>
-      }
-    </p>
-  </section>
+  <p class="divider">{{ 'auth.login.or' | t }}</p>
 
-  <p class="auth__legal">
-    <a routerLink="/terms">{{ 'legal.links.terms' | t }}</a>
-    <span aria-hidden="true">·</span>
-    <a routerLink="/privacy">{{ 'legal.links.privacy' | t }}</a>
+  <a class="demo-link" routerLink="/demo">
+    <span class="demo-link__icon" aria-hidden="true"><app-icon name="play" [size]="18" /></span>
+    <span class="demo-link__text">
+      <strong>{{ 'auth.login.demoTitle' | t }}</strong>
+      <span>{{ 'auth.login.demoBody' | t }}</span>
+    </span>
+    <app-icon name="arrow-right" [size]="18" />
+  </a>
+
+  <p class="auth-switch">
+    {{ 'auth.login.noAccount' | t }}
+    <a routerLink="/register">{{ 'auth.login.switchToSignUp' | t }}</a>
   </p>
-
-  <div class="auth__languages">
-    <div class="segmented" role="group" [attr.aria-label]="'shell.language.label' | t">
-      @for (language of i18n.languages; track language.code) {
-        <button type="button" [attr.aria-pressed]="i18n.language() === language.code" (click)="setLanguage(language.code)">
-          {{ language.nativeName }}
-        </button>
-      }
-    </div>
-  </div>
-</main>
+</app-auth-layout>

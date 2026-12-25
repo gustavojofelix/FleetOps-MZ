@@ -34,7 +34,7 @@ npx supabase db push --remote      # CLI v3: without --remote it targets a local
 | Administration | Documents (expiry tracking, file storage), Notifications, Users & permissions (invitations, roles), Audit trail, Company settings (exchange rates, subscription) |
 | Platform (FleetOps team only) | Companies and their subscriptions, plans, application error log |
 
-Cross-cutting: sign-in and company onboarding (optionally with a complete demo scenario), role-based actions, global search (Ctrl/⌘ K),
+Cross-cutting: public demonstration without an account (`/demo`), company registration (`/register`), sign-in, role-based actions, global search (Ctrl/⌘ K),
 light/dark/system themes, Portuguese (Mozambique) and English, locale-aware formatting,
 multi-currency (MZN, USD, ZAR, historical ZWL) with indicative exchange rates, responsive layouts.
 
@@ -44,7 +44,7 @@ multi-currency (MZN, USD, ZAR, historical ZWL) with indicative exchange rates, r
 src/app/core       models · data-access contracts · Supabase repositories · domain rules · i18n · formatting · state
 src/app/shared     UI components (charts, modal/drawer, badges, *appCan…) and utilities
 src/app/layout     application shell, sidebar, top bar, global search
-src/app/features   one lazy-loaded folder per module (+ auth: sign-in and onboarding)
+src/app/features   one lazy-loaded folder per module (+ auth: sign-in, demonstration and registration)
 src/styles         design tokens (light/dark) and the global CSS vocabulary
 supabase/          CLI config and SQL migrations (schema, RLS, triggers, RPCs, storage policies)
 tools/             demo-data generator (tools/demo-data, used by tests and the demo seed), database tests (tools/db-tests), demo-video recorder
@@ -77,12 +77,13 @@ npm run test:e2e    # Playwright, against a local Supabase (see docs/DEPLOYMENT.
 
 - Invitation and digest e-mails are not sent: an invited person creates an account with the invited
   address and the invitation is accepted automatically on sign-in. Password recovery by e-mail is
-  not available for the same reason.
+  not available for the same reason: the sign-in screen sends the person to WhatsApp.
 - Exchange rates are entered by each company (no live market feed) and conversions are indicative.
 - Outstanding customer balances need an invoicing module.
 - Fleet-map positions are real only for drivers who share their location, while the Driver app is
   open on their phone; the others are estimated from the trips and the waypoints of their route.
-- Plans are activated by hand after a payment: there is no payment gateway.
+- Plans are activated by hand after a payment: there is no payment gateway. The registration only
+  stores how the company would like to pay (M-Pesa, e-Mola, card, transfer).
 - The terms of use and the privacy policy are a base text that must be reviewed by a lawyer.
 
 ## Contribution margin

@@ -8,6 +8,7 @@ import { FORMAT_PIPES } from '../../../core/formatting/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../core/i18n/translation.service';
 import {
+  ApplicationStatus,
   CurrencyCode,
   SUBSCRIPTION_PAYMENT_METHODS,
   SubscriptionPaymentMethod,
@@ -59,6 +60,7 @@ export class CompanySubscriptionDialog {
   protected readonly currencies = ACTIVE_CURRENCIES;
   protected readonly saving = signal(false);
   protected readonly recording = signal(false);
+  protected readonly answering = signal(false);
   private readonly paymentsVersion = signal(0);
 
   protected readonly title = computed(() => this.organization()?.displayName ?? '');
@@ -138,6 +140,23 @@ export class CompanySubscriptionDialog {
       this.toast.error(this.i18n.t('common.toasts.error'));
     } finally {
       this.saving.set(false);
+    }
+  }
+
+  /** Only records the answer: the plan is activated below, once it is agreed. */
+  protected async answer(status: ApplicationStatus): Promise<void> {
+    const organization = this.organization();
+    if (!organization) return;
+    this.answering.set(true);
+    try {
+      await this.repository.setApplication(organization.id, status);
+      this.toast.success(this.i18n.t('platform.companies.application.saved'));
+      this.changed.emit();
+    } catch (error) {
+      this.errors.report(error, 'platform.companies.application');
+      this.toast.error(this.i18n.t('common.toasts.error'));
+    } finally {
+      this.answering.set(false);
     }
   }
 

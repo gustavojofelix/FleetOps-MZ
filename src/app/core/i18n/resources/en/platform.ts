@@ -28,6 +28,21 @@ export const platform: TranslationOf<typeof source> = {
       validUntil: 'Valid until',
       lastPayment: 'Last payment',
     },
+    application: {
+      title: 'Company registration',
+      pending: 'Application: {offer}',
+      payment: 'Preferred payment',
+      hint: 'The answer is recorded but does not activate the plan: activate it below once it is agreed.',
+      accept: 'Accept application',
+      decline: 'Decline',
+      saved: 'Answer to the application recorded.',
+      status: {
+        none: 'no application',
+        pending: 'waiting for an answer',
+        accepted: 'accepted',
+        declined: 'declined',
+      },
+    },
     dialog: {
       description: 'Plan, status and payments of this company.',
       subscription: 'Subscription',

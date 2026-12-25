@@ -10,6 +10,7 @@ export const landing = {
     faq: 'FAQ',
     signIn: 'Entrar',
     openApp: 'Painel',
+    demo: 'Ver demonstração',
     whatsappCta: 'WhatsApp',
     toggleTheme: 'Mudar tema',
     openMenu: 'Abrir menu',
@@ -168,8 +169,7 @@ export const landing = {
       recoveryMultiple: '{multiple}× o piloto',
       disclaimer: 'Simulação ilustrativa. Margem de contribuição ≠ lucro líquido.',
       cta: 'Fazer Raio-X grátis',
-      whatsappMessage:
-        'Olá! Simulei {trucks} camiões (~{litres} L/mês) no FleetOps MZ. Gostava de marcar um diagnóstico rápido de 15 min.',
+      whatsappMessage: 'Olá! Simulei {trucks} camiões (~{litres} L/mês) no FleetOps MZ. Gostava de marcar um diagnóstico rápido de 15 min.',
     },
   },
   pricing: {
@@ -198,6 +198,7 @@ export const landing = {
     t2: { day: 'Dia 1–7', title: 'Configuração', desc: 'Carregamos tudo por si.' },
     t3: { day: 'Arranque', title: '1.ª viagem', desc: 'Só aqui sai a factura.' },
     t4: { day: 'Dia 30', title: 'Revisão', desc: 'Margens e consumo reais.' },
+    applyCta: 'Candidatar online',
     cta: 'Reservar vaga no WhatsApp',
     whatsappMessage: 'Olá! Quero saber se há vaga no Frotas Fundadoras para {trucks} camiões.',
     guaranteeNote: 'Sem fidelização. Dados sempre seus (CSV).',
@@ -250,7 +251,7 @@ export const landing = {
     title: 'Quanto sobrou do seu pior camião no mês passado?',
     subtitle: 'Diagnóstico gratuito de 15 min por videochamada no WhatsApp.',
     primaryCta: 'Falar agora no WhatsApp',
-    secondaryCta: 'Entrar',
+    secondaryCta: 'Explorar a demonstração',
     whatsappMessage: 'Olá! Gostava de marcar o diagnóstico gratuito de 15 min.',
   },
   footer: {

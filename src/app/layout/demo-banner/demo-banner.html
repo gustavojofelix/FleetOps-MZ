@@ -1,0 +1,17 @@
+@if (demo.active()) {
+  <div class="demo-banner">
+    <p class="demo-banner__text">{{ 'auth.demo.banner.text' | t }}</p>
+    <label class="demo-banner__role">
+      {{ 'auth.demo.banner.role' | t }}
+      <select #select class="select select--sm select--auto" [disabled]="busy()" (change)="switchRole(select)">
+        @for (option of roles; track option) {
+          <option [value]="option" [selected]="role() === option">{{ 'users.roles.' + option | t }}</option>
+        }
+      </select>
+    </label>
+    <button type="button" class="btn btn--primary btn--sm" (click)="register()">
+      {{ 'auth.demo.banner.register' | t }}
+      <app-icon name="arrow-right" [size]="16" />
+    </button>
+  </div>
+}

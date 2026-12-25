@@ -1,0 +1,148 @@
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+.auth {
+  display: grid;
+  min-height: 100dvh;
+  background: var(--color-surface);
+
+  @include up(lg) {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+
+  &--wide {
+    @include up(lg) {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
+  }
+}
+
+// The aside sits on a dark photograph in both themes, so its colours do not follow the theme.
+.auth__aside {
+  display: none;
+
+  @include up(lg) {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 34rem;
+    padding: var(--space-8) clamp(var(--space-8), 4vw, 4rem);
+    overflow: hidden;
+    isolation: isolate;
+    color: #ffffff;
+    background: #0b2527;
+  }
+}
+
+.auth__photo {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(8 30 32 / 84%) 0%, rgb(9 40 41 / 74%) 45%, rgb(7 24 26 / 95%) 100%),
+    url('/auth/corridor.webp') center / cover no-repeat;
+}
+
+.auth__aside-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+
+.auth__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  align-self: flex-start;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-text);
+
+  &:hover {
+    text-decoration: none;
+  }
+
+  &--light {
+    color: #ffffff;
+  }
+
+  &--compact {
+    align-self: center;
+
+    @include up(lg) {
+      display: none;
+    }
+  }
+}
+
+.auth__panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100dvh;
+  padding: var(--space-4) var(--space-4) var(--space-5);
+
+  @include up(md) {
+    padding: var(--space-6) var(--space-8);
+  }
+}
+
+.auth__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.auth__back {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+
+  @include up(lg) {
+    display: inline-flex;
+  }
+}
+
+.auth__prefs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.auth__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 25rem;
+  margin: 0 auto;
+  padding: var(--space-8) 0;
+}
+
+.auth--wide .auth__content {
+  max-width: 42rem;
+}
+
+.auth__legal {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-5);
+  font-size: var(--text-sm);
+
+  a {
+    color: var(--color-text-secondary);
+  }
+}

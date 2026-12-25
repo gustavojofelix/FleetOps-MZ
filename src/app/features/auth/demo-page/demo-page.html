@@ -1,0 +1,52 @@
+<app-auth-layout [wide]="true">
+  <h1 class="auth-heading">{{ 'auth.demo.heading' | t }}</h1>
+  <p class="auth-subtitle">{{ 'auth.demo.subtitle' | t }}</p>
+
+  @if (errorKey(); as key) {
+    <div class="alert alert--danger demo-error" role="alert">
+      <span>{{ key | t }}</span>
+      <a [href]="whatsappUrl()" target="_blank" rel="noopener">{{ 'auth.demo.whatsapp' | t }}</a>
+    </div>
+  } @else if (expired()) {
+    <div class="alert alert--info" role="status">{{ 'auth.demo.expired' | t }}</div>
+  }
+
+  <form (submit)="$event.preventDefault(); start()">
+    <fieldset [disabled]="busy()">
+      <legend class="visually-hidden">{{ 'auth.demo.heading' | t }}</legend>
+      <div class="roles">
+        @for (option of roles; track option) {
+          <label class="role" [class.is-selected]="role() === option">
+            <input class="visually-hidden" type="radio" name="role" [value]="option" [checked]="role() === option" (change)="role.set(option)" />
+            <span class="role__icon" aria-hidden="true"><app-icon [name]="icons[option]" [size]="20" /></span>
+            <span class="role__text">
+              <span class="role__name">
+                {{ 'users.roles.' + option | t }}
+                @if (option === 'owner') {
+                  <span class="badge badge--accent">{{ 'auth.demo.recommended' | t }}</span>
+                }
+              </span>
+              <span class="role__body">{{ 'auth.demo.roles.' + option | t }}</span>
+            </span>
+          </label>
+        }
+      </div>
+      <button type="submit" class="btn btn--primary btn--lg btn--block" [class.btn--loading]="busy()">
+        {{ 'auth.demo.start' | t }}
+        <app-icon name="arrow-right" [size]="18" />
+      </button>
+    </fieldset>
+  </form>
+
+  <p class="demo-note" role="status">
+    <app-icon [name]="busy() ? 'hourglass' : 'lock'" [size]="16" />
+    <span>{{ (busy() ? 'auth.demo.preparing' : 'auth.demo.privacy') | t }}</span>
+  </p>
+
+  <p class="auth-switch">
+    {{ 'auth.demo.ready' | t }} <a routerLink="/register">{{ 'auth.login.switchToSignUp' | t }}</a>
+    <span class="demo-signin"
+      >{{ 'auth.demo.haveAccount' | t }} <a routerLink="/login">{{ 'auth.login.submit' | t }}</a></span
+    >
+  </p>
+</app-auth-layout>

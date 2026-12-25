@@ -1,0 +1,389 @@
+<app-auth-layout [wide]="true">
+  <div authAside class="aside">
+    <h2 class="aside__heading">{{ 'auth.register.asideHeading' | t }}</h2>
+    <p class="aside__body">{{ 'auth.register.asideBody' | t }}</p>
+
+    <ol class="aside__steps">
+      @for (item of steps; track item; let i = $index) {
+        <li
+          [class.is-current]="!outcome() && i === stepIndex()"
+          [class.is-done]="!!outcome() || i < stepIndex()"
+          [attr.aria-current]="!outcome() && i === stepIndex() ? 'step' : null"
+        >
+          <span class="aside__marker" aria-hidden="true">
+            @if (outcome() || i < stepIndex()) {
+              <app-icon name="check" [size]="16" />
+            } @else {
+              {{ i + 1 }}
+            }
+          </span>
+          {{ 'auth.register.steps.' + item + '.name' | t }}
+        </li>
+      }
+    </ol>
+
+    <ul class="aside__points">
+      @for (point of points; track point.key) {
+        <li>
+          <app-icon [name]="point.icon" [size]="18" />
+          {{ 'auth.register.points.' + point.key | t }}
+        </li>
+      }
+    </ul>
+    @if (!hasAccount && !outcome()) {
+      <a class="aside__demo" routerLink="/demo">{{ 'auth.register.tryDemo' | t }} <app-icon name="arrow-right" [size]="16" /></a>
+    }
+  </div>
+
+  @switch (outcome()) {
+    @case ('confirmEmail') {
+      <section class="outcome" role="status">
+        <span class="outcome__icon" aria-hidden="true"><app-icon name="mail" [size]="28" /></span>
+        <h1 class="auth-heading">{{ 'auth.register.confirmEmail.heading' | t }}</h1>
+        <p class="auth-subtitle">{{ 'auth.register.confirmEmail.body' | t: { email: email() } }}</p>
+        <a class="btn btn--primary btn--lg" routerLink="/login">{{ 'auth.register.confirmEmail.action' | t }}</a>
+      </section>
+    }
+    @case ('applied') {
+      <section class="outcome" role="status">
+        <span class="outcome__icon" aria-hidden="true"><app-icon name="badge-check" [size]="28" /></span>
+        <h1 class="auth-heading">{{ 'auth.register.done.heading' | t }}</h1>
+        <p class="auth-subtitle">{{ 'auth.register.done.body' | t: { company: form.controls.company.controls.companyName.value } }}</p>
+        <div class="cluster">
+          <a class="btn btn--primary btn--lg" routerLink="/dashboard">{{ 'auth.register.done.open' | t }}</a>
+          <a class="btn btn--secondary btn--lg" [href]="whatsappUrl()" target="_blank" rel="noopener">
+            <app-icon name="message-circle" [size]="18" />
+            {{ 'auth.register.done.whatsapp' | t }}
+          </a>
+        </div>
+      </section>
+    }
+    @default {
+      <div class="progress">
+        <p class="progress__label">{{ 'auth.register.progress' | t: { step: stepIndex() + 1, total: steps.length } }}</p>
+        <div class="progress__bar" aria-hidden="true">
+          @for (item of steps; track item; let i = $index) {
+            <span [class.is-done]="i <= stepIndex()"></span>
+          }
+        </div>
+      </div>
+
+      <h1 class="auth-heading" #heading tabindex="-1">{{ 'auth.register.steps.' + step() + '.heading' | t }}</h1>
+      <p class="auth-subtitle">{{ 'auth.register.steps.' + step() + '.subtitle' | t }}</p>
+
+      @if (errorKey(); as key) {
+        <div class="alert alert--danger" role="alert">
+          <span>{{ key | t }}</span>
+          @if (key === 'auth.errors.alreadyRegistered') {
+            <a class="alert-link" routerLink="/login">{{ 'auth.register.signIn' | t }}</a>
+          }
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="next()" novalidate>
+        <fieldset class="stack" [disabled]="busy()">
+          @switch (step()) {
+            @case ('account') {
+              <div class="stack" formGroupName="account">
+                <div class="field">
+                  <label class="field__label" for="reg-name">{{ 'auth.fields.fullName' | t }}</label>
+                  <input id="reg-name" class="input" formControlName="fullName" autocomplete="name" />
+                  <app-field-error [control]="form.controls.account.controls.fullName" />
+                </div>
+                <div class="field">
+                  <label class="field__label" for="reg-email">{{ 'auth.fields.email' | t }}</label>
+                  <input id="reg-email" class="input" type="email" formControlName="email" autocomplete="email" inputmode="email" />
+                  <app-field-error [control]="form.controls.account.controls.email" />
+                </div>
+                <div class="field">
+                  <label class="field__label" for="reg-password">{{ 'auth.fields.password' | t }}</label>
+                  <div class="password">
+                    <input
+                      id="reg-password"
+                      class="input"
+                      [type]="showPassword() ? 'text' : 'password'"
+                      formControlName="password"
+                      autocomplete="new-password"
+                      aria-describedby="reg-password-hint"
+                    />
+                    <button
+                      type="button"
+                      class="password__toggle"
+                      [attr.aria-label]="(showPassword() ? 'auth.password.hide' : 'auth.password.show') | t"
+                      (click)="showPassword.set(!showPassword())"
+                    >
+                      <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="18" />
+                    </button>
+                  </div>
+                  <p class="field__hint" id="reg-password-hint">{{ 'auth.hints.password' | t }}</p>
+                  <app-field-error [control]="form.controls.account.controls.password" />
+                </div>
+                <div class="field">
+                  <label class="checkbox accept" for="reg-accept">
+                    <input id="reg-accept" type="checkbox" formControlName="acceptTerms" [attr.aria-invalid]="acceptMissing() ? 'true' : null" />
+                    <span>
+                      {{ 'legal.accept.prefix' | t }}
+                      <a routerLink="/terms" target="_blank" rel="noopener">{{ 'legal.links.terms' | t }}</a>
+                      {{ 'legal.accept.and' | t }}
+                      <a routerLink="/privacy" target="_blank" rel="noopener">{{ 'legal.links.privacy' | t }}</a
+                      >.
+                    </span>
+                  </label>
+                  @if (acceptMissing()) {
+                    <p class="field__error" role="alert">{{ 'legal.accept.required' | t }}</p>
+                  }
+                </div>
+              </div>
+            }
+            @case ('company') {
+              @if (hasAccount) {
+                <div class="field" formGroupName="account">
+                  <label class="field__label" for="reg-name">{{ 'auth.fields.fullName' | t }}</label>
+                  <input id="reg-name" class="input" formControlName="fullName" autocomplete="name" />
+                  <app-field-error [control]="form.controls.account.controls.fullName" />
+                </div>
+              }
+              <div class="form-grid" formGroupName="company">
+                <div class="field field--full">
+                  <label class="field__label" for="reg-company">{{ 'auth.fields.companyName' | t }}</label>
+                  <input id="reg-company" class="input" formControlName="companyName" autocomplete="organization" aria-describedby="reg-company-hint" />
+                  <p class="field__hint" id="reg-company-hint">{{ 'auth.hints.companyName' | t }}</p>
+                  <app-field-error [control]="form.controls.company.controls.companyName" />
+                </div>
+                <div class="field">
+                  <label class="field__label" for="reg-phone">{{ 'auth.fields.phone' | t }}</label>
+                  <input id="reg-phone" class="input" type="tel" formControlName="phone" autocomplete="tel" placeholder="+258 84 000 0000" />
+                  <app-field-error [control]="form.controls.company.controls.phone" />
+                </div>
+                <div class="field">
+                  <label class="field__label" for="reg-trucks">{{ 'auth.fields.truckCount' | t }}</label>
+                  <input
+                    id="reg-trucks"
+                    class="input"
+                    type="number"
+                    min="1"
+                    step="1"
+                    inputmode="numeric"
+                    formControlName="truckCount"
+                    aria-describedby="reg-trucks-hint"
+                  />
+                  <p class="field__hint" id="reg-trucks-hint">{{ 'auth.hints.truckCount' | t }}</p>
+                  <app-field-error [control]="form.controls.company.controls.truckCount" />
+                </div>
+                <div class="field">
+                  <label class="field__label" for="reg-city">
+                    {{ 'auth.fields.city' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span>
+                  </label>
+                  <input id="reg-city" class="input" formControlName="city" autocomplete="address-level2" />
+                  <app-field-error [control]="form.controls.company.controls.city" />
+                </div>
+                <div class="field">
+                  <label class="field__label" for="reg-tax">
+                    {{ 'auth.fields.taxId' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span>
+                  </label>
+                  <input id="reg-tax" class="input" formControlName="taxId" inputmode="numeric" />
+                  <app-field-error [control]="form.controls.company.controls.taxId" />
+                </div>
+                <fieldset class="field field--full">
+                  <legend class="field__label choices__legend">{{ 'auth.fields.officeUsers' | t }}</legend>
+                  <div class="choices">
+                    @for (band of officeUsers; track band) {
+                      <label class="choice">
+                        <input class="visually-hidden" type="radio" formControlName="officeUsers" [value]="band" />
+                        {{ band }}
+                      </label>
+                    }
+                  </div>
+                </fieldset>
+              </div>
+            }
+            @case ('needs') {
+              <fieldset class="field">
+                <legend class="field__label choices__legend">{{ 'auth.register.tools.question' | t }}</legend>
+                <div class="choices">
+                  @for (tool of tools; track tool) {
+                    <label class="choice">
+                      <input
+                        class="visually-hidden"
+                        type="checkbox"
+                        [checked]="selectedTools().includes(tool)"
+                        (change)="toggle(form.controls.needs.controls.currentTools, tool)"
+                      />
+                      <app-icon class="choice__check" name="check" [size]="16" />
+                      {{ 'auth.register.tools.' + tool | t }}
+                    </label>
+                  }
+                </div>
+                <app-field-error [control]="form.controls.needs.controls.currentTools" />
+              </fieldset>
+              @if (hasSystem()) {
+                <div class="field" formGroupName="needs">
+                  <label class="field__label" for="reg-system">
+                    {{ 'auth.fields.previousSystem' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span>
+                  </label>
+                  <input id="reg-system" class="input" formControlName="previousSystem" aria-describedby="reg-system-hint" />
+                  <p class="field__hint" id="reg-system-hint">{{ 'auth.hints.previousSystem' | t }}</p>
+                  <app-field-error [control]="form.controls.needs.controls.previousSystem" />
+                </div>
+              }
+              <fieldset class="field">
+                <legend class="field__label choices__legend">{{ 'auth.register.reasons.question' | t }}</legend>
+                <div class="choices">
+                  @for (reason of reasons; track reason) {
+                    <label class="choice">
+                      <input
+                        class="visually-hidden"
+                        type="checkbox"
+                        [checked]="selectedReasons().includes(reason)"
+                        (change)="toggle(form.controls.needs.controls.switchReasons, reason)"
+                      />
+                      <app-icon class="choice__check" name="check" [size]="16" />
+                      {{ 'auth.register.reasons.' + reason | t }}
+                    </label>
+                  }
+                </div>
+                <app-field-error [control]="form.controls.needs.controls.switchReasons" />
+              </fieldset>
+              <div class="field" formGroupName="needs">
+                <label class="field__label" for="reg-notes">
+                  {{ 'auth.fields.notes' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span>
+                </label>
+                <textarea id="reg-notes" class="textarea" rows="3" formControlName="notes"></textarea>
+                <app-field-error [control]="form.controls.needs.controls.notes" />
+              </div>
+            }
+            @case ('plan') {
+              <div class="offers" formGroupName="plan">
+                @for (option of offers; track option) {
+                  <label class="offer">
+                    <input class="visually-hidden" type="radio" formControlName="offer" [value]="option" />
+                    <span class="offer__head">
+                      <span class="offer__name">{{ 'auth.register.offers.' + option + '.name' | t }}</span>
+                      @if (option !== 'trial') {
+                        <span class="badge badge--accent">
+                          {{ 'auth.register.offers.program' | t }} ·
+                          {{
+                            pricing.founderRemainingSlots > 0
+                              ? ('auth.register.offers.slots' | t: { count: pricing.founderRemainingSlots })
+                              : ('auth.register.offers.waitlist' | t)
+                          }}
+                        </span>
+                      }
+                    </span>
+                    <span class="offer__price">
+                      @if (option === 'trial') {
+                        <strong>{{ 'auth.register.offers.trial.price' | t }}</strong> {{ 'auth.register.offers.trial.period' | t }}
+                      } @else {
+                        <strong>{{ mzn(priceOf(option).perTruck) }}</strong> {{ 'auth.register.offers.perTruck' | t }}
+                      }
+                    </span>
+                    <span class="offer__body">{{ 'auth.register.offers.' + option + '.body' | t }}</span>
+                    <span class="offer__points">
+                      @for (point of offerPoints[option]; track point) {
+                        <span>
+                          <app-icon name="check" [size]="16" />
+                          {{ 'auth.register.offers.' + option + '.' + point | t: { price: mzn(pricing.listPerTruckMzn) } }}
+                        </span>
+                      }
+                    </span>
+                  </label>
+                }
+              </div>
+              <p class="field__hint">{{ 'auth.register.offers.minimum' | t: { count: pricing.minBillableTrucks } }} {{ 'auth.hints.truckCount' | t }}</p>
+            }
+            @case ('confirm') {
+              <dl class="summary">
+                <div>
+                  <dt>{{ 'auth.register.summary.company' | t }}</dt>
+                  <dd>{{ form.controls.company.controls.companyName.value }}</dd>
+                  <button
+                    type="button"
+                    class="link-button"
+                    [attr.aria-label]="('auth.register.summary.edit' | t) + ': ' + ('auth.register.summary.company' | t)"
+                    (click)="goTo('company')"
+                  >
+                    {{ 'auth.register.summary.edit' | t }}
+                  </button>
+                </div>
+                <div>
+                  <dt>{{ 'auth.register.summary.offer' | t }}</dt>
+                  <dd>{{ 'auth.register.offers.' + selectedOffer() + '.name' | t }} · {{ 'auth.register.summary.trucks' | t: { count: truckCount() } }}</dd>
+                  <button
+                    type="button"
+                    class="link-button"
+                    [attr.aria-label]="('auth.register.summary.edit' | t) + ': ' + ('auth.register.summary.offer' | t)"
+                    (click)="goTo('plan')"
+                  >
+                    {{ 'auth.register.summary.edit' | t }}
+                  </button>
+                </div>
+                @if (price(); as price) {
+                  <div>
+                    <dt>{{ 'auth.register.summary.monthly' | t: { count: price.billableTrucks, price: mzn(price.perTruck) } }}</dt>
+                    <dd class="num">{{ mzn(price.net) }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'auth.register.summary.vat' | t }}</dt>
+                    <dd class="num">{{ mzn(price.vat) }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'auth.register.summary.total' | t }}</dt>
+                    <dd class="num strong">{{ mzn(price.total) }}</dd>
+                  </div>
+                }
+                <div class="summary__today">
+                  <dt>{{ 'auth.register.summary.today' | t }}</dt>
+                  <dd class="num">{{ mzn(0) }}</dd>
+                </div>
+              </dl>
+              @if (price()) {
+                <fieldset class="field" formGroupName="confirm">
+                  <legend class="field__label choices__legend">{{ 'auth.register.payment.question' | t }}</legend>
+                  <div class="payments">
+                    @for (method of payments; track method) {
+                      <label class="choice choice--payment">
+                        <input class="visually-hidden" type="radio" formControlName="paymentMethod" [value]="method" />
+                        <app-icon [name]="paymentIcons[method]" [size]="20" />
+                        {{ 'auth.register.payment.' + method | t }}
+                      </label>
+                    }
+                  </div>
+                </fieldset>
+                <p class="alert alert--info">
+                  <app-icon name="info" [size]="16" />
+                  <span>{{ 'auth.register.payment.soon' | t }}</span>
+                </p>
+              }
+            }
+          }
+
+          <div class="actions">
+            @if (stepIndex() > 0) {
+              <button type="button" class="btn btn--ghost btn--lg" (click)="back()">
+                <app-icon name="arrow-left" [size]="18" />
+                {{ 'auth.register.back' | t }}
+              </button>
+            }
+            <button type="submit" class="btn btn--primary btn--lg" [class.btn--loading]="busy()">
+              @if (step() !== 'confirm') {
+                {{ 'auth.register.next' | t }}
+                <app-icon name="arrow-right" [size]="18" />
+              } @else {
+                {{ (selectedOffer() === 'trial' ? 'auth.register.submitTrial' : 'auth.register.submitApplication') | t }}
+              }
+            </button>
+          </div>
+        </fieldset>
+      </form>
+
+      <p class="auth-switch">
+        @if (hasAccount) {
+          {{ email() }} ·
+          <button type="button" class="link-button" (click)="signOut()">{{ 'auth.register.otherAccount' | t }}</button>
+        } @else {
+          {{ 'auth.register.hasAccount' | t }} <a routerLink="/login">{{ 'auth.register.signIn' | t }}</a>
+        }
+      </p>
+    }
+  }
+</app-auth-layout>

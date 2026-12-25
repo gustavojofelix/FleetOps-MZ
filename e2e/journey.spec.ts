@@ -1,9 +1,9 @@
 import { Page, expect, test } from '@playwright/test';
-import { expireCompany, newAccount } from './support';
+import { expireCompany, fillCompanyAndNeeds, newAccount } from './support';
 
 /*
- * One journey on one page, in order: a new user signs up, creates a company with the demo
- * scenario, walks every module, records data, and finally the company expires and becomes
+ * One journey on one page, in order: a new user registers a company, loads the demo scenario
+ * from the settings, walks every module, records data, and finally the company expires and becomes
  * read-only. Texts are the pt-MZ ones (the default language).
  */
 test.describe.configure({ mode: 'serial' });
@@ -44,29 +44,36 @@ test.afterAll(async () => {
   await page.close();
 });
 
-test('signs up accepting the terms and creates a company with demo data', async () => {
+test('registers a company accepting the terms', async () => {
   await page.goto('/login');
-  await page.getByRole('button', { name: 'Criar conta' }).click();
-  await page.locator('#auth-name').fill(account.fullName);
-  await page.locator('#auth-email').fill(account.email);
-  await page.locator('#auth-password').fill(account.password);
+  await page.getByRole('link', { name: 'Registar empresa' }).click();
+  await page.locator('#reg-name').fill(account.fullName);
+  await page.locator('#reg-email').fill(account.email);
+  await page.locator('#reg-password').fill(account.password);
 
   // Without accepting the terms the account is not created.
   await page.locator('form button[type="submit"]').click();
   await expect(page.getByText('é necessário aceitar os termos')).toBeVisible();
-  await page.locator('#auth-accept').check();
+  await page.locator('#reg-accept').check();
   await page.locator('form button[type="submit"]').click();
 
-  await page.waitForURL('**/onboarding');
-  await page.locator('#onb-company').fill(account.company);
-  await page.locator('#onb-name').fill(account.fullName);
-  await page.locator('#onb-demo').check();
+  await fillCompanyAndNeeds(page, account.company);
+  await page.getByText('Teste grátis', { exact: true }).click();
+  await page.locator('form button[type="submit"]').click();
   await page.locator('form button[type="submit"]').click();
 
   await page.waitForURL('**/dashboard', { timeout: 60_000 });
-  await expect(page.locator('#fleet-map-title')).toBeVisible();
   // A new company is on trial: nothing is read-only.
   await expect(page.locator('.subscription-banner--danger')).toHaveCount(0);
+});
+
+test('loads the demo scenario into the empty company', async () => {
+  await page.goto('/settings?tab=data');
+  await page.getByRole('button', { name: 'Carregar dados de demonstração' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Carregar dados de demonstração' }).click();
+  await expect(page.locator('.toast__message', { hasText: 'Dados de demonstração carregados' })).toBeVisible({ timeout: 60_000 });
+  await page.goto('/dashboard');
+  await expect(page.locator('#fleet-map-title')).toBeVisible();
 });
 
 test('opens every module without errors', async () => {

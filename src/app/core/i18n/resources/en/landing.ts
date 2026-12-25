@@ -13,6 +13,7 @@ export const landing: TranslationOf<typeof source> = {
     faq: 'FAQ',
     signIn: 'Sign in',
     openApp: 'Dashboard',
+    demo: 'See the demo',
     whatsappCta: 'WhatsApp',
     toggleTheme: 'Toggle theme',
     openMenu: 'Open menu',
@@ -171,8 +172,7 @@ export const landing: TranslationOf<typeof source> = {
       recoveryMultiple: '{multiple}× pilot fee',
       disclaimer: 'Illustrative only. Contribution margin ≠ net profit.',
       cta: 'Book free margin check',
-      whatsappMessage:
-        'Hi! I simulated {trucks} trucks (~{litres} L/mo) on FleetOps MZ. I’d like a quick 15-min diagnostic.',
+      whatsappMessage: 'Hi! I simulated {trucks} trucks (~{litres} L/mo) on FleetOps MZ. I’d like a quick 15-min diagnostic.',
     },
   },
   pricing: {
@@ -201,6 +201,7 @@ export const landing: TranslationOf<typeof source> = {
     t2: { day: 'Day 1–7', title: 'Setup', desc: 'We load everything.' },
     t3: { day: 'Go-live', title: '1st trip', desc: 'First invoice issued.' },
     t4: { day: 'Day 30', title: 'Review', desc: 'Real margin & fuel.' },
+    applyCta: 'Apply online',
     cta: 'Ask about a slot',
     whatsappMessage: 'Hi! Is a Founding Fleets slot open for {trucks} trucks?',
     guaranteeNote: 'No lock-in. Export CSV anytime.',
@@ -253,7 +254,7 @@ export const landing: TranslationOf<typeof source> = {
     title: 'What did your worst truck leave last month?',
     subtitle: 'Free 15-min diagnostic call on WhatsApp.',
     primaryCta: 'Chat on WhatsApp',
-    secondaryCta: 'Sign in',
+    secondaryCta: 'Explore the demo',
     whatsappMessage: 'Hi! I’d like to book the free 15-min fleet diagnostic.',
   },
   footer: {

@@ -86,6 +86,29 @@ When the trial or the paid period ends the company becomes read-only: restrictiv
 company profile, its users and the subscription screen keep working. The vehicle limit counts
 vehicles in service (every status but inactive) and is enforced by a trigger on `vehicles`.
 
+## Demonstration and registration
+
+`/demo` gives each visitor a private company with the demo scenario, without an account: an anonymous
+Supabase user plus `start_demo()`. The visitor changes role in the strip at the top. At most 300
+demonstrations exist at a time, files are not stored, and the job `fleetops-demo-purge` (every hour, at
+minute 20) deletes them after 24 hours. The privacy policy promises this, so check that the job runs.
+
+**Order of the first release:**
+
+1. `supabase db push` (migration `20261225090000`).
+2. In the dashboard, Authentication → Sign In / Providers, turn on **Allow anonymous sign-ins**.
+   `supabase/config.toml` only changes the local instance.
+3. Deploy the site. Before step 1 `/register` cannot create companies; before step 2 `/demo` says it is
+   not available and offers WhatsApp.
+
+Supabase limits anonymous sign-ins per hour and IP address (Authentication → Rate Limits): raise it
+before a presentation where many people share one connection.
+
+`/register` creates the company on the usual 30-day trial and stores the answers in
+`company_registrations`. Somebody who chose the pilot or the founder offer is a *pending application*:
+accept or decline it in `/platform/companies`, then activate the plan there. Accepting does not charge
+or activate anything by itself. Prices and free places come from `features/landing/landing.config.ts`.
+
 ## Push messages to drivers
 
 Optional. Without it, drivers see the same notifications while the app is open. With it, the
@@ -145,8 +168,8 @@ block at the end of that migration again.
 
 ## End-to-end tests
 
-`e2e/journey.spec.ts` (Playwright) signs up a new user, creates a company with the demo scenario,
-opens every module, records a vehicle and an exchange rate, and checks that an expired company is
+`e2e/demo-registration.spec.ts` (Playwright) explores the demonstration, changes role and applies for the
+pilot. `e2e/journey.spec.ts` registers a company, loads the demo scenario from the settings, opens every module, records a vehicle and an exchange rate, and checks that an expired company is
 read-only. It needs a local Supabase, which needs Docker:
 
 ```bash

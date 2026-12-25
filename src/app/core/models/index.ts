@@ -19,4 +19,5 @@ export * from './notification.model';
 export * from './user.model';
 export * from './audit.model';
 export * from './platform.model';
+export * from './registration.model';
 export * from './subscription.model';

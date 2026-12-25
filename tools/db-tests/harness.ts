@@ -21,7 +21,9 @@ const SUPABASE_STUB = `
     id                 uuid primary key default gen_random_uuid(),
     email              text unique,
     email_confirmed_at timestamptz,
-    raw_user_meta_data jsonb not null default '{}'
+    raw_user_meta_data jsonb not null default '{}',
+    is_anonymous       boolean not null default false,
+    created_at         timestamptz not null default now()
   );
   create function auth.uid() returns uuid language sql stable
     as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
@@ -87,6 +89,12 @@ export class TestDatabase {
        values ($1, now(), jsonb_build_object('full_name', $2::text)) returning id`,
       [email, fullName],
     );
+    return user.id;
+  }
+
+  /** A visitor of the demonstration: signed in anonymously, without e-mail. */
+  async createVisitor(): Promise<string> {
+    const [user] = await this.admin<{ id: string }>(`insert into auth.users (is_anonymous) values (true) returning id`);
     return user.id;
   }
 

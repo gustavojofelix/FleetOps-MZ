@@ -23,6 +23,7 @@ export const LANDING_CONFIG = {
     founderPerTruckMzn: 1000,
     listPerTruckMzn: 1500,
     minBillableTrucks: 8,
+    vatRate: 0.16,
     founderTotalSlots: 5,
     /** Update as founding fleets sign on. */
     founderRemainingSlots: 5,

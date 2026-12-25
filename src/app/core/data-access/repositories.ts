@@ -13,6 +13,7 @@ import {
   SubscriptionOverview,
   SubscriptionPayment,
   AppUser,
+  ApplicationStatus,
   ApprovalStatus,
   CurrencyCode,
   Customer,
@@ -322,6 +323,8 @@ export abstract class PlatformRepository {
   abstract organizations(): Promise<PlatformOrganization[]>;
   /** Sets plan, status and dates of a company's subscription. */
   abstract setSubscription(input: SubscriptionInput): Promise<void>;
+  /** Answers a company's application to the Founding Fleets. */
+  abstract setApplication(organizationId: string, status: ApplicationStatus): Promise<void>;
   /** Records a payment; with a paid period, the subscription becomes active until its end. */
   abstract recordPayment(input: PaymentInput): Promise<void>;
   abstract payments(organizationId: string): Promise<SubscriptionPayment[]>;

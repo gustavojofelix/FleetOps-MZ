@@ -25,6 +25,21 @@ export const platform = {
       validUntil: 'Válida até',
       lastPayment: 'Último pagamento',
     },
+    application: {
+      title: 'Registo da empresa',
+      pending: 'Candidatura: {offer}',
+      payment: 'Pagamento preferido',
+      hint: 'A resposta fica registada, mas não activa o plano: active-o abaixo quando estiver combinado.',
+      accept: 'Aceitar candidatura',
+      decline: 'Recusar',
+      saved: 'Resposta à candidatura registada.',
+      status: {
+        none: 'sem candidatura',
+        pending: 'por responder',
+        accepted: 'aceite',
+        declined: 'recusada',
+      },
+    },
     dialog: {
       description: 'Plano, estado e pagamentos desta empresa.',
       subscription: 'Subscrição',

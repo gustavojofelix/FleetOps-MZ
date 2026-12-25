@@ -1,0 +1,208 @@
+@use 'mixins' as *;
+
+// Always on the dark photograph of the auth layout: colours do not follow the theme.
+:host {
+  display: block;
+  color: #ffffff;
+}
+
+.showcase__stage {
+  display: grid;
+}
+
+.slide {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(var(--space-6), 4vh, 2.5rem);
+  min-width: 0;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(24px);
+  transition:
+    opacity 500ms var(--ease-standard),
+    transform 500ms var(--ease-standard),
+    visibility 0s 500ms;
+
+  &.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+}
+
+.slide__visual {
+  display: grid;
+  grid-template-rows: 100%;
+  place-items: center;
+  height: clamp(16rem, 52vh, 34rem);
+}
+
+.slide__text {
+  max-width: 34rem;
+
+  h2 {
+    margin: 0 0 var(--space-2);
+    color: inherit;
+    font-size: clamp(1.5rem, 2.1vw, 2rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    min-height: 3em;
+    margin: 0;
+    font-size: var(--text-md);
+    line-height: 1.5;
+    color: rgb(255 255 255 / 80%);
+  }
+}
+
+.browser {
+  width: min(100%, calc(clamp(16rem, 52vh, 34rem) * 1.52));
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: var(--radius-lg);
+  background: #ffffff;
+  box-shadow: 0 30px 70px -20px rgb(0 0 0 / 65%);
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.browser__bar {
+  display: flex;
+  gap: 6px;
+  padding: 9px 12px;
+  background: #e9edf1;
+
+  span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #c3cad3;
+  }
+}
+
+.phones {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(var(--space-4), 3vw, 2.5rem);
+  height: 100%;
+}
+
+.phone {
+  height: 92%;
+  max-width: 47%;
+  aspect-ratio: 390 / 800;
+  padding: 7px;
+  border-radius: 30px;
+  background: #0a0f14;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 22%),
+    0 30px 60px -18px rgb(0 0 0 / 70%);
+
+  &:first-child {
+    transform: translateY(-3%);
+  }
+
+  &:last-child {
+    transform: translateY(3%);
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 23px;
+  }
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.controls__dots {
+  display: flex;
+  margin-left: -6px;
+}
+
+.controls__note {
+  flex: 1;
+  margin: 0;
+  padding: 0 var(--space-3);
+  font-size: var(--text-xs);
+  color: rgb(255 255 255 / 68%);
+}
+
+// 24px target around a small mark.
+.dot {
+  @include reset-button;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+
+  &::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background: rgb(255 255 255 / 45%);
+    transition:
+      width var(--duration-slow) var(--ease-standard),
+      background-color var(--duration-slow) var(--ease-standard);
+  }
+
+  &.is-active::before {
+    width: 26px;
+    background: #7fd6c6;
+  }
+
+  &.is-active {
+    min-width: 38px;
+  }
+}
+
+.control {
+  @include reset-button;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 50%;
+  color: #ffffff;
+
+  &:hover {
+    background: rgb(255 255 255 / 14%);
+  }
+}
+
+.dot:focus-visible,
+.control:focus-visible {
+  outline: 2px solid #7fd6c6;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .dot::before {
+    transform: none;
+    transition: none;
+  }
+}

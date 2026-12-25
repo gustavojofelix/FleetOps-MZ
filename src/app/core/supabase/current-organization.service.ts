@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { UserRole } from '../models';
+import { CompanyRegistration, UserRole } from '../models';
 import { SUPABASE, toError } from './supabase-client';
 import { SupabaseAuthService } from './supabase-auth.service';
 import { ErrorLogService } from '../services/error-log.service';
@@ -78,9 +78,9 @@ export class CurrentOrganization {
     return data as number;
   }
 
-  /** Onboarding: creates the organization with the signed-in user as owner (one transaction). */
-  async create(displayName: string, fullName: string): Promise<Membership> {
-    const { error } = await this.client.rpc('create_organization', { p_display_name: displayName, p_full_name: fullName });
+  /** Creates the organization with the signed-in user as owner and stores the registration (one transaction). */
+  async register(registration: CompanyRegistration): Promise<Membership> {
+    const { error } = await this.client.rpc('register_company', { p_registration: registration });
     if (error) throw toError(error);
     this.loadedFor = null;
     const membership = await this.load();

@@ -1,0 +1,77 @@
+@use 'mixins' as *;
+
+// Heading, controls and links shared by the pages inside the auth layout.
+.auth-heading {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.auth-subtitle {
+  margin: 0 0 var(--space-6);
+  font-size: var(--text-md);
+  color: var(--color-text-secondary);
+}
+
+.alert {
+  margin-bottom: var(--space-4);
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.input,
+.select {
+  height: var(--control-height-lg);
+}
+
+.auth-switch {
+  margin: var(--space-6) 0 0;
+  text-align: center;
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+
+  a {
+    font-weight: 600;
+  }
+}
+
+.password {
+  position: relative;
+
+  .input {
+    padding-right: 46px;
+  }
+}
+
+.password__toggle {
+  @include reset-button;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+
+  &:hover {
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    box-shadow: var(--focus-ring);
+  }
+}

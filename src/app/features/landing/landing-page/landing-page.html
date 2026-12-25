@@ -35,6 +35,7 @@
           <a routerLink="/dashboard" class="btn btn--secondary btn--sm lp-nav__auth">{{ 'landing.nav.openApp' | t }}</a>
         } @else {
           <a routerLink="/login" class="btn btn--ghost btn--sm lp-nav__auth">{{ 'landing.nav.signIn' | t }}</a>
+          <a routerLink="/demo" class="btn btn--secondary btn--sm lp-nav__auth">{{ 'landing.nav.demo' | t }}</a>
         }
         <a [href]="heroWhatsappUrl()" target="_blank" rel="noopener" class="btn btn--primary btn--sm lp-nav__cta">
           <app-icon name="message-circle" [size]="15" />
@@ -75,6 +76,9 @@
         <a [routerLink]="isSignedIn() ? '/dashboard' : '/login'" class="btn btn--secondary btn--block" (click)="closeMobileMenu()">
           {{ (isSignedIn() ? 'landing.nav.openApp' : 'landing.nav.signIn') | t }}
         </a>
+        @if (!isSignedIn()) {
+          <a routerLink="/demo" class="btn btn--secondary btn--block" (click)="closeMobileMenu()">{{ 'landing.nav.demo' | t }}</a>
+        }
         <a [href]="heroWhatsappUrl()" target="_blank" rel="noopener" class="btn btn--primary btn--block" (click)="closeMobileMenu()">
           <app-icon name="message-circle" [size]="16" />
           <span>{{ 'landing.nav.whatsappCta' | t }}</span>
@@ -584,6 +588,10 @@
               <app-icon name="message-circle" [size]="18" />
               <span>{{ 'landing.pricing.cta' | t }}</span>
             </a>
+            <a routerLink="/register" [queryParams]="{ offer: 'pilot', trucks: selectedTierTrucks() }" class="btn btn--secondary btn--lg">
+              {{ 'landing.pricing.applyCta' | t }}
+              <app-icon name="arrow-right" [size]="16" />
+            </a>
             <p class="lp-guarantee"><app-icon name="lock" [size]="14" /><span>{{ 'landing.pricing.guaranteeNote' | t }}</span></p>
           </div>
         </div>
@@ -655,7 +663,7 @@
                 <app-icon name="message-circle" [size]="18" />
                 <span>{{ 'landing.finalCta.primaryCta' | t }}</span>
               </a>
-              <a [routerLink]="isSignedIn() ? '/dashboard' : '/login'" class="btn btn--lg lp-btn-glass">
+              <a [routerLink]="isSignedIn() ? '/dashboard' : '/demo'" class="btn btn--lg lp-btn-glass">
                 <span>{{ 'landing.finalCta.secondaryCta' | t }}</span>
                 <app-icon name="arrow-right" [size]="16" />
               </a>

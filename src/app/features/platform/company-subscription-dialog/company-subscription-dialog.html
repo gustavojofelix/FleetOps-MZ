@@ -8,6 +8,76 @@
   (closed)="closed.emit()"
 >
   @if (organization(); as company) {
+    @if (company.application; as application) {
+      <section class="form-section" aria-labelledby="company-application-title">
+        <h3 class="form-section__title" id="company-application-title">{{ 'platform.companies.application.title' | t }}</h3>
+        <dl class="dl">
+          <div>
+            <dt>{{ 'auth.register.summary.offer' | t }}</dt>
+            <dd>{{ 'auth.register.offers.' + application.offer + '.name' | t }} · {{ 'platform.companies.application.status.' + application.status | t }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'auth.fields.phone' | t }}</dt>
+            <dd>{{ application.phone || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'auth.fields.truckCount' | t }}</dt>
+            <dd>{{ application.truckCount }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'auth.fields.officeUsers' | t }}</dt>
+            <dd>{{ application.officeUsers }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'auth.register.tools.question' | t }}</dt>
+            <dd>
+              @for (tool of application.currentTools; track tool; let last = $last) {
+                {{ 'auth.register.tools.' + tool | t }}{{ last ? '' : ', ' }}
+              }
+              @if (application.previousSystem) {
+                ({{ application.previousSystem }})
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'auth.register.reasons.question' | t }}</dt>
+            <dd>
+              @for (reason of application.switchReasons; track reason; let last = $last) {
+                {{ 'auth.register.reasons.' + reason | t }}{{ last ? '' : ', ' }}
+              }
+            </dd>
+          </div>
+          @if (application.paymentMethod) {
+            <div>
+              <dt>{{ 'platform.companies.application.payment' | t }}</dt>
+              <dd>{{ 'auth.register.payment.' + application.paymentMethod | t }}</dd>
+            </div>
+          }
+          @if (application.notes) {
+            <div>
+              <dt>{{ 'auth.fields.notes' | t }}</dt>
+              <dd>{{ application.notes }}</dd>
+            </div>
+          }
+        </dl>
+        @if (application.status !== 'none') {
+          <p class="field__hint">{{ 'platform.companies.application.hint' | t }}</p>
+          <div class="cluster">
+            @if (application.status !== 'accepted') {
+              <button type="button" class="btn btn--secondary" [disabled]="answering()" (click)="answer('accepted')">
+                {{ 'platform.companies.application.accept' | t }}
+              </button>
+            }
+            @if (application.status !== 'declined') {
+              <button type="button" class="btn btn--ghost" [disabled]="answering()" (click)="answer('declined')">
+                {{ 'platform.companies.application.decline' | t }}
+              </button>
+            }
+          </div>
+        }
+      </section>
+    }
+
     <form class="form-section" [formGroup]="form" (ngSubmit)="save()" novalidate>
       <fieldset class="form-reset" [disabled]="saving()">
         <legend class="form-section__title">{{ 'platform.companies.dialog.subscription' | t }}</legend>

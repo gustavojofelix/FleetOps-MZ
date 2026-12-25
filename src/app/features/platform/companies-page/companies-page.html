@@ -52,6 +52,11 @@
                 <td class="data-table__primary">
                   <span class="strong">{{ organization.displayName }}</span>
                   <span class="cell-sub">{{ organization.ownerEmail || organization.ownerName }}</span>
+                  @if (organization.application?.status === 'pending') {
+                    <span class="badge badge--warning">{{
+                      'platform.companies.application.pending' | t: { offer: ('auth.register.offers.' + organization.application?.offer + '.name' | t) }
+                    }}</span>
+                  }
                   <span class="cell-sub">{{ 'platform.companies.createdOn' | t: { date: (organization.createdAt | fmtDate: 'medium') } }}</span>
                 </td>
                 <td [attr.data-label]="'platform.companies.columns.status' | t">
