@@ -14,6 +14,7 @@ import { TripMargins } from '../../../core/services/trip-margins.service';
 import { BarChart } from '../../../shared/ui/charts/bar-chart/bar-chart';
 import { ChartSeries, DonutSlice, ValueFormatter } from '../../../shared/ui/charts/chart.model';
 import { DonutChart } from '../../../shared/ui/charts/donut-chart/donut-chart';
+import { CanDirective } from '../../../shared/ui/can/can.directive';
 import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
 import { Icon } from '../../../shared/ui/icon/icon';
 import { IconName } from '../../../shared/ui/icon/icon-registry';
@@ -127,6 +128,7 @@ const GROUP_ICONS: Record<GroupBy, IconName> = { trip: 'route', customer: 'build
   selector: 'app-profitability-page',
   imports: [
     RouterLink,
+    CanDirective,
     TranslatePipe,
     ...FORMAT_PIPES,
     PageHeader,

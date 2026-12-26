@@ -16,6 +16,7 @@ import { PlatformAccess } from '../../core/services/platform-access.service';
 import { NotificationCenterService } from '../../core/services/notification-center.service';
 import { ThemePreference } from '../../core/state/preferences.service';
 import { ThemeService } from '../../core/state/theme.service';
+import { CanDirective } from '../../shared/ui/can/can.directive';
 import { Dropdown, DropdownTrigger } from '../../shared/ui/dropdown/dropdown';
 import { Icon } from '../../shared/ui/icon/icon';
 import { IconName } from '../../shared/ui/icon/icon-registry';
@@ -35,7 +36,7 @@ const NOTIFICATION_ICONS: Record<string, IconName> = {
 
 @Component({
   selector: 'app-topbar',
-  imports: [RouterLink, TranslatePipe, Icon, Dropdown, DropdownTrigger, TooltipDirective, RelativeTimePipe],
+  imports: [RouterLink, TranslatePipe, Icon, Dropdown, DropdownTrigger, TooltipDirective, RelativeTimePipe, CanDirective],
   templateUrl: './topbar.html',
   styleUrl: './topbar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

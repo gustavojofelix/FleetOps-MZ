@@ -19,6 +19,12 @@ export class PermissionService {
   /** Null until the members list has loaded: nothing privileged is shown meanwhile. */
   readonly role = computed<UserRole | null>(() => this.directory.user(this.users.currentUserId())?.role ?? null);
 
+  /** Whether the role includes the permission, even while the subscription makes the company read-only. */
+  roleAllows(permission: Permission): boolean {
+    const role = this.role();
+    return !!role && roleHasPermission(role, permission);
+  }
+
   /** True when the user has at least one of the permissions. */
   can(permissions: Permission | readonly Permission[]): boolean {
     const role = this.role();

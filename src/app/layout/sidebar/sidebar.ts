@@ -7,7 +7,7 @@ import { CompanySettingsService } from '../../core/state/company-settings.servic
 import { Icon } from '../../shared/ui/icon/icon';
 import { TooltipDirective } from '../../shared/ui/tooltip/tooltip.directive';
 import { LayoutService } from '../layout.service';
-import { NAVIGATION } from '../navigation';
+import { visibleNavigation } from '../navigation';
 
 @Component({
   selector: 'app-sidebar',
@@ -21,13 +21,8 @@ export class Sidebar {
   protected readonly settings = inject(CompanySettingsService);
   protected readonly notifications = inject(NotificationCenterService);
   private readonly permissions = inject(PermissionService);
-  /** The menu without the screens the user's role cannot open. */
-  protected readonly sections = computed(() =>
-    NAVIGATION.map((section) => ({
-      ...section,
-      items: section.items.filter((item) => !item.permission || this.permissions.can(item.permission)),
-    })).filter((section) => section.items.length > 0),
-  );
+  /** By role only: a read-only company keeps its menu, the screens still show their data. */
+  protected readonly sections = computed(() => visibleNavigation((permission) => this.permissions.roleAllows(permission)));
 
   protected onNavigate(): void {
     this.layout.mobileNavOpen.set(false);

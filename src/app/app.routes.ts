@@ -41,10 +41,20 @@ export const routes: Routes = [
       { path: 'expenses', data: { titleKey: 'navigation.expenses' }, loadChildren: () => import('./features/expenses/expenses.routes') },
       { path: 'maintenance', data: { titleKey: 'navigation.maintenance' }, loadChildren: () => import('./features/maintenance/maintenance.routes') },
       { path: 'profitability', data: { titleKey: 'navigation.profitability' }, loadChildren: () => import('./features/profitability/profitability.routes') },
-      { path: 'reports', data: { titleKey: 'navigation.reports' }, loadChildren: () => import('./features/reports/reports.routes') },
+      {
+        path: 'reports',
+        data: { titleKey: 'navigation.reports' },
+        canActivate: [permissionGuard('reports.view')],
+        loadChildren: () => import('./features/reports/reports.routes'),
+      },
       { path: 'documents', data: { titleKey: 'navigation.documents' }, loadChildren: () => import('./features/documents/documents.routes') },
       { path: 'notifications', data: { titleKey: 'navigation.notifications' }, loadChildren: () => import('./features/notifications/notifications.routes') },
-      { path: 'users', data: { titleKey: 'navigation.users' }, loadChildren: () => import('./features/users/users.routes') },
+      {
+        path: 'users',
+        data: { titleKey: 'navigation.users' },
+        canActivate: [permissionGuard('users.manage')],
+        loadChildren: () => import('./features/users/users.routes'),
+      },
       {
         path: 'audit',
         data: { titleKey: 'navigation.audit' },

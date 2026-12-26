@@ -205,7 +205,7 @@
           <app-icon name="user" [size]="16" />
           {{ 'shell.profile.myPreferences' | t }}
         </a>
-        <a class="menu__item" routerLink="/settings">
+        <a *appCan="'settings.manage'" class="menu__item" routerLink="/settings">
           <app-icon name="building" [size]="16" />
           {{ 'shell.profile.companySettings' | t }}
         </a>

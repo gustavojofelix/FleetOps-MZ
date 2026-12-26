@@ -1,7 +1,7 @@
 <div class="page">
   <app-page-header [title]="'profitability.title' | t" [subtitle]="'profitability.subtitle' | t">
     <ng-container actions>
-      <a class="btn btn--secondary" routerLink="/reports" [queryParams]="{ report: 'profitability' }">
+      <a *appCan="'reports.view'" class="btn btn--secondary" routerLink="/reports" [queryParams]="{ report: 'profitability' }">
         <app-icon name="file-text" [size]="16" />
         {{ 'profitability.actions.openReport' | t }}
       </a>
