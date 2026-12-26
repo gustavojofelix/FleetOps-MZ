@@ -3,7 +3,7 @@
 
   <div class="settings-layout">
     <nav class="settings-nav" [attr.aria-label]="'settings.navLabel' | t">
-      @for (group of nav; track group.key) {
+      @for (group of nav(); track group.key) {
         <div class="settings-nav__group">
           <p class="settings-nav__heading" [id]="'settings-nav-' + group.key">{{ 'settings.groups.' + group.key | t }}</p>
           <ul class="settings-nav__list" [attr.aria-labelledby]="'settings-nav-' + group.key">

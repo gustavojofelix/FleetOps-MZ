@@ -1,9 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, input, linkedSignal, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { createQuery } from '../../../core/data-access/query';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../core/i18n/translation.service';
+import { Permission } from '../../../core/models';
 import { CompanySettingsService } from '../../../core/state/company-settings.service';
+import { PermissionService } from '../../../core/services/permission.service';
 import { ConfirmService } from '../../../shared/ui/confirm-dialog/confirm.service';
 import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
 import { Icon } from '../../../shared/ui/icon/icon';
@@ -17,7 +19,7 @@ import { NotificationSettingsPanel } from '../notification-settings-panel/notifi
 import { OperationsPanel } from '../operations-panel/operations-panel';
 import { RegionalPanel } from '../regional-panel/regional-panel';
 import { SubscriptionPanel } from '../subscription-panel/subscription-panel';
-import { SETTINGS_TABS, SettingsTab, SettingsUnsavedChanges } from '../settings-form';
+import { SettingsTab, SettingsUnsavedChanges } from '../settings-form';
 
 interface NavGroup {
   key: 'company' | 'personal';
@@ -39,6 +41,9 @@ const NAV: readonly NavGroup[] = [
   },
   { key: 'personal', tabs: [{ tab: 'preferences', icon: 'user' }] },
 ];
+
+/** Tabs open to more than who manages the company settings. */
+const TAB_PERMISSIONS: Partial<Record<SettingsTab, readonly Permission[]>> = { subscription: ['settings.manage', 'costs.approve'] };
 
 /**
  * Settings shell: company settings (shared, saved explicitly) and personal preferences
@@ -75,8 +80,20 @@ export class SettingsPage {
   /** Query param bound by the router. */
   readonly tab = input<string | undefined>();
 
-  protected readonly nav = NAV;
-  protected readonly activeTab = linkedSignal<SettingsTab>(() => (SETTINGS_TABS.includes(this.tab() as SettingsTab) ? (this.tab() as SettingsTab) : 'company'));
+  private readonly permissions = inject(PermissionService);
+  /** Company settings are for who manages them; finance also sees the subscription, above all once it has ended (hence roleAllows). */
+  protected readonly nav = computed<NavGroup[]>(() =>
+    NAV.map((group) => ({
+      ...group,
+      tabs: group.tabs.filter(
+        ({ tab }) => tab === 'preferences' || (TAB_PERMISSIONS[tab] ?? ['settings.manage']).some((permission) => this.permissions.roleAllows(permission)),
+      ),
+    })).filter((group) => group.tabs.length > 0),
+  );
+  private readonly allowedTabs = computed(() => this.nav().flatMap((group) => group.tabs.map(({ tab }) => tab)));
+  protected readonly activeTab = linkedSignal<SettingsTab>(() =>
+    this.allowedTabs().includes(this.tab() as SettingsTab) ? (this.tab() as SettingsTab) : this.allowedTabs().includes('company') ? 'company' : 'preferences',
+  );
   private readonly reloadKey = signal(0);
   protected readonly query = createQuery(
     () => this.reloadKey(),

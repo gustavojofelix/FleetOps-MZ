@@ -39,6 +39,7 @@ import {
   FuelRecord,
   MaintenanceDisplayStatus,
   MaintenanceRecord,
+  Money,
   MaintenanceType,
   NotificationCategory,
   Organization,
@@ -127,6 +128,8 @@ export abstract class TripRepository extends CrudRepository<Trip, TripQuery> {
   /** Updates the status and appends a timeline event (with actual times where relevant). */
   abstract changeStatus(id: string, status: TripStatus, note: string, delayReason?: string | null): Promise<Trip>;
   abstract addEvent(id: string, event: Omit<TripEvent, 'id'>): Promise<Trip>;
+  /** Sets only what the trip is charged; allowed to roles that cannot edit the trip. */
+  abstract setRevenue(id: string, revenue: Money): Promise<Trip>;
 }
 
 export interface FuelQuery extends ListQuery, DateRangeFilter {

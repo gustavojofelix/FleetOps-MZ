@@ -11,7 +11,8 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../core/i18n/translation.service';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
-import { ACTIVE_TRIP_STATUSES, FINISHED_TRIP_STATUSES } from '../../../core/models';
+import { PermissionService } from '../../../core/services/permission.service';
+import { ACTIVE_TRIP_STATUSES, FINISHED_TRIP_STATUSES, Permission } from '../../../core/models';
 import { TripMargins } from '../../../core/services/trip-margins.service';
 import { CompanySettingsService } from '../../../core/state/company-settings.service';
 import { BarChart } from '../../../shared/ui/charts/bar-chart/bar-chart';
@@ -21,6 +22,7 @@ import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
 import { ExpiryBadge } from '../../../shared/ui/expiry-badge/expiry-badge';
 import { Icon } from '../../../shared/ui/icon/icon';
 import { IconName } from '../../../shared/ui/icon/icon-registry';
+import { CanDirective } from '../../../shared/ui/can/can.directive';
 import { KpiCard } from '../../../shared/ui/kpi-card/kpi-card';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { PeriodFilter } from '../../../shared/ui/period-filter/period-filter';
@@ -73,6 +75,9 @@ const ALERT_ICONS: Record<AlertKind, IconName> = {
   expenses_pending: 'receipt',
 };
 
+/** KPIs about money, and who sees them. The others are for everyone. */
+const KPI_PERMISSIONS: Partial<Record<string, Permission>> = { revenue: 'revenue.view', margin: 'revenue.view', expenses: 'costs.view' };
+
 @Component({
   selector: 'app-dashboard-page',
   imports: [
@@ -92,6 +97,7 @@ const ALERT_ICONS: Record<AlertKind, IconName> = {
     StatusBadge,
     DashboardAlerts,
     FleetMap,
+    CanDirective,
   ],
   templateUrl: './dashboard-page.html',
   styleUrl: './dashboard-page.scss',
@@ -110,6 +116,8 @@ export class DashboardPage {
   private readonly format = inject(FormatService);
   private readonly i18n = inject(TranslationService);
   private readonly users = inject(UserRepository);
+  private readonly permissions = inject(PermissionService);
+  protected readonly canSeeRevenue = computed(() => this.permissions.can('revenue.view'));
 
   protected readonly today = this.clock.today();
   protected readonly period = signal<PeriodSelection>(resolvePeriod('last30Days', this.today));
@@ -292,7 +300,10 @@ export class DashboardPage {
         queryParams: null,
       },
     ];
-    return items;
+    return items.filter((item) => {
+      const permission = KPI_PERMISSIONS[item.key];
+      return !permission || this.permissions.can(permission);
+    });
   });
 
   // ------------------------------------------------------------ charts

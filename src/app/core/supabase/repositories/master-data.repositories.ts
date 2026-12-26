@@ -86,6 +86,7 @@ export class SupabaseTrailerRepository extends SupabaseCollection<Trailer, Trail
 @Injectable()
 export class SupabaseCustomerRepository extends SupabaseCollection<Customer, CustomerQuery> implements CustomerRepository {
   protected readonly table = 'customers';
+  protected override readonly readFrom = 'customers_visible';
   protected readonly searchColumns = ['name', 'legal_name', 'code', 'city', 'contact_name', 'tax_id'];
   protected readonly defaultSort: SortSpec = { field: 'name', direction: 'asc' };
   protected override readonly moneyFields = ['creditLimit', 'outstandingBalance'];

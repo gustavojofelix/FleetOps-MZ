@@ -121,7 +121,9 @@
         </table>
         <p class="text-xs muted">
           {{ 'settings.preferences.ratesEffective' | t: { date: (ratesEffectiveDate() | fmtDate: 'medium') } }}
-          · <a routerLink="/settings" [queryParams]="{ tab: 'rates' }">{{ 'settings.preferences.ratesManage' | t }}</a>
+          <ng-container *appCan="'settings.manage'"
+            >· <a routerLink="/settings" [queryParams]="{ tab: 'rates' }">{{ 'settings.preferences.ratesManage' | t }}</a></ng-container
+          >
         </p>
       </div>
     </fieldset>

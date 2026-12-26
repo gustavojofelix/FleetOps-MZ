@@ -28,6 +28,7 @@ import { TripLocation } from '../trip-location/trip-location';
 import { TripInspections } from '../trip-inspections/trip-inspections';
 import { TripActions } from '../trip-actions.service';
 import { isTripEditable } from '../trip-filters';
+import { TripRevenueDialog } from '../trip-revenue-dialog/trip-revenue-dialog';
 import { TripNoteDialog } from '../trip-note-dialog/trip-note-dialog';
 import { TripStatusDialog } from '../trip-status-dialog/trip-status-dialog';
 import { CanDirective } from '../../../shared/ui/can/can.directive';
@@ -75,6 +76,7 @@ const EVENT_ICONS: Record<TripEvent['type'], IconName> = {
     TripInspections,
     TripStatusDialog,
     TripNoteDialog,
+    TripRevenueDialog,
     CanDirective,
   ],
   templateUrl: './trip-detail-page.html',
@@ -101,6 +103,7 @@ export class TripDetailPage {
   protected readonly buckets = COST_BUCKETS;
   protected readonly statusTarget = signal<Trip | null>(null);
   protected readonly noteTarget = signal<Trip | null>(null);
+  protected readonly revenueTarget = signal<Trip | null>(null);
 
   private readonly tripQuery = createQuery(
     () => ({ id: this.id(), version: this.tripRepo.changes() }),

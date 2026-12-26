@@ -1,7 +1,7 @@
 <div class="page dashboard">
   <app-page-header [title]="'dashboard.title' | t" [subtitle]="subtitle()">
     <ng-container meta>
-      <app-simulated-notice [always]="metrics().mixedCurrencies" />
+      <app-simulated-notice *appCan="'costs.view'" [always]="metrics().mixedCurrencies" />
     </ng-container>
     <ng-container actions>
       <div class="dashboard__period">
@@ -37,8 +37,8 @@
   <app-fleet-map />
 
   <!-- Revenue trend + alerts -->
-  <div class="grid grid--main-side">
-    <section class="card" aria-labelledby="dash-revenue-title">
+  <div class="grid" [class.grid--main-side]="canSeeRevenue()">
+    <section *appCan="'revenue.view'" class="card" aria-labelledby="dash-revenue-title">
       <header class="card__header">
         <div>
           <h2 class="card__title" id="dash-revenue-title">{{ 'dashboard.charts.revenueTitle' | t }}</h2>
@@ -163,7 +163,7 @@
   </div>
 
   <!-- Cost trends -->
-  <div class="dashboard__charts">
+  <div *appCan="'costs.view'" class="dashboard__charts">
     <section class="card" aria-labelledby="dash-fuel-title">
       <header class="card__header">
         <div>

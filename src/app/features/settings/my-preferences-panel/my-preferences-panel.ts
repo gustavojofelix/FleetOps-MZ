@@ -12,11 +12,12 @@ import { ThemeService } from '../../../core/state/theme.service';
 import { Icon } from '../../../shared/ui/icon/icon';
 import { IconName } from '../../../shared/ui/icon/icon-registry';
 import { SettingsScope } from '../settings-scope/settings-scope';
+import { CanDirective } from '../../../shared/ui/can/can.directive';
 
 /** Personal preferences: applied and stored locally as soon as they change (no save button). */
 @Component({
   selector: 'app-my-preferences-panel',
-  imports: [RouterLink, TranslatePipe, ...FORMAT_PIPES, Icon, SettingsScope],
+  imports: [CanDirective, RouterLink, TranslatePipe, ...FORMAT_PIPES, Icon, SettingsScope],
   templateUrl: './my-preferences-panel.html',
   styleUrl: './my-preferences-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -210,6 +210,8 @@ export const trips = {
     scheduleDescription: 'Datas e horas previstas de partida e chegada.',
     commercial: 'Condições comerciais',
     commercialDescription: 'Valor do frete acordado com o cliente.',
+    notes: 'Observações',
+    notesDescription: 'Informação útil para quem acompanha a viagem.',
   },
   form: {
     newTitle: 'Nova viagem',
@@ -265,6 +267,8 @@ export const trips = {
     noteRequired: 'Escreva a nota.',
   },
   detail: {
+    setRevenue: 'Definir valor',
+    changeRevenue: 'Alterar valor',
     byDriver: 'Motorista',
     driverDeclined: 'O motorista não pode fazer esta viagem:',
     backToList: 'Viagens',
@@ -325,6 +329,13 @@ export const trips = {
       planned: 'As horas reais são limpas e os recursos libertados.',
     },
   },
+  noRevenue: 'Sem valor',
+  revenueDialog: {
+    title: 'Valor da viagem',
+    description: 'O que é cobrado ao cliente pela viagem {reference}.',
+    required: 'Indique um valor superior a zero.',
+    confirm: 'Guardar valor',
+  },
   noteDialog: {
     title: 'Adicionar nota',
     description: 'A nota fica registada no histórico da viagem {reference}.',
@@ -343,6 +354,7 @@ export const trips = {
     deleted: 'Viagem {reference} eliminada.',
     statusChanged: 'Viagem {reference}: {status}.',
     noteAdded: 'Nota adicionada à viagem {reference}.',
+    revenueSet: 'Valor da viagem {reference} guardado.',
     cannotDelete: 'Só viagens planeadas ou canceladas podem ser eliminadas. Cancele a viagem ou mantenha-a para histórico.',
     cannotEdit: 'Só viagens planeadas ou em preparação podem ser editadas.',
   },

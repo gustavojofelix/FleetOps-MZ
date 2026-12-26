@@ -31,6 +31,11 @@ export abstract class SupabaseCollection<T extends { id: string }, Q extends Lis
   readonly changes = this.version.asReadonly();
 
   protected abstract readonly table: string;
+  /**
+   * View to read from, when some columns of the table are only for some roles: it has the same
+   * columns, null where the role may not see them. Writes always go to the table.
+   */
+  protected readonly readFrom: string | null = null;
   /** PostgREST select, e.g. `'*, vehicle_status_changes(*)'`. */
   protected readonly select: string = '*';
   /** Columns matched (ilike) by the free-text search. */
@@ -72,7 +77,7 @@ export abstract class SupabaseCollection<T extends { id: string }, Q extends Lis
 
   /** Number of rows matching the query, without reading them. */
   async count(query: Q = {} as Q): Promise<number> {
-    let request = this.client.from(this.table).select('id', { count: 'exact', head: true });
+    let request = this.client.from(this.source).select('id', { count: 'exact', head: true });
     request = this.search(this.applyFilters(request, query), query);
     const { error, count } = await request;
     if (error) throw toError(error);
@@ -85,7 +90,7 @@ export abstract class SupabaseCollection<T extends { id: string }, Q extends Lis
 
   async getById(id: string): Promise<T | undefined> {
     if (!isUuid(id)) return undefined;
-    const { data, error } = await this.order(this.client.from(this.table).select(this.select).eq('id', id)).maybeSingle();
+    const { data, error } = await this.order(this.client.from(this.source).select(this.select).eq('id', id)).maybeSingle();
     if (error) throw toError(error);
     return data ? this.fromRow(data as unknown as Row) : undefined;
   }
@@ -96,7 +101,7 @@ export abstract class SupabaseCollection<T extends { id: string }, Q extends Lis
     for (let start = 0; start < unique.length; start += IDS_PER_REQUEST) {
       const chunk = unique.slice(start, start + IDS_PER_REQUEST);
       requests.push(
-        Promise.resolve(this.order(this.client.from(this.table).select(this.select).in('id', chunk))).then(({ data, error }) => {
+        Promise.resolve(this.order(this.client.from(this.source).select(this.select).in('id', chunk))).then(({ data, error }) => {
           if (error) throw toError(error);
           return (data ?? []) as Row[];
         }),
@@ -107,17 +112,17 @@ export abstract class SupabaseCollection<T extends { id: string }, Q extends Lis
 
   async create(input: EntityInput<T>): Promise<T> {
     const row = { ...this.toRow(input as Partial<EntityInput<T>>), organization_id: this.organization.organizationId() };
-    const { data, error } = await this.client.from(this.table).insert(row).select(this.select).single();
+    const { data, error } = await this.client.from(this.table).insert(row).select(this.returning).single();
     if (error) throw toError(error);
     this.bump();
-    return this.fromRow(data as unknown as Row);
+    return this.written(data as unknown as Row);
   }
 
   async update(id: string, changes: Partial<EntityInput<T>>): Promise<T> {
-    const { data, error } = await this.client.from(this.table).update(this.toRow(changes)).eq('id', id).select(this.select).single();
+    const { data, error } = await this.client.from(this.table).update(this.toRow(changes)).eq('id', id).select(this.returning).single();
     if (error) throw toError(error);
     this.bump();
-    return this.fromRow(data as unknown as Row);
+    return this.written(data as unknown as Row);
   }
 
   async delete(id: string): Promise<void> {
@@ -139,11 +144,28 @@ export abstract class SupabaseCollection<T extends { id: string }, Q extends Lis
     this.bump();
   }
 
+  private get source(): string {
+    return this.readFrom ?? this.table;
+  }
+
+  /** A write to a table with hidden columns can only answer with the id. */
+  private get returning(): string {
+    return this.readFrom ? 'id' : this.select;
+  }
+
+  private async written(row: Row): Promise<T> {
+    if (!this.readFrom) return this.fromRow(row);
+    const item = await this.getById(row['id'] as string);
+    if (!item) throw new Error(`${this.table} ${String(row['id'])} not found`);
+    return item;
+  }
+
   protected fromRow(row: Row): T {
     const item: Row = {};
     for (const [column, value] of Object.entries(row)) item[toCamel(column)] = value;
     for (const field of this.moneyFields) {
-      item[field] = { amount: Number(item[`${field}Amount`] ?? 0), currency: item[`${field}Currency`] as CurrencyCode } satisfies Money;
+      // Null when the role may not see it: the screens leave it out (revenue.view).
+      item[field] = { amount: Number(item[`${field}Amount`] ?? 0), currency: (item[`${field}Currency`] ?? 'MZN') as CurrencyCode } satisfies Money;
       delete item[`${field}Amount`];
       delete item[`${field}Currency`];
     }
@@ -170,7 +192,7 @@ export abstract class SupabaseCollection<T extends { id: string }, Q extends Lis
   /** Select with the query's filters, search and sort (always ending on `id`, so blocks never overlap). */
   private filtered(query: Q, withCount: boolean): FilterBuilder {
     const columns = this.selectFor(query);
-    const select = this.client.from(this.table).select(columns, withCount ? { count: 'exact' } : undefined);
+    const select = this.client.from(this.source).select(columns, withCount ? { count: 'exact' } : undefined);
     const request = this.search(this.applyFilters(select, query), query);
     const sort = query.sort ?? this.defaultSort;
     return this.order(request.order(this.sortColumn(sort.field), { ascending: sort.direction === 'asc' }).order('id'), columns);

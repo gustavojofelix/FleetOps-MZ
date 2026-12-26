@@ -7,16 +7,14 @@ import { EntityDirectory } from './entity-directory.service';
 import { PermissionService } from './permission.service';
 
 /**
- * Keeps a screen for the roles that have the permission; others go back to the dashboard.
- * A convenience only: the database refuses the data to anyone else (RLS).
+ * Keeps a screen for the roles that have the route's `data.permission`; others go back to the
+ * dashboard. A convenience only: the database refuses the data to anyone else (RLS).
  */
-export function permissionGuard(permission: Permission): CanActivateFn {
-  return async () => {
-    const permissions = inject(PermissionService);
-    const router = inject(Router);
-    // The role comes from the members list: wait for it before deciding.
-    const loaded = toObservable(inject(EntityDirectory).loading).pipe(filter((loading) => !loading));
-    await firstValueFrom(loaded);
-    return permissions.can(permission) ? true : router.createUrlTree(['/dashboard']);
-  };
-}
+export const permissionGuard: CanActivateFn = async (route) => {
+  const permissions = inject(PermissionService);
+  const router = inject(Router);
+  // The role comes from the members list: wait for it before deciding.
+  const loaded = toObservable(inject(EntityDirectory).loading).pipe(filter((loading) => !loading));
+  await firstValueFrom(loaded);
+  return permissions.can(route.data['permission'] as Permission) ? true : router.createUrlTree(['/dashboard']);
+};

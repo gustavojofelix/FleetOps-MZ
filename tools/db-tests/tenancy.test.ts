@@ -62,8 +62,10 @@ describe('tenancy and roles', () => {
   });
 
   describe.each(TENANT_TABLES)('%s', (table) => {
-    it('is readable by every member of the organization', async () => {
-      for (const role of ROLES) {
+    it('is readable by every member who may see it', async () => {
+      // The dispatcher does not see costs (role-visibility.test.ts).
+      const readers = ROLES.filter((role) => role !== 'dispatcher' || !['fuel_records', 'expenses'].includes(table));
+      for (const role of readers) {
         const count = await db.as(members[role], (s) => s.value<number>(`select count(*)::int from public.${table}`));
         expect(count, role).toBeGreaterThan(0);
       }

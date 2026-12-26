@@ -182,7 +182,7 @@ describe('documents and notifications of the driver', () => {
       expect((await types()).sort()).toEqual(['tripAssigned', 'tripScheduleChanged', 'tripUpdated']);
       // Money and the office's preparations are not news for the driver.
       await db.admin('delete from private.driver_notifications');
-      await office('update public.trips set revenue_amount = 5000 where id = $1', [trip]);
+      await db.admin('update public.trips set revenue_amount = 5000 where id = $1', [trip]);
       await office(`select public.change_trip_status($1, 'preparing')`, [trip]);
       expect(await types()).toEqual([]);
 

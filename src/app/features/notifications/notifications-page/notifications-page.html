@@ -1,7 +1,7 @@
 <div class="page">
   <app-page-header [title]="'notifications.title' | t" [subtitle]="subtitle()">
     <ng-container actions>
-      <a class="btn btn--ghost" routerLink="/settings" [queryParams]="{ tab: 'notifications' }">
+      <a *appCan="'settings.manage'" class="btn btn--ghost" routerLink="/settings" [queryParams]="{ tab: 'notifications' }">
         <app-icon name="sliders" [size]="16" />
         {{ 'notifications.preferencesLink' | t }}
       </a>

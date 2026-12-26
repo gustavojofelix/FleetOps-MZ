@@ -213,6 +213,8 @@ export const trips: TranslationOf<typeof source> = {
     scheduleDescription: 'Planned departure and arrival dates and times.',
     commercial: 'Commercial terms',
     commercialDescription: 'Freight amount agreed with the customer.',
+    notes: 'Notes',
+    notesDescription: 'Useful information for whoever follows the trip.',
   },
   form: {
     newTitle: 'New trip',
@@ -268,6 +270,8 @@ export const trips: TranslationOf<typeof source> = {
     noteRequired: 'Write the note.',
   },
   detail: {
+    setRevenue: 'Set value',
+    changeRevenue: 'Change value',
     byDriver: 'Driver',
     driverDeclined: 'The driver cannot take this trip:',
     backToList: 'Trips',
@@ -328,6 +332,13 @@ export const trips: TranslationOf<typeof source> = {
       planned: 'Actual times are cleared and resources released.',
     },
   },
+  noRevenue: 'No value',
+  revenueDialog: {
+    title: 'Trip value',
+    description: 'What the customer is charged for trip {reference}.',
+    required: 'Enter an amount above zero.',
+    confirm: 'Save value',
+  },
   noteDialog: {
     title: 'Add note',
     description: 'The note is recorded in the history of trip {reference}.',
@@ -346,6 +357,7 @@ export const trips: TranslationOf<typeof source> = {
     deleted: 'Trip {reference} deleted.',
     statusChanged: 'Trip {reference}: {status}.',
     noteAdded: 'Note added to trip {reference}.',
+    revenueSet: 'Value of trip {reference} saved.',
     cannotDelete: 'Only planned or cancelled trips can be deleted. Cancel the trip or keep it for the record.',
     cannotEdit: 'Only planned or preparing trips can be edited.',
   },

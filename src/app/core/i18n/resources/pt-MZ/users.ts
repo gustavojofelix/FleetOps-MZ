@@ -20,7 +20,7 @@ export const users = {
     owner: 'Titular da conta da organização. Tem acesso total e não pode ser despromovido nem desactivado.',
     admin: 'Gere utilizadores, definições da empresa e todos os módulos operacionais e financeiros.',
     fleet_manager: 'Gere viaturas, motoristas, semi-reboques, documentos, manutenção e viagens, e regista custos.',
-    dispatcher: 'Planeia e acompanha viagens, actualiza estados e consulta a frota.',
+    dispatcher: 'Planeia e acompanha viagens, actualiza estados e consulta a frota. Não vê custos, receita nem margens.',
     finance: 'Regista e aprova despesas, consulta custos, rentabilidade e relatórios.',
     viewer: 'Consulta a frota, viagens, custos e relatórios sem poder alterar dados.',
   },
@@ -137,10 +137,15 @@ export const users = {
       manage: 'Registar custos',
       approve: 'Aprovar despesas',
     },
+    revenue: {
+      view: 'Consultar receita',
+      manage: 'Definir valores',
+    },
     reports: {
       view: 'Consultar relatórios',
     },
     documents: {
+      view: 'Consultar documentos',
       manage: 'Gerir documentos',
     },
     users: {
@@ -152,22 +157,27 @@ export const users = {
   },
   permissionDescriptions: {
     fleet: {
-      view: 'Ver viaturas, motoristas e semi-reboques.',
-      manage: 'Criar, editar e alterar o estado de viaturas, motoristas e semi-reboques.',
+      view: 'Ver viaturas, motoristas, semi-reboques e ordens de manutenção.',
+      manage: 'Criar, editar e alterar o estado de viaturas, motoristas, semi-reboques e ordens de manutenção.',
     },
     trips: {
       view: 'Ver viagens, despacho e respectivo histórico.',
       manage: 'Criar viagens e actualizar o seu estado.',
     },
     costs: {
-      view: 'Ver combustível, despesas, manutenção e rentabilidade.',
-      manage: 'Registar abastecimentos, despesas e ordens de manutenção.',
+      view: 'Ver combustível, despesas e custos de manutenção.',
+      manage: 'Registar abastecimentos e despesas.',
       approve: 'Aprovar ou rejeitar despesas submetidas.',
+    },
+    revenue: {
+      view: 'Ver o valor das viagens, margens, rentabilidade, crédito e saldo dos clientes.',
+      manage: 'Definir o valor das viagens e o crédito dos clientes.',
     },
     reports: {
       view: 'Abrir e exportar relatórios.',
     },
     documents: {
+      view: 'Ver documentos, licenças e respectivas validades.',
       manage: 'Carregar e renovar documentos e licenças.',
     },
     users: {

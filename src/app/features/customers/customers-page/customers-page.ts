@@ -12,6 +12,7 @@ import { TranslationService } from '../../../core/i18n/translation.service';
 import { CUSTOMER_SEGMENTS, CUSTOMER_STATUSES, Customer, CustomerSegment, CustomerStatus } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
+import { PermissionService } from '../../../core/services/permission.service';
 import { ConfirmService } from '../../../shared/ui/confirm-dialog/confirm.service';
 import { Dropdown, DropdownTrigger } from '../../../shared/ui/dropdown/dropdown';
 import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
@@ -79,6 +80,7 @@ export class CustomersPage {
   private readonly currency = inject(CurrencyService);
   private readonly clock = inject(ClockService);
   protected readonly directory = inject(EntityDirectory);
+  private readonly permissions = inject(PermissionService);
 
   /** Query params (bound by the router) so dashboard links can pre-filter the list. */
   readonly status = input<string | undefined>();
@@ -227,6 +229,7 @@ export class CustomersPage {
   protected exportCsv(): void {
     const t = (key: string, params?: Record<string, string>) => this.i18n.t(key, params);
     const reporting = this.currency.display();
+    const money = this.permissions.can('revenue.view');
     const sorted = sortItems(this.rows(), this.list.sort(), (row, field) => this.sortValue(row, field));
     const toDisplay = (value: number) => this.currency.reportingToDisplay(value).amount;
     downloadCsv(
@@ -245,10 +248,14 @@ export class CustomersPage {
         t('customers.fields.preferredCurrency'),
         t('customers.csv.tripsPeriod'),
         t('customers.csv.tripsTotal'),
-        t('customers.csv.revenuePeriod', { currency: reporting }),
-        t('customers.csv.revenueTotal', { currency: reporting }),
-        t('customers.csv.outstanding'),
-        t('common.labels.currency'),
+        ...(money
+          ? [
+              t('customers.csv.revenuePeriod', { currency: reporting }),
+              t('customers.csv.revenueTotal', { currency: reporting }),
+              t('customers.csv.outstanding'),
+              t('common.labels.currency'),
+            ]
+          : []),
         t('customers.fields.status'),
       ],
       sorted.map(({ customer: c, metrics: m }) => [
@@ -265,10 +272,7 @@ export class CustomersPage {
         c.preferredCurrency,
         m.tripsInPeriod,
         m.tripsTotal,
-        toDisplay(m.revenueInPeriod),
-        toDisplay(m.revenueTotal),
-        c.outstandingBalance.amount,
-        c.outstandingBalance.currency,
+        ...(money ? [toDisplay(m.revenueInPeriod), toDisplay(m.revenueTotal), c.outstandingBalance.amount, c.outstandingBalance.currency] : []),
         t(`customers.status.${c.status}`),
       ]),
     );

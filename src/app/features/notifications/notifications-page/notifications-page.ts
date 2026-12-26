@@ -16,6 +16,7 @@ import { IconName } from '../../../shared/ui/icon/icon-registry';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
+import { CanDirective } from '../../../shared/ui/can/can.directive';
 
 type ReadFilter = 'all' | 'unread';
 
@@ -37,7 +38,7 @@ const CATEGORY_ICONS: Readonly<Record<NotificationCategory, IconName>> = {
 /** Notification center: category and read filters, list grouped by day, read state per item. */
 @Component({
   selector: 'app-notifications-page',
-  imports: [RouterLink, TranslatePipe, ...FORMAT_PIPES, PageHeader, EmptyState, Icon, StatusBadge],
+  imports: [CanDirective, RouterLink, TranslatePipe, ...FORMAT_PIPES, PageHeader, EmptyState, Icon, StatusBadge],
   templateUrl: './notifications-page.html',
   styleUrl: './notifications-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

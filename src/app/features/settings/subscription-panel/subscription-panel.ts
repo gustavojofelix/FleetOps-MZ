@@ -35,7 +35,7 @@ export class SubscriptionPanel {
 
   protected readonly badges = STATUS_BADGES;
   /** Payments are shown to who the database shows them to (owner, admin, finance). */
-  protected readonly canSeePayments = computed(() => this.permissions.can(['settings.manage', 'costs.approve']));
+  protected readonly canSeePayments = computed(() => this.permissions.roleAllows('settings.manage') || this.permissions.roleAllows('costs.approve'));
 
   protected readonly query = createQuery(
     () => this.canSeePayments(),

@@ -10,6 +10,7 @@ import { TranslationService } from '../../../core/i18n/translation.service';
 import { ACTIVE_TRIP_STATUSES, FINISHED_TRIP_STATUSES } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
+import { PermissionService } from '../../../core/services/permission.service';
 import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
 import { ExpiryBadge } from '../../../shared/ui/expiry-badge/expiry-badge';
 import { Icon } from '../../../shared/ui/icon/icon';
@@ -68,8 +69,9 @@ export class VehicleDetailPage {
   private readonly i18n = inject(TranslationService);
   private readonly toast = inject(ToastService);
 
-  protected readonly tabs = TABS;
-  protected readonly activeTab = linkedSignal<VehicleTab>(() => (TABS.includes(this.tab() as VehicleTab) ? (this.tab() as VehicleTab) : 'overview'));
+  private readonly permissions = inject(PermissionService);
+  protected readonly tabs = computed(() => TABS.filter((tab) => tab !== 'fuel' || this.permissions.can('costs.view')));
+  protected readonly activeTab = linkedSignal<VehicleTab>(() => (this.tabs().includes(this.tab() as VehicleTab) ? (this.tab() as VehicleTab) : 'overview'));
   protected readonly editOpen = signal(false);
   protected readonly statusTarget = signal<Vehicle | null>(null);
 
@@ -167,7 +169,8 @@ export class VehicleDetailPage {
     const delta = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
     if (!delta) return;
     event.preventDefault();
-    const next = TABS[(index + delta + TABS.length) % TABS.length];
+    const tabs = this.tabs();
+    const next = tabs[(index + delta + tabs.length) % tabs.length];
     this.selectTab(next);
     queueMicrotask(() => document.getElementById(`vehicle-tab-${next}`)?.focus());
   }

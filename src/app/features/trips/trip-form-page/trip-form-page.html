@@ -375,28 +375,32 @@
         <section class="card form-card" id="trip-section-commercial" aria-labelledby="trip-section-commercial-title">
           <header class="card__header card__header--bordered">
             <div>
-              <h2 class="card__title" id="trip-section-commercial-title"><span class="form-card__step">5</span>{{ 'trips.sections.commercial' | t }}</h2>
-              <p class="card__subtitle">{{ 'trips.sections.commercialDescription' | t }}</p>
+              <h2 class="card__title" id="trip-section-commercial-title">
+                <span class="form-card__step">5</span>{{ 'trips.sections.' + (canPrice ? 'commercial' : 'notes') | t }}
+              </h2>
+              <p class="card__subtitle">{{ 'trips.sections.' + (canPrice ? 'commercialDescription' : 'notesDescription') | t }}</p>
             </div>
           </header>
           <div class="card__body">
             <fieldset class="form-reset" [disabled]="saving()">
-              <legend class="visually-hidden">{{ 'trips.sections.commercial' | t }}</legend>
+              <legend class="visually-hidden">{{ 'trips.sections.' + (canPrice ? 'commercial' : 'notes') | t }}</legend>
               <div class="form-grid">
-                <div class="field">
-                  <label class="field__label" for="tf-revenue">{{ 'trips.fields.revenueAmount' | t }}<span class="field__required" aria-hidden="true">*</span></label>
-                  <input id="tf-revenue" class="input" type="number" inputmode="decimal" step="0.01" min="0" formControlName="revenueAmount" />
-                  <app-field-error [control]="form.controls.revenueAmount" />
-                </div>
-                <div class="field">
-                  <label class="field__label" for="tf-currency">{{ 'trips.fields.currency' | t }}<span class="field__required" aria-hidden="true">*</span></label>
-                  <select id="tf-currency" class="select" formControlName="revenueCurrency" aria-describedby="tf-currency-hint">
-                    @for (code of currencies; track code) {
-                      <option [value]="code">{{ code }} — {{ 'currencies.' + code | t }}</option>
-                    }
-                  </select>
-                  <p class="field__hint" id="tf-currency-hint">{{ 'trips.hints.currency' | t }}</p>
-                </div>
+                @if (canPrice) {
+                  <div class="field">
+                    <label class="field__label" for="tf-revenue">{{ 'trips.fields.revenueAmount' | t }}<span class="field__required" aria-hidden="true">*</span></label>
+                    <input id="tf-revenue" class="input" type="number" inputmode="decimal" step="0.01" min="0" formControlName="revenueAmount" />
+                    <app-field-error [control]="form.controls.revenueAmount" />
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="tf-currency">{{ 'trips.fields.currency' | t }}<span class="field__required" aria-hidden="true">*</span></label>
+                    <select id="tf-currency" class="select" formControlName="revenueCurrency" aria-describedby="tf-currency-hint">
+                      @for (code of currencies; track code) {
+                        <option [value]="code">{{ code }} — {{ 'currencies.' + code | t }}</option>
+                      }
+                    </select>
+                    <p class="field__hint" id="tf-currency-hint">{{ 'trips.hints.currency' | t }}</p>
+                  </div>
+                }
                 <div class="field span-full">
                   <label class="field__label" for="tf-notes"
                     >{{ 'trips.fields.notes' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label
@@ -433,7 +437,7 @@
                         {{ i + 1 }}
                       }
                     </span>
-                    <span class="section-nav__label">{{ 'trips.sections.' + section.id | t }}</span>
+                    <span class="section-nav__label">{{ 'trips.sections.' + (section.id === 'commercial' && !canPrice ? 'notes' : section.id) | t }}</span>
                     <span class="visually-hidden">— {{ (section.complete ? 'trips.form.sectionComplete' : 'trips.form.sectionIncomplete') | t }}</span>
                   </button>
                 </li>
@@ -498,19 +502,21 @@
                   }
                 </dd>
               </div>
-              <div>
-                <dt>{{ 'trips.fields.revenue' | t }}</dt>
-                <dd>
-                  @if (v.revenueAmount !== null) {
-                    <span class="strong">{{ v.revenueAmount | amount: v.revenueCurrency }}</span>
-                    @if (revenuePerKm(); as perKm) {
-                      <span class="summary-dl__sub">{{ 'trips.form.revenuePerKm' | t }}: {{ perKm | amount: v.revenueCurrency }}</span>
+              @if (canPrice) {
+                <div>
+                  <dt>{{ 'trips.fields.revenue' | t }}</dt>
+                  <dd>
+                    @if (v.revenueAmount !== null) {
+                      <span class="strong">{{ v.revenueAmount | amount: v.revenueCurrency }}</span>
+                      @if (revenuePerKm(); as perKm) {
+                        <span class="summary-dl__sub">{{ 'trips.form.revenuePerKm' | t }}: {{ perKm | amount: v.revenueCurrency }}</span>
+                      }
+                    } @else {
+                      <span class="subtle">{{ 'trips.form.notSelected' | t }}</span>
                     }
-                  } @else {
-                    <span class="subtle">{{ 'trips.form.notSelected' | t }}</span>
-                  }
-                </dd>
-              </div>
+                  </dd>
+                </div>
+              }
             </dl>
 
             <hr class="divider" />

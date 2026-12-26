@@ -14,7 +14,7 @@
 
   <div class="overview-bar">
     <app-period-filter [period]="period()" (periodChange)="period.set($event)" [presets]="overviewPeriodPresets" />
-    <app-simulated-notice always />
+    <app-simulated-notice *appCan="'costs.view'" always />
   </div>
 
   @let k = kpis();
@@ -50,6 +50,7 @@
       [loading]="loading"
     />
     <app-kpi-card
+      *appCan="'costs.view'"
       icon="coins"
       [label]="'maintenance.kpis.cost' | t"
       [value]="k.cost | reporting: { wholeUnits: true }"
@@ -65,8 +66,8 @@
     />
   </div>
 
-  <div class="overview-grid">
-    <section class="card">
+  <div [class.overview-grid]="canSeeCosts()">
+    <section *appCan="'costs.view'" class="card">
       <header class="card__header">
         <div>
           <h2 class="card__title">{{ 'maintenance.charts.monthlyTitle' | t }}</h2>
@@ -89,7 +90,7 @@
       </div>
     </section>
 
-    <section class="card">
+    <section *appCan="'costs.view'" class="card">
       <header class="card__header">
         <div>
           <h2 class="card__title">{{ 'maintenance.charts.byTypeTitle' | t }}</h2>
@@ -305,7 +306,7 @@
                     <app-icon [name]="list.sortIcon('odometerKm')" [size]="14" />
                   </button>
                 </th>
-                <th scope="col" class="num" [attr.aria-sort]="list.ariaSort('totalCost')">
+                <th *appCan="'costs.view'" scope="col" class="num" [attr.aria-sort]="list.ariaSort('totalCost')">
                   <button type="button" class="sort-button" [attr.data-active]="list.isSorted('totalCost')" (click)="list.toggleSort('totalCost')">
                     {{ 'maintenance.columns.cost' | t }}
                     <app-icon [name]="list.sortIcon('totalCost')" [size]="14" />
@@ -346,7 +347,7 @@
                     }
                   </td>
                   <td class="num" [attr.data-label]="'maintenance.columns.odometer' | t">{{ m.odometerKm | distance }}</td>
-                  <td class="num" [attr.data-label]="'maintenance.columns.cost' | t">
+                  <td *appCan="'costs.view'" class="num" [attr.data-label]="'maintenance.columns.cost' | t">
                     <span class="strong">{{ row.total | amount: m.currency }}</span>
                     <span class="cell-sub">{{
                       'maintenance.cells.breakdown' | t: { parts: (m.partsCost | amount: m.currency), labour: (m.labourCost | amount: m.currency) }

@@ -12,6 +12,7 @@ import { TranslationService } from '../../../core/i18n/translation.service';
 import { Customer, CustomerStatus, FINISHED_TRIP_STATUSES } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
+import { PermissionService } from '../../../core/services/permission.service';
 import { BarChart } from '../../../shared/ui/charts/bar-chart/bar-chart';
 import { ChartSeries } from '../../../shared/ui/charts/chart.model';
 import { ConfirmService } from '../../../shared/ui/confirm-dialog/confirm.service';
@@ -76,8 +77,10 @@ export class CustomerDetailPage {
   private readonly toast = inject(ToastService);
   private readonly confirm = inject(ConfirmService);
 
-  protected readonly tabs = TABS;
-  protected readonly activeTab = linkedSignal<CustomerTab>(() => (TABS.includes(this.tab() as CustomerTab) ? (this.tab() as CustomerTab) : 'overview'));
+  private readonly permissions = inject(PermissionService);
+  protected readonly canSeeRevenue = computed(() => this.permissions.can('revenue.view'));
+  protected readonly tabs = computed(() => TABS.filter((tab) => tab !== 'revenue' || this.canSeeRevenue()));
+  protected readonly activeTab = linkedSignal<CustomerTab>(() => (this.tabs().includes(this.tab() as CustomerTab) ? (this.tab() as CustomerTab) : 'overview'));
   protected readonly editOpen = signal(false);
   protected readonly statusSaving = signal(false);
 
@@ -170,7 +173,8 @@ export class CustomerDetailPage {
     const delta = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
     if (!delta) return;
     event.preventDefault();
-    const next = TABS[(index + delta + TABS.length) % TABS.length];
+    const tabs = this.tabs();
+    const next = tabs[(index + delta + tabs.length) % tabs.length];
     this.selectTab(next);
     queueMicrotask(() => document.getElementById(`customer-tab-${next}`)?.focus());
   }

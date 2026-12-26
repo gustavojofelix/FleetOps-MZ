@@ -11,6 +11,7 @@ import { TranslationService } from '../../../core/i18n/translation.service';
 import { ACTIVE_TRIP_STATUSES, Trip, TripStatus } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
+import { PermissionService } from '../../../core/services/permission.service';
 import { CompanySettingsService } from '../../../core/state/company-settings.service';
 import { Dropdown, DropdownTrigger } from '../../../shared/ui/dropdown/dropdown';
 import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
@@ -75,6 +76,7 @@ export class TripsPage {
   private readonly clock = inject(ClockService);
   private readonly settings = inject(CompanySettingsService);
   protected readonly directory = inject(EntityDirectory);
+  private readonly permissions = inject(PermissionService);
 
   /** Query params (bound by the router) so dashboard, search and detail pages can deep-link. */
   readonly status = input<string | undefined>();
@@ -259,6 +261,7 @@ export class TripsPage {
     const margins = this.byTrip(await this.analytics.tripProfitability(filters.search?.trim() ? { tripIds: result.items.map((trip) => trip.id) } : filters));
     const t = (key: string) => this.i18n.t(key);
     const reporting = this.settings.reportingCurrency();
+    const money = this.permissions.can('revenue.view');
     downloadCsv(
       `${t('trips.csv.fileName')}-${this.clock.today()}`,
       [
@@ -275,11 +278,15 @@ export class TripsPage {
         t('trips.fields.plannedDeparture'),
         t('trips.fields.plannedArrival'),
         t('common.labels.status'),
-        t('trips.fields.revenueAmount'),
-        t('trips.fields.currency'),
-        t('profitability.metrics.contributionMargin'),
-        t('trips.csv.marginCurrency'),
-        t('trips.csv.marginRatio'),
+        ...(money
+          ? [
+              t('trips.fields.revenueAmount'),
+              t('trips.fields.currency'),
+              t('profitability.metrics.contributionMargin'),
+              t('trips.csv.marginCurrency'),
+              t('trips.csv.marginRatio'),
+            ]
+          : []),
       ],
       result.items.map((trip) => {
         const profit = margins.get(trip.id);
@@ -297,11 +304,15 @@ export class TripsPage {
           this.format.date(trip.plannedDeparture, 'datetime'),
           this.format.date(trip.plannedArrival, 'datetime'),
           t(`trips.status.${trip.status}`),
-          trip.revenue.amount,
-          trip.revenue.currency,
-          profit?.contributionMargin ?? '',
-          reporting,
-          profit?.marginRatio == null ? '' : Math.round(profit.marginRatio * 1000) / 10,
+          ...(money
+            ? [
+                trip.revenue.amount,
+                trip.revenue.currency,
+                profit?.contributionMargin ?? '',
+                reporting,
+                profit?.marginRatio == null ? '' : Math.round(profit.marginRatio * 1000) / 10,
+              ]
+            : []),
         ];
       }),
     );

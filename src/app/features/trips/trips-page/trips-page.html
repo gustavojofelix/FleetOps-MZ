@@ -121,13 +121,13 @@
                       <app-icon [name]="list.sortIcon('status')" [size]="14" />
                     </button>
                   </th>
-                  <th scope="col" class="num" [attr.aria-sort]="list.ariaSort('revenue.amount')">
+                  <th *appCan="'revenue.view'" scope="col" class="num" [attr.aria-sort]="list.ariaSort('revenue.amount')">
                     <button type="button" class="sort-button" [attr.data-active]="list.isSorted('revenue.amount')" (click)="list.toggleSort('revenue.amount')">
                       {{ 'trips.columns.revenue' | t }}
                       <app-icon [name]="list.sortIcon('revenue.amount')" [size]="14" />
                     </button>
                   </th>
-                  <th scope="col" class="num">{{ 'trips.columns.margin' | t }}</th>
+                  <th *appCan="'revenue.view'" scope="col" class="num">{{ 'trips.columns.margin' | t }}</th>
                   <th scope="col" class="data-table__actions">
                     <span class="visually-hidden">{{ 'common.labels.actions' | t }}</span>
                   </th>
@@ -182,8 +182,14 @@
                         </span>
                       }
                     </td>
-                    <td class="num" [attr.data-label]="'trips.columns.revenue' | t"><app-money [value]="trip.revenue" /></td>
-                    <td class="num" [attr.data-label]="'trips.columns.margin' | t">
+                    <td *appCan="'revenue.view'" class="num" [attr.data-label]="'trips.columns.revenue' | t">
+                      @if (trip.revenue.amount || trip.status === 'cancelled') {
+                        <app-money [value]="trip.revenue" />
+                      } @else {
+                        <span class="badge badge--warning">{{ 'trips.noRevenue' | t }}</span>
+                      }
+                    </td>
+                    <td *appCan="'revenue.view'" class="num" [attr.data-label]="'trips.columns.margin' | t">
                       @if (profit && profit.marginRatio !== null) {
                         <span [class.text-danger]="profit.marginRatio < 0">{{ profit.marginRatio | pct }}</span>
                         @if (profit.provisional) {

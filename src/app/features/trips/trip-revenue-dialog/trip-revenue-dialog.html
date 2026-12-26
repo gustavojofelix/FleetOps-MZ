@@ -1,0 +1,51 @@
+@let target = trip();
+<app-modal
+  size="sm"
+  [open]="!!target"
+  [title]="'trips.revenueDialog.title' | t"
+  [description]="target ? ('trips.revenueDialog.description' | t: { reference: target.reference }) : null"
+  [dismissible]="!saving()"
+  (closed)="closed.emit()"
+>
+  @if (target) {
+    <div class="form-grid">
+      <div class="field">
+        <label class="field__label" for="trip-revenue-amount">{{ 'trips.fields.revenueAmount' | t }}<span class="field__required" aria-hidden="true">*</span></label>
+        <input
+          id="trip-revenue-amount"
+          class="input"
+          type="number"
+          inputmode="decimal"
+          step="0.01"
+          min="0"
+          required
+          [attr.aria-invalid]="attempted() && invalid()"
+          [attr.aria-describedby]="attempted() && invalid() ? 'trip-revenue-error' : null"
+          [value]="amount()"
+          [disabled]="saving()"
+          (input)="setAmount($event)"
+        />
+        @if (attempted() && invalid()) {
+          <p class="field__error" id="trip-revenue-error" role="alert">
+            <app-icon name="circle-alert" [size]="14" />
+            {{ 'trips.revenueDialog.required' | t }}
+          </p>
+        }
+      </div>
+      <div class="field">
+        <label class="field__label" for="trip-revenue-currency">{{ 'trips.fields.currency' | t }}</label>
+        <select id="trip-revenue-currency" class="select" [disabled]="saving()" (change)="setCurrency($event)">
+          @for (code of currencies; track code) {
+            <option [value]="code" [selected]="code === currency()">{{ code }} — {{ 'currencies.' + code | t }}</option>
+          }
+        </select>
+      </div>
+    </div>
+  }
+  <ng-container modal-footer>
+    <button type="button" class="btn btn--secondary" [disabled]="saving()" (click)="closed.emit()">{{ 'common.actions.cancel' | t }}</button>
+    <button type="button" class="btn btn--primary" [class.btn--loading]="saving()" [disabled]="saving()" (click)="confirm()">
+      {{ 'trips.revenueDialog.confirm' | t }}
+    </button>
+  </ng-container>
+</app-modal>

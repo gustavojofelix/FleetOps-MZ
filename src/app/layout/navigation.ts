@@ -39,19 +39,19 @@ export const NAVIGATION: readonly NavSection[] = [
     items: [
       { labelKey: 'navigation.fuel', icon: 'fuel', path: '/fuel', permission: 'costs.view' },
       { labelKey: 'navigation.expenses', icon: 'receipt', path: '/expenses', permission: 'costs.view' },
-      { labelKey: 'navigation.maintenance', icon: 'wrench', path: '/maintenance', permission: 'costs.view' },
-      { labelKey: 'navigation.profitability', icon: 'trending-up', path: '/profitability', permission: 'costs.view' },
+      { labelKey: 'navigation.maintenance', icon: 'wrench', path: '/maintenance', permission: 'fleet.view' },
+      { labelKey: 'navigation.profitability', icon: 'trending-up', path: '/profitability', permission: 'revenue.view' },
       { labelKey: 'navigation.reports', icon: 'chart-column', path: '/reports', permission: 'reports.view' },
     ],
   },
   {
     labelKey: 'navigation.sections.administration',
     items: [
-      { labelKey: 'navigation.documents', icon: 'file-text', path: '/documents', permission: 'documents.manage' },
+      { labelKey: 'navigation.documents', icon: 'file-text', path: '/documents', permission: 'documents.view' },
       { labelKey: 'navigation.notifications', icon: 'bell', path: '/notifications' },
       { labelKey: 'navigation.users', icon: 'users', path: '/users', permission: 'users.manage' },
       { labelKey: 'navigation.audit', icon: 'history', path: '/audit', permission: 'settings.manage' },
-      { labelKey: 'navigation.settings', icon: 'settings', path: '/settings', permission: 'settings.manage' },
+      { labelKey: 'navigation.settings', icon: 'settings', path: '/settings' },
     ],
   },
 ];

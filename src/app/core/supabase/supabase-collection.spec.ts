@@ -264,6 +264,34 @@ describe('SupabaseCollection', () => {
     expect(calls).toContainEqual(['eq', 'notification_id', 'n1']);
   });
 
+  it('reads tables with hidden columns through their view and writes to the table', async () => {
+    const { repo, calls } = setup(SupabaseCustomerRepository, { data: customerRow });
+    await repo.getById(customerRow.id);
+    expect(calls[0]).toEqual(['from', 'customers_visible']);
+    calls.length = 0;
+    const saved = await repo.update(customerRow.id, { phone: '84' });
+    // The write can only answer with the id, so the record is read again.
+    expect(calls.filter(([m]) => m === 'from' || m === 'select')).toEqual([
+      ['from', 'customers'],
+      ['select', 'id'],
+      ['from', 'customers_visible'],
+      ['select', '*'],
+    ]);
+    expect(saved.name).toBe('Mina Norte');
+  });
+
+  it('reads amounts the role may not see as zero, in a valid currency', async () => {
+    const hidden = { credit_limit_amount: null, credit_limit_currency: null };
+    const { repo } = setup(SupabaseCustomerRepository, { data: [{ ...customerRow, ...hidden }], count: 1 });
+    expect((await repo.list()).items[0].creditLimit).toEqual({ amount: 0, currency: 'MZN' });
+  });
+
+  it('prices a trip through set_trip_revenue', async () => {
+    const { repo, rpcCalls } = setupTrips({ data: null });
+    await repo.setRevenue('t1', { amount: 900, currency: 'USD' }).catch(() => undefined);
+    expect(rpcCalls[0]).toEqual(['set_trip_revenue', { p_trip_id: 't1', p_amount: 900, p_currency: 'USD' }]);
+  });
+
   it('does not query the database for non-uuid ids', async () => {
     const { repo, calls } = setup(SupabaseVehicleRepository, { data: null });
     expect(await repo.getById('v-001')).toBeUndefined();

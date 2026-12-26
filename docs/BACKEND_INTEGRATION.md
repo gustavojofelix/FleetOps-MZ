@@ -62,7 +62,22 @@ Rules for new migrations:
 | documents | owner, admin, fleet_manager |
 | members, company settings, logo | owner, admin |
 
-Every active member reads all data of their organization. The audit log is read by owner and
+Every active member reads the data of their organization, except that the dispatcher does not see
+the company's money (`20261226090000_role_visibility`):
+
+| Data | Hidden from the dispatcher by |
+|---|---|
+| fuel, expenses, their receipts and notifications | RLS (`private.reads_costs()`) |
+| `trips.revenue_*`, `customers.credit_limit_*` / `outstanding_balance_*`, `maintenance_records.*_cost` | no role can read these columns from the table; the views `trips_visible`, `customers_visible` and `maintenance_records_visible` return them, null for the dispatcher |
+
+- Read those three tables through their view (`readFrom` in `SupabaseCollection`) and write to the
+  table; the write can only return the `id`.
+- **After adding a column to one of them, call `private.publish_visible()` again** with the same
+  arguments, or nobody can read the new column. A test compares the columns.
+- A dispatcher creates trips without a value. Owner, admin, fleet manager and finance set it with
+  `set_trip_revenue()`; finance cannot change anything else of a trip.
+
+The audit log is read by owner and
 admin; subscription payments by owner, admin and finance. When the subscription has ended
 (`private.org_writable()` is false) nobody writes to the business tables; company settings and
 members stay writable.

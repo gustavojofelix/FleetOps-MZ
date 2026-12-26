@@ -1,7 +1,7 @@
 <div class="page">
   <app-page-header [title]="'customers.title' | t" [subtitle]="subtitle()">
     <ng-container meta>
-      <app-simulated-notice always />
+      <app-simulated-notice *appCan="'revenue.view'" always />
     </ng-container>
     <ng-container actions>
       <button type="button" class="btn btn--secondary" [disabled]="!rows().length" (click)="exportCsv()">
@@ -115,13 +115,13 @@
                     <app-icon [name]="list.sortIcon('tripsInPeriod')" [size]="14" />
                   </button>
                 </th>
-                <th scope="col" class="num" [attr.aria-sort]="list.ariaSort('revenueInPeriod')">
+                <th *appCan="'revenue.view'" scope="col" class="num" [attr.aria-sort]="list.ariaSort('revenueInPeriod')">
                   <button type="button" class="sort-button" [attr.data-active]="list.isSorted('revenueInPeriod')" (click)="list.toggleSort('revenueInPeriod')">
                     {{ 'customers.columns.revenue' | t }}
                     <app-icon [name]="list.sortIcon('revenueInPeriod')" [size]="14" />
                   </button>
                 </th>
-                <th scope="col" class="num" [attr.aria-sort]="list.ariaSort('outstanding')">
+                <th *appCan="'revenue.view'" scope="col" class="num" [attr.aria-sort]="list.ariaSort('outstanding')">
                   <button type="button" class="sort-button" [attr.data-active]="list.isSorted('outstanding')" (click)="list.toggleSort('outstanding')">
                     {{ 'customers.columns.outstanding' | t }}
                     <app-icon [name]="list.sortIcon('outstanding')" [size]="14" />
@@ -168,11 +168,11 @@
                     <span class="cell-strong">{{ row.metrics.tripsInPeriod | num }}</span>
                     <span class="cell-sub">{{ 'customers.metrics.allTime' | t }}: {{ row.metrics.tripsTotal | num }}</span>
                   </td>
-                  <td class="num" [attr.data-label]="'customers.columns.revenue' | t">
+                  <td *appCan="'revenue.view'" class="num" [attr.data-label]="'customers.columns.revenue' | t">
                     <span class="cell-strong nowrap">{{ row.metrics.revenueInPeriod | reporting: { wholeUnits: true } }}</span>
                     <span class="cell-sub nowrap">{{ 'customers.metrics.allTime' | t }}: {{ row.metrics.revenueTotal | reporting: { wholeUnits: true } }}</span>
                   </td>
-                  <td class="num" [attr.data-label]="'customers.columns.outstanding' | t">
+                  <td *appCan="'revenue.view'" class="num" [attr.data-label]="'customers.columns.outstanding' | t">
                     <span class="cell-strong nowrap">{{ c.outstandingBalance | money }}</span>
                     <span class="cell-sub">
                       <span class="demo-tag" tabindex="0" [appTooltip]="'customers.demoFigureHint' | t">{{ 'customers.demoFigure' | t }}</span>

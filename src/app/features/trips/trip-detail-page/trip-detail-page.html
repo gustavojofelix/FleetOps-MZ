@@ -312,7 +312,7 @@
         </section>
 
         <!-- Costs -->
-        <section class="card">
+        <section *appCan="'costs.view'" class="card">
           <header class="card__header">
             <div>
               <h2 class="card__title">{{ 'trips.detail.costs' | t }}</h2>
@@ -432,7 +432,7 @@
 
       <div class="stack">
         <!-- Profitability -->
-        <section class="card">
+        <section *appCan="'revenue.view'" class="card">
           <header class="card__header">
             <h2 class="card__title">{{ 'trips.detail.profitability' | t }}</h2>
             @if (profit()?.provisional) {
@@ -442,6 +442,11 @@
                 <span class="visually-hidden">— {{ 'profitability.labels.provisionalHint' | t }}</span>
               </span>
             }
+            @if (t.status !== 'cancelled') {
+              <button *appCan="'revenue.manage'" type="button" class="btn btn--secondary btn--sm" (click)="revenueTarget.set(t)">
+                <app-icon name="banknote" [size]="14" /> {{ (t.revenue.amount ? 'trips.detail.changeRevenue' : 'trips.detail.setRevenue') | t }}
+              </button>
+            }
           </header>
           @if (profit(); as p) {
             <div class="card__body stack">
@@ -449,7 +454,11 @@
                 <li>
                   <span class="kv-list__label">{{ 'profitability.metrics.revenue' | t }}</span>
                   <span class="kv-list__value">
-                    {{ p.revenue | reporting }}
+                    @if (t.revenue.amount || t.status === 'cancelled') {
+                      {{ p.revenue | reporting }}
+                    } @else {
+                      <span class="badge badge--warning">{{ 'trips.noRevenue' | t }}</span>
+                    }
                     @if (p.revenueOriginal.currency !== p.currency) {
                       <span class="cell-sub muted text-xs">{{ p.revenueOriginal | money }}</span>
                     }
@@ -619,6 +628,7 @@
     </div>
 
     <app-trip-status-dialog [trip]="statusTarget()" (closed)="statusTarget.set(null)" />
+    <app-trip-revenue-dialog [trip]="revenueTarget()" [preferredCurrency]="customer()?.preferredCurrency" (closed)="revenueTarget.set(null)" />
     <app-trip-note-dialog [trip]="noteTarget()" (closed)="noteTarget.set(null)" />
   } @else if (loading()) {
     <div class="stack" role="status" [attr.aria-label]="'common.states.loading' | t">

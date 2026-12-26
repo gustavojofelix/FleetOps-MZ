@@ -213,7 +213,7 @@
                       <th scope="col">{{ 'common.labels.driver' | t }}</th>
                       <th scope="col">{{ 'common.labels.date' | t }}</th>
                       <th scope="col">{{ 'common.labels.status' | t }}</th>
-                      <th scope="col" class="num">{{ 'profitability.metrics.revenue' | t }}</th>
+                      <th *appCan="'revenue.view'" scope="col" class="num">{{ 'profitability.metrics.revenue' | t }}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -230,7 +230,7 @@
                         <td [attr.data-label]="'common.labels.driver' | t">{{ directory.driverName(trip.driverId) }}</td>
                         <td [attr.data-label]="'common.labels.date' | t">{{ trip.plannedDeparture | fmtDate }}</td>
                         <td [attr.data-label]="'common.labels.status' | t"><app-status-badge kind="trip" [value]="trip.status" /></td>
-                        <td class="num" [attr.data-label]="'profitability.metrics.revenue' | t"><app-money [value]="trip.revenue" /></td>
+                        <td *appCan="'revenue.view'" class="num" [attr.data-label]="'profitability.metrics.revenue' | t"><app-money [value]="trip.revenue" /></td>
                       </tr>
                     }
                   </tbody>

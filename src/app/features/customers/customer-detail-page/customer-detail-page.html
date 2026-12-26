@@ -4,7 +4,7 @@
     <app-page-header [title]="c.name" [subtitle]="c.code + ' · ' + c.legalName + ' · ' + ('customers.segments.' + c.segment | t)" [breadcrumbs]="breadcrumbs()">
       <ng-container meta>
         <app-status-badge kind="customer" [value]="c.status" />
-        <app-simulated-notice always />
+        <app-simulated-notice *appCan="'revenue.view'" always />
       </ng-container>
       <ng-container actions>
         <button
@@ -39,19 +39,21 @@
         [queryParams]="{ customerId: c.id }"
       />
       <app-kpi-card
+        *appCan="'revenue.view'"
         icon="banknote"
         [label]="'customers.detail.kpis.revenue' | t"
         [value]="metrics().revenueTotal | reporting: { wholeUnits: true }"
         [hint]="'customers.detail.kpis.revenueHint' | t"
       />
       <app-kpi-card
+        *appCan="'revenue.view'"
         icon="percent"
         [label]="'customers.detail.kpis.margin' | t"
         [value]="metrics().averageMarginRatio === null ? '—' : (metrics().averageMarginRatio | pct)"
         [hint]="metrics().finishedTrips ? ('customers.detail.kpis.marginHint' | t: { count: metrics().finishedTrips }) : ('customers.detail.kpis.marginNone' | t)"
       />
 
-      <section class="credit-kpi" [attr.aria-label]="'customers.detail.kpis.outstanding' | t">
+      <section *appCan="'revenue.view'" class="credit-kpi" [attr.aria-label]="'customers.detail.kpis.outstanding' | t">
         <div class="credit-kpi__head">
           <span class="credit-kpi__label">{{ 'customers.detail.kpis.outstanding' | t }}</span>
           <span class="demo-tag" tabindex="0" [appTooltip]="'customers.demoFigureHint' | t">{{ 'customers.demoFigure' | t }}</span>
@@ -82,7 +84,7 @@
       </section>
     </div>
 
-    @if (credit_ && credit_.level !== 'ok') {
+    @if (canSeeRevenue() && credit_ && credit_.level !== 'ok') {
       <p class="alert" [class.alert--warning]="credit_.level === 'warning'" [class.alert--danger]="credit_.level === 'danger'" role="status">
         <app-icon name="triangle-alert" [size]="16" />
         <span>
@@ -93,7 +95,7 @@
     }
 
     <div class="tabs detail-tabs" role="tablist" [attr.aria-label]="c.name">
-      @for (tab of tabs; track tab; let i = $index) {
+      @for (tab of tabs(); track tab; let i = $index) {
         <button
           type="button"
           class="tab"
@@ -159,11 +161,11 @@
                         <span class="mono">{{ c.preferredCurrency }}</span> · {{ currencyName(c) }}
                       </dd>
                     </div>
-                    <div>
+                    <div *appCan="'revenue.view'">
                       <dt>{{ 'customers.fields.creditLimit' | t }}</dt>
                       <dd>{{ c.creditLimit.amount ? (c.creditLimit | money: { wholeUnits: true }) : ('customers.detail.kpis.noCreditLimit' | t) }}</dd>
                     </div>
-                    <div>
+                    <div *appCan="'revenue.view'">
                       <dt>{{ 'customers.fields.outstandingBalance' | t }}</dt>
                       <dd>
                         {{ c.outstandingBalance | money }}
@@ -294,8 +296,8 @@
                       <th scope="col">{{ 'common.labels.route' | t }}</th>
                       <th scope="col">{{ 'common.labels.date' | t }}</th>
                       <th scope="col">{{ 'common.labels.status' | t }}</th>
-                      <th scope="col" class="num">{{ 'customers.columns.revenue' | t }}</th>
-                      <th scope="col" class="num">
+                      <th *appCan="'revenue.view'" scope="col" class="num">{{ 'customers.columns.revenue' | t }}</th>
+                      <th *appCan="'revenue.view'" scope="col" class="num">
                         <span [appTooltip]="'customers.detail.marginHelp' | t" tabindex="0">{{ 'customers.columns.margin' | t }}</span>
                       </th>
                     </tr>
@@ -310,8 +312,8 @@
                         <td [attr.data-label]="'common.labels.route' | t">{{ directory.routeLabel(entry.trip) }}</td>
                         <td [attr.data-label]="'common.labels.date' | t">{{ entry.trip.plannedDeparture | fmtDate }}</td>
                         <td [attr.data-label]="'common.labels.status' | t"><app-status-badge kind="trip" [value]="entry.trip.status" /></td>
-                        <td class="num" [attr.data-label]="'customers.columns.revenue' | t"><app-money [value]="entry.trip.revenue" /></td>
-                        <td class="num" [attr.data-label]="'customers.columns.margin' | t">
+                        <td *appCan="'revenue.view'" class="num" [attr.data-label]="'customers.columns.revenue' | t"><app-money [value]="entry.trip.revenue" /></td>
+                        <td *appCan="'revenue.view'" class="num" [attr.data-label]="'customers.columns.margin' | t">
                           @if (entry.trip.status === 'cancelled' || entry.profitability?.marginRatio == null) {
                             <span class="subtle">—</span>
                           } @else {

@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { EntityInput, SortSpec } from '../../data-access/query.model';
 import { DriverRepository, TrailerRepository, TripQuery, TripRepository, VehicleRepository } from '../../data-access/repositories';
-import { DriverAction, Trip, TripEvent, TripEventType, TripStatus } from '../../models';
+import { DriverAction, Money, Trip, TripEvent, TripEventType, TripStatus } from '../../models';
 import { toError } from '../supabase-client';
 import { FilterBuilder, SupabaseCollection, eqIf, timestampRange } from '../supabase-collection';
 
@@ -15,6 +15,7 @@ export class SupabaseTripRepository extends SupabaseCollection<Trip, TripQuery> 
   private readonly resources = [inject(VehicleRepository), inject(DriverRepository), inject(TrailerRepository)];
 
   protected readonly table = 'trips';
+  protected override readonly readFrom = 'trips_visible';
   protected override readonly select = '*, trip_events(id, occurred_at, type, status, location, note, driver_action)';
   protected readonly searchColumns = ['reference', 'customer_reference', 'origin->>city', 'destination->>city', 'cargo->>containerRef', 'cargo->>description'];
   protected readonly defaultSort: SortSpec = { field: 'plannedDeparture', direction: 'desc' };
@@ -88,6 +89,13 @@ export class SupabaseTripRepository extends SupabaseCollection<Trip, TripQuery> 
 
   async changeStatus(id: string, status: TripStatus, note: string, delayReason: string | null = null): Promise<Trip> {
     const { error } = await this.client.rpc('change_trip_status', { p_trip_id: id, p_status: status, p_note: note, p_delay_reason: delayReason });
+    if (error) throw toError(error);
+    return this.afterMutation(id);
+  }
+
+  /** Finance prices trips it cannot edit, so this goes through an RPC of its own. */
+  async setRevenue(id: string, revenue: Money): Promise<Trip> {
+    const { error } = await this.client.rpc('set_trip_revenue', { p_trip_id: id, p_amount: revenue.amount, p_currency: revenue.currency });
     if (error) throw toError(error);
     return this.afterMutation(id);
   }

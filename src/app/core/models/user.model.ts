@@ -10,7 +10,10 @@ export type Permission =
   | 'costs.view'
   | 'costs.manage'
   | 'costs.approve'
+  | 'revenue.view'
+  | 'revenue.manage'
   | 'reports.view'
+  | 'documents.view'
   | 'documents.manage'
   | 'users.manage'
   | 'settings.manage';
@@ -25,7 +28,10 @@ export const PERMISSIONS: readonly Permission[] = [
   'costs.view',
   'costs.manage',
   'costs.approve',
+  'revenue.view',
+  'revenue.manage',
   'reports.view',
+  'documents.view',
   'documents.manage',
   'users.manage',
   'settings.manage',

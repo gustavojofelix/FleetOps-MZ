@@ -50,6 +50,7 @@ export class SupabaseMaintenanceRepository extends SupabaseCollection<Maintenanc
   private readonly clock = inject(ClockService);
 
   protected readonly table = 'maintenance_records';
+  protected override readonly readFrom = 'maintenance_records_visible';
   protected readonly searchColumns = ['work_order_number', 'description', 'workshop'];
   protected readonly defaultSort: SortSpec = { field: 'plannedDate', direction: 'desc' };
   protected override readonly readOnlyFields = ['totalCost'];

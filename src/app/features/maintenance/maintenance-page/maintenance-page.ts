@@ -12,6 +12,7 @@ import { TranslationService } from '../../../core/i18n/translation.service';
 import { MAINTENANCE_DISPLAY_STATUSES, MAINTENANCE_TYPES, MaintenanceDisplayStatus, MaintenanceRecord, MaintenanceType } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
+import { PermissionService } from '../../../core/services/permission.service';
 import { BarChart } from '../../../shared/ui/charts/bar-chart/bar-chart';
 import { ChartSeries, DonutSlice } from '../../../shared/ui/charts/chart.model';
 import { DonutChart } from '../../../shared/ui/charts/donut-chart/donut-chart';
@@ -89,6 +90,8 @@ export class MaintenancePage {
   private readonly currency = inject(CurrencyService);
   private readonly clock = inject(ClockService);
   protected readonly directory = inject(EntityDirectory);
+  private readonly permissions = inject(PermissionService);
+  protected readonly canSeeCosts = computed(() => this.permissions.can('costs.view'));
 
   /** Query params bound by the router (dashboard / notification deep links). */
   readonly status = input<string | undefined>();
@@ -360,6 +363,7 @@ export class MaintenancePage {
       ...this.tabFilter(this.tab()),
     });
     const t = (key: string) => this.i18n.t(key);
+    const costs = this.canSeeCosts();
     downloadCsv(
       `${t('maintenance.csv.fileName')}-${this.today}`,
       [
@@ -373,10 +377,7 @@ export class MaintenancePage {
         t('maintenance.fields.startedDate'),
         t('maintenance.fields.completedDate'),
         t('maintenance.fields.odometer'),
-        t('maintenance.fields.currency'),
-        t('maintenance.fields.partsCost'),
-        t('maintenance.fields.labourCost'),
-        t('maintenance.fields.totalCost'),
+        ...(costs ? [t('maintenance.fields.currency'), t('maintenance.fields.partsCost'), t('maintenance.fields.labourCost'), t('maintenance.fields.totalCost')] : []),
         t('maintenance.fields.downtimeHours'),
         t('maintenance.fields.nextServiceKm'),
         t('maintenance.fields.nextServiceDate'),
@@ -393,10 +394,7 @@ export class MaintenancePage {
         m.startedDate ?? '',
         m.completedDate ?? '',
         m.odometerKm,
-        m.currency,
-        m.partsCost,
-        m.labourCost,
-        maintenanceTotalCost(m),
+        ...(costs ? [m.currency, m.partsCost, m.labourCost, maintenanceTotalCost(m)] : []),
         m.downtimeHours,
         m.nextServiceKm ?? '',
         m.nextServiceDate ?? '',

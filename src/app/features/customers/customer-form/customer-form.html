@@ -125,28 +125,30 @@
           }
         </select>
       </div>
-      <div class="field">
-        <label class="field__label" for="c-credit">{{ 'customers.fields.creditLimit' | t }}<span class="field__required" aria-hidden="true">*</span></label>
-        <div class="input-group">
-          <input id="c-credit" class="input" type="number" inputmode="decimal" min="0" step="100" formControlName="creditLimit" aria-describedby="c-credit-hint" />
-          <span class="input-group__suffix mono">{{ currencyValue() }}</span>
+      @if (canSetCredit()) {
+        <div class="field">
+          <label class="field__label" for="c-credit">{{ 'customers.fields.creditLimit' | t }}<span class="field__required" aria-hidden="true">*</span></label>
+          <div class="input-group">
+            <input id="c-credit" class="input" type="number" inputmode="decimal" min="0" step="100" formControlName="creditLimit" aria-describedby="c-credit-hint" />
+            <span class="input-group__suffix mono">{{ currencyValue() }}</span>
+          </div>
+          <p class="field__hint" id="c-credit-hint">{{ 'customers.hints.creditLimit' | t }}</p>
+          <app-field-error [control]="form.controls.creditLimit" />
         </div>
-        <p class="field__hint" id="c-credit-hint">{{ 'customers.hints.creditLimit' | t }}</p>
-        <app-field-error [control]="form.controls.creditLimit" />
-      </div>
-      <div class="field field--full">
-        <span class="field__label">{{ 'customers.fields.outstandingBalance' | t }}</span>
-        <p class="alert alert--info">
-          <span>
-            @if (customer(); as existing) {
-              <span class="strong">{{ existing.outstandingBalance | money }}</span>
-            } @else {
-              <span class="strong">{{ 0 | amount: currencyValue() }}</span>
-            }
-            · {{ 'customers.demoFigure' | t }}. {{ 'customers.hints.outstandingBalance' | t }}
-          </span>
-        </p>
-      </div>
+        <div class="field field--full">
+          <span class="field__label">{{ 'customers.fields.outstandingBalance' | t }}</span>
+          <p class="alert alert--info">
+            <span>
+              @if (customer(); as existing) {
+                <span class="strong">{{ existing.outstandingBalance | money }}</span>
+              } @else {
+                <span class="strong">{{ 0 | amount: currencyValue() }}</span>
+              }
+              · {{ 'customers.demoFigure' | t }}. {{ 'customers.hints.outstandingBalance' | t }}
+            </span>
+          </p>
+        </div>
+      }
       <div class="field field--full">
         <label class="field__label" for="c-notes"
           >{{ 'customers.fields.notes' | t }} <span class="field__optional">{{ 'common.labels.optional' | t }}</span></label

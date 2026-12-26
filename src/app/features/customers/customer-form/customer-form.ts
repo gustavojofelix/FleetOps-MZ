@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ACTIVE_CURRENCIES } from '../../../core/formatting/currency';
@@ -7,6 +7,7 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../core/i18n/translation.service';
 import { CUSTOMER_SEGMENTS, CUSTOMER_STATUSES, CurrencyCode, Customer, CustomerSegment, CustomerStatus } from '../../../core/models';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
+import { PermissionService } from '../../../core/services/permission.service';
 import { FieldError } from '../../../shared/ui/field-error/field-error';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { phoneNumber, revealErrors } from '../../../shared/utils/form-utils';
@@ -32,6 +33,8 @@ export class CustomerForm {
   private readonly i18n = inject(TranslationService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
+  private readonly permissions = inject(PermissionService);
+  protected readonly canSetCredit = computed(() => this.permissions.can('revenue.manage'));
   protected readonly segments = CUSTOMER_SEGMENTS;
   protected readonly statuses = CUSTOMER_STATUSES;
   protected readonly countries = CUSTOMER_COUNTRIES;
@@ -103,9 +106,12 @@ export class CustomerForm {
         billingEmail: value.billingEmail.trim(),
         paymentTermsDays: Number(value.paymentTermsDays),
         preferredCurrency: value.preferredCurrency,
-        creditLimit: { amount: Number(value.creditLimit), currency: value.preferredCurrency },
-        // Demo figure owned by (future) invoicing: never edited here.
-        outstandingBalance: existing?.outstandingBalance ?? { amount: 0, currency: value.preferredCurrency },
+        // Left out for a role that does not see the credit: the database keeps what it has.
+        ...(this.canSetCredit() && {
+          creditLimit: { amount: Number(value.creditLimit), currency: value.preferredCurrency },
+          // Demo figure owned by (future) invoicing: never edited here.
+          outstandingBalance: existing?.outstandingBalance ?? { amount: 0, currency: value.preferredCurrency },
+        }),
         notes: value.notes.trim(),
       });
       this.saved.emit(saved);

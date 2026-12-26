@@ -4,7 +4,9 @@ import { CustomerRepository, TripRepository } from '../../core/data-access/repos
 import { convertMoney } from '../../core/formatting/currency';
 import { Customer, CustomerStatus } from '../../core/models';
 
-export type CustomerInput = EntityInput<Customer>;
+type CreditFields = 'creditLimit' | 'outstandingBalance';
+/** The credit is left out by the roles that may not set it; the database then keeps its own values. */
+export type CustomerInput = Omit<EntityInput<Customer>, CreditFields> & Partial<Pick<Customer, CreditFields>>;
 
 /** Credit usage of the (demo) outstanding balance against the credit limit. */
 export interface CreditUsage {
@@ -38,7 +40,7 @@ export class CustomersFacade {
   private readonly trips = inject(TripRepository);
 
   async save(id: string | null, input: CustomerInput): Promise<Customer> {
-    return id ? this.customers.update(id, input) : this.customers.create(input);
+    return id ? this.customers.update(id, input) : this.customers.create(input as EntityInput<Customer>);
   }
 
   setStatus(id: string, status: CustomerStatus): Promise<Customer> {

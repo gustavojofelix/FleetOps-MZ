@@ -15,6 +15,7 @@ import { TranslationService } from '../../../core/i18n/translation.service';
 import { ACTIVE_TRIP_STATUSES, CARGO_TYPES, CargoType, CurrencyCode, Trip } from '../../../core/models';
 import { ClockService } from '../../../core/services/clock.service';
 import { EntityDirectory } from '../../../core/services/entity-directory.service';
+import { PermissionService } from '../../../core/services/permission.service';
 import { TripWorkflowService } from '../../../core/services/trip-workflow.service';
 import { CompanySettingsService } from '../../../core/state/company-settings.service';
 import { ConfirmService } from '../../../shared/ui/confirm-dialog/confirm.service';
@@ -87,6 +88,8 @@ export class TripFormPage {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly directory = inject(EntityDirectory);
+  /** Who plans trips without pricing them leaves the value for finance to fill in. */
+  protected readonly canPrice = inject(PermissionService).can('revenue.manage');
 
   protected readonly countries = TRIP_COUNTRIES;
   protected readonly cargoTypes = CARGO_TYPES;
@@ -308,7 +311,7 @@ export class TripFormPage {
   protected readonly sections = computed<{ id: SectionId; complete: boolean }[]>(() => {
     this.value();
     const c = this.form.controls;
-    const valid = (...controls: AbstractControl[]) => controls.every((control) => control.valid);
+    const valid = (...controls: AbstractControl[]) => controls.every((control) => control.valid || control.disabled);
     return [
       { id: 'route', complete: valid(c.originCity, c.originSite, c.originCountry, c.destinationCity, c.destinationSite, c.destinationCountry, c.plannedDistanceKm) },
       { id: 'cargo', complete: valid(c.customerId, c.customerReference, c.cargoType, c.cargoDescription, c.weightTonnes, c.containerRef, c.sealNumber) },
@@ -319,6 +322,11 @@ export class TripFormPage {
   });
 
   constructor() {
+    if (!this.canPrice) {
+      this.form.controls.revenueAmount.disable();
+      this.form.controls.revenueCurrency.disable();
+    }
+
     effect(() => {
       if (this.initialised() || this.loading()) return;
       untracked(() => this.initialise());
@@ -388,10 +396,14 @@ export class TripFormPage {
     try {
       let saved: Trip;
       if (existing) {
-        saved = await this.workflow.update(existing.id, input);
+        const { revenue, ...rest } = input;
+        saved = await this.workflow.update(existing.id, this.canPrice ? { ...rest, revenue } : rest);
       } else {
         const name = this.directory.user(this.users.currentUserId())?.fullName ?? '—';
-        saved = await this.workflow.create(input, this.i18n.t('trips.form.createdNote', { name }));
+        saved = await this.workflow.create(
+          this.canPrice ? input : { ...input, revenue: { amount: 0, currency: input.revenue.currency } },
+          this.i18n.t('trips.form.createdNote', { name }),
+        );
       }
       this.saved = true;
       this.toast.success(this.i18n.t(existing ? 'trips.toasts.updated' : 'trips.toasts.created', { reference: saved.reference }));

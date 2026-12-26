@@ -29,12 +29,14 @@
         [hint]="'vehicles.detail.kpis.tripsHint' | t: { active: kpis().active }"
       />
       <app-kpi-card
+        *appCan="'costs.view'"
         icon="fuel"
         [label]="'vehicles.detail.kpis.consumption' | t"
         [value]="consumptionText(kpis().consumption)"
         [hint]="'vehicles.detail.kpis.consumptionHint' | t: { expected: (v.expectedConsumptionL100km | num: 1) }"
       />
       <app-kpi-card
+        *appCan="'costs.view'"
         icon="wrench"
         [label]="'vehicles.detail.kpis.maintenanceCost' | t"
         [value]="kpis().maintenanceCost | reporting: { wholeUnits: true }"
@@ -43,7 +45,7 @@
     </div>
 
     <div class="tabs detail-tabs" role="tablist" [attr.aria-label]="v.plateNumber">
-      @for (tab of tabs; track tab; let i = $index) {
+      @for (tab of tabs(); track tab; let i = $index) {
         <button
           type="button"
           class="tab"
@@ -269,7 +271,7 @@
                       <th scope="col">{{ 'common.labels.driver' | t }}</th>
                       <th scope="col">{{ 'common.labels.date' | t }}</th>
                       <th scope="col">{{ 'common.labels.status' | t }}</th>
-                      <th scope="col" class="num">{{ 'profitability.metrics.revenue' | t }}</th>
+                      <th *appCan="'revenue.view'" scope="col" class="num">{{ 'profitability.metrics.revenue' | t }}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -283,7 +285,7 @@
                         <td [attr.data-label]="'common.labels.driver' | t">{{ directory.driverName(trip.driverId) }}</td>
                         <td [attr.data-label]="'common.labels.date' | t">{{ trip.plannedDeparture | fmtDate }}</td>
                         <td [attr.data-label]="'common.labels.status' | t"><app-status-badge kind="trip" [value]="trip.status" /></td>
-                        <td class="num" [attr.data-label]="'profitability.metrics.revenue' | t"><app-money [value]="trip.revenue" /></td>
+                        <td *appCan="'revenue.view'" class="num" [attr.data-label]="'profitability.metrics.revenue' | t"><app-money [value]="trip.revenue" /></td>
                       </tr>
                     }
                   </tbody>
@@ -363,7 +365,7 @@
                       <th scope="col">{{ 'common.labels.type' | t }}</th>
                       <th scope="col">{{ 'common.labels.date' | t }}</th>
                       <th scope="col">{{ 'common.labels.status' | t }}</th>
-                      <th scope="col" class="num">{{ 'common.labels.total' | t }}</th>
+                      <th *appCan="'costs.view'" scope="col" class="num">{{ 'common.labels.total' | t }}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -376,7 +378,7 @@
                         <td [attr.data-label]="'common.labels.type' | t">{{ 'maintenance.types.' + entry.record.type | t }}</td>
                         <td [attr.data-label]="'common.labels.date' | t">{{ entry.record.completedDate ?? entry.record.plannedDate | fmtDate }}</td>
                         <td [attr.data-label]="'common.labels.status' | t"><app-status-badge kind="maintenance" [value]="entry.status" /></td>
-                        <td class="num" [attr.data-label]="'common.labels.total' | t">{{ entry.total | amount: entry.record.currency }}</td>
+                        <td *appCan="'costs.view'" class="num" [attr.data-label]="'common.labels.total' | t">{{ entry.total | amount: entry.record.currency }}</td>
                       </tr>
                     }
                   </tbody>

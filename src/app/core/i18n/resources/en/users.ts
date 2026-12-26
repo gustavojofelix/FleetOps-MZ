@@ -23,7 +23,7 @@ export const users: TranslationOf<typeof source> = {
     owner: 'Holds the organization account. Full access; cannot be demoted or deactivated.',
     admin: 'Manages users, company settings and every operational and financial module.',
     fleet_manager: 'Manages vehicles, drivers, trailers, documents, maintenance and trips, and records costs.',
-    dispatcher: 'Plans and follows trips, updates their status and views the fleet.',
+    dispatcher: 'Plans and follows trips, updates their status and views the fleet. Does not see costs, revenue or margins.',
     finance: 'Records and approves expenses, views costs, profitability and reports.',
     viewer: 'Views the fleet, trips, costs and reports without changing data.',
   },
@@ -140,10 +140,15 @@ export const users: TranslationOf<typeof source> = {
       manage: 'Record costs',
       approve: 'Approve expenses',
     },
+    revenue: {
+      view: 'View revenue',
+      manage: 'Set prices',
+    },
     reports: {
       view: 'View reports',
     },
     documents: {
+      view: 'View documents',
       manage: 'Manage documents',
     },
     users: {
@@ -155,22 +160,27 @@ export const users: TranslationOf<typeof source> = {
   },
   permissionDescriptions: {
     fleet: {
-      view: 'See vehicles, drivers and trailers.',
-      manage: 'Create, edit and change the status of vehicles, drivers and trailers.',
+      view: 'See vehicles, drivers, trailers and maintenance work orders.',
+      manage: 'Create, edit and change the status of vehicles, drivers, trailers and maintenance work orders.',
     },
     trips: {
       view: 'See trips, dispatch and their history.',
       manage: 'Create trips and update their status.',
     },
     costs: {
-      view: 'See fuel, expenses, maintenance and profitability.',
-      manage: 'Record fuel fills, expenses and maintenance work orders.',
+      view: 'See fuel, expenses and maintenance costs.',
+      manage: 'Record fuel fills and expenses.',
       approve: 'Approve or reject submitted expenses.',
+    },
+    revenue: {
+      view: 'See trip values, margins, profitability, and customer credit and balance.',
+      manage: 'Set the value of trips and the credit of customers.',
     },
     reports: {
       view: 'Open and export reports.',
     },
     documents: {
+      view: 'See documents, licences and their expiry dates.',
       manage: 'Upload and renew documents and licences.',
     },
     users: {
