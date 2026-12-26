@@ -2,11 +2,7 @@
 <div class="sidebar__brand">
   <a class="brand" routerLink="/dashboard" (click)="onNavigate()" [attr.aria-label]="'common.appName' | t">
     <span class="brand__mark" aria-hidden="true">
-      <svg viewBox="0 0 32 32" width="32" height="32">
-        <rect width="32" height="32" rx="8" class="brand__mark-bg" />
-        <path d="M8 21.5V10.5h9.5M8 16h7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-        <circle cx="22.5" cy="20" r="3.2" fill="none" stroke="currentColor" stroke-width="2.4" />
-      </svg>
+      <img src="brand-mark.svg" alt="" width="32" height="32" />
     </span>
     @if (!collapsed) {
       <span class="brand__text">

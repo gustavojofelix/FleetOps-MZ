@@ -62,3 +62,6 @@ __pycache__/
 *.log
 .presentation-build
 output
+gtm/apresentacoes/FleetOps-MZ_Investidores.pptx
+gtm/apresentacoes/FleetOps-MZ_Parceiros-Comerciais.pptx
+gtm/apresentacoes/FleetOps-MZ_Produto-e-Demonstracao.pptx

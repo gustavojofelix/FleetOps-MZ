@@ -32,12 +32,8 @@
 }
 
 .brand__mark {
+  display: inline-flex;
   flex-shrink: 0;
-  color: var(--color-on-accent);
-}
-
-.brand__mark-bg {
-  fill: var(--color-accent);
 }
 
 .brand__text {
